@@ -29,11 +29,21 @@
   - 錄影記下的 GA4 請求網址（`dl`、`dr` 參數含本站完整網址）：`maskReplayRequest` 原本只處理本站網址。
   - GA4 本身：`trackPageView` 送完整 `page_location`（含 `order_id` 等），站內換頁的 `page_referrer` 也是上一頁完整網址。隱私權頁寫「這些服務傳送的網址會去除查詢參數」，GA4 一直不符（2026-11-19 起）。
   - 搜尋結果頁標題「"關鍵字" 的搜尋結果」是畫面文字，錄影會看到搜尋字詞（輸入框有遮蔽）；未處理。
-- 修正（PR 待合併）：
+- 修正（PR #200 已上線）：
   - `src/lib/analytics.ts`：新增共用 `KEPT_QUERY_PARAMS`、`keptQuery`、`redactReferrer`（Vercel、PostHog 改用同一份）。GA4 在 config 前與每次換頁用 `gtag('set')` 設定去掉查詢字串的 `page_location`、`page_referrer`（自動事件也套用），只留商品分類、UTM 與 Google 廣告點擊參數（`gclid`、`gbraid`、`wbraid`，GA4 歸因需要）；外站來源只留網域與路徑。
   - `src/lib/posthog.ts`：`maskReplayRequest` 對其他網站的請求網址整個去掉查詢字串。
   - 隱私權頁補「來源網址」與 Google 廣告點擊參數。
-  - 驗證（本機）：Vitest 878 項、typecheck、build、`verify:content`。未驗證：上線後 GA4 實際請求與新錄影。
+  - 驗證（本機）：Vitest 878 項、typecheck、build、`verify:content`。
+- PR #200 上線後驗證（2026-11-29，Chrome 暫時 `?ga_internal=0`，事後已重新標記）：
+  - PostHog 新錄影：頁面網址、錄到的 GA4 請求網址（`/g/collect` 不帶參數）都已去掉查詢參數；測試參數只出現在搜尋結果頁標題的畫面文字。
+  - GA4 網站程式送的 page_view：`dl`、`dr` 都已去掉查詢參數（例如 `/search?category=x`）。
+  - 但 GA4 另外自動送帶完整網址的 page_view：
+    - 站內換頁：來自資料串流「加強型評估 → 網頁瀏覽 → 依瀏覽器歷史記錄偵測換頁」，每頁算兩次。2026-11-29 店主同意後我在 GA4 後台關掉並確認存檔（串流 16370633439，G-8HKZRE72SY），重測後站內換頁只剩網站程式送的一筆。
+    - 頁面剛載入（約 0.5–1.5 秒）：仍有一筆自動 page_view，帶完整網址、不套用 `gtag('set')`，雖然 config 是 `send_page_view: false`。原因未確定（Google 文件說 `send_page_view: false` 應能關掉）。影響：直接打開的網址參數會送進 GA4，第一頁算兩次。
+    - 載入時另有 `view_search_results`（加強型評估「站內搜尋」，讀網址的 `q` 等參數），搜尋字詞會送進 GA4；未處理。
+  - GA4「遮蓋資料 → 網址查詢參數」：2026-11-29 店主同意後開啟，填入 14 個參數：`order_id`、`q`、`query`、`search`、`keyword`、`tag`、`code`、`error`、`error_description`、`from`、`tab`、`ga_internal`、`email`、`token`（只處理 page_location、page_referrer、page_path、link_url、video_url、form_destination）。Google 的 gtag.js 已含這份設定（`vtp_redactQueryParams`）。
+  - 遮蓋驗證（瀏覽器快取的 gtag.js 過期後重測 `/about?ga_internal=0&order_id=…&q=…&utm_source=…`）：載入時自動送的 page_view 與 `view_search_results` 的網址，名單內參數都變成 `(redacted)`，`utm_source` 保留；網站程式送的 page_view 只剩 `?utm_source=…`。名單外的參數仍會出現在載入時那一筆。
+  - 仍未處理：`view_search_results` 的 `search_term` 參數帶搜尋字詞（不在遮蓋範圍）；載入時重複的 page_view。測試後 Chrome 已重新標記為內部流量。
 - 可選：在 PostHog 把專案 774518 改名為「LUCISSI CARE」。
 
 ## Vercel Web Analytics 與 Speed Insights（2026-11-28，PR #194、#195 已上線）
