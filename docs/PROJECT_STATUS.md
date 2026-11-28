@@ -50,7 +50,8 @@
 - 版本 3 驗證：瀏覽器載入的 gtag.js 已是新設定，但載入時那一筆 page_view 仍在（名單外參數如 `foo` 仍帶出，名單內為 `(redacted)`）。取消「忽略重複設定」沒有解決重複；自動偵測使用者資料已關。測試後 Chrome 已重新標記為內部流量。
 - 容器版本 4「GA 代碼加 send_page_view=false」（2026-11-29 店主同意後發布；版本 3 可回復）：容器 GA 代碼的 Configuration settings 加 `send_page_view = false`。gtag.js 已含 `vtp_configSettingsTable` 的這個設定。
 - 版本 4 驗證（瀏覽器載入新版 gtag.js 後，`/about?ga_internal=0&order_id=…&foo=…&utm_source=v4check` 再換到 `/search?q=…&category=x`）：每頁只送 1 筆 page_view，都是網站程式送的；`dl` 只剩 `/about?utm_source=v4check`、`/search?category=x`，`dr` 也是去掉查詢參數的上一頁；沒有 `view_search_results`（站內搜尋讀 page_location，`q` 已去掉）。載入時重複的 page_view 已解決，2026-11-29 之前 GA4 報表的瀏覽次數偏高（約兩倍）。測試後 Chrome 已重新標記為內部流量。
-- 仍未處理：直接打開帶 `q` 的搜尋網址時，GA4 是否仍送 `view_search_results`（本次測試為站內換頁）未驗證。
+- 直接打開搜尋網址驗證（2026-11-29，`/search?q=…&ga_internal=0&utm_source=searchcheck`，網站轉到 `/products?q=…`）：GA4 送 3 筆（`view_search_results`、`page_view`、`scroll`）。網址的 `q`、`ga_internal` 為 `(redacted)` 或已去掉，但搜尋字詞仍出現在 `view_search_results` 的 `ep.search_term`（加強型評估「站內搜尋」）與三筆的 `dt`（搜尋頁標題「搜尋: 字詞｜LUCISSI CARE」）。PostHog 事件也帶頁面標題。測試後 Chrome 已重新標記為內部流量。
+- 店主決定保留站內搜尋關鍵字分析（2026-11-29）；隱私權頁「瀏覽統計資料」補一句：站內搜尋關鍵字會隨搜尋結果頁標題與搜尋紀錄傳給 Google Analytics 與 PostHog，請勿在搜尋欄輸入個人資料；`privacyUpdatedAt` 改為 2026年11月29日（文字仍待店主／律師確認）。
 - 可選：在 PostHog 把專案 774518 改名為「LUCISSI CARE」。
 
 ## Vercel Web Analytics 與 Speed Insights（2026-11-28，PR #194、#195 已上線）
