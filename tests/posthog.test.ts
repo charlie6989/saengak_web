@@ -4,6 +4,7 @@ import type { CaptureResult } from 'posthog-js';
 import {
   DEFAULT_POSTHOG_KEY,
   isAutomatedBrowser,
+  maskReplayRequest,
   posthogAllowed,
   redactPosthogEvent,
   redactSiteUrl,
@@ -108,5 +109,22 @@ describe('posthog', () => {
     // 桌機下拉選單與手機選單各一處，兩處都要整塊排除
     const blocks = header.match(/<div className="[^"]*ph-no-capture[^"]*">[\s\S]{0,600}?user\.email/g) ?? [];
     expect(blocks).toHaveLength(2);
+  });
+
+  it('strips query strings from URLs that session replay records itself', () => {
+    // 錄影的頁面網址、換頁紀錄以 { name: url } 傳入；正式站曾錄到 ?ga_internal=0
+    expect(maskReplayRequest({ name: 'https://lucissicare.com/?ga_internal=0' }, 'lucissicare.com')).toEqual({ name: 'https://lucissicare.com/' });
+    expect(maskReplayRequest({ name: 'https://lucissicare.com/order-status?order_id=1019&utm_source=line' }, 'lucissicare.com')).toEqual({
+      name: 'https://lucissicare.com/order-status?utm_source=line',
+    });
+    // 網路請求：其他欄位保留，其他網站網址不改
+    const request = { name: 'https://lucissi-care.myshopify.com/api/graphql.json?x=1', initiatorType: 'fetch', duration: 12 };
+    expect(maskReplayRequest(request, 'lucissicare.com')).toEqual(request);
+    expect(maskReplayRequest({ initiatorType: 'fetch' }, 'lucissicare.com')).toEqual({ initiatorType: 'fetch' });
+  });
+
+  it('wires the replay URL mask into PostHog init', () => {
+    const source = readFileSync(new URL('../src/lib/posthog.ts', import.meta.url), 'utf8');
+    expect(source).toMatch(/maskCapturedNetworkRequestFn:\s*\(request\)\s*=>\s*maskReplayRequest\(request, siteHost\)/);
   });
 });

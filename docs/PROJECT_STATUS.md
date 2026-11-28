@@ -21,7 +21,10 @@
   - 標記為內部流量的瀏覽器：PostHog 沒有載入、沒有任何請求。
   - 用 `?ga_internal=0` 暫時取消標記：載入 `config.js` 與錄影程式，事件（`/i/v0/e/`）與錄影（`/s/`）請求都回 200；PostHog 專案 774518 的事件列表看到首頁與商品頁 Pageview，網址已去掉 `?ga_internal=0`；Session replay 有 1 筆錄影。驗證後已用 `?ga_internal=1` 重新標記，重新載入後 PostHog 沒有請求。
   - 這次驗證在 PostHog 留下幾筆事件與 1 筆錄影，是店主 Chrome 的測試流量。
-- 未驗證：會員、登入等頁實際不錄影（只有單元測試）；頁首會員選單在錄影中隱藏（需登入後看錄影）。
+- 登入狀態錄影驗證（2026-11-29，Chrome 已登入店主帳號，暫時 `?ga_internal=0`，事後已重新標記）：下載錄影 `01a22354…` 原始資料並解壓縮，會員選單出現 3 次，都是 254×59 的空白方塊（`ph-no-capture`，沒有子節點）；整段資料唯一的 Email 是頁尾公開的 `service@lucissi.com`。手機版選單未在錄影中驗證（有單元測試）。
+- 發現並修正（PR 待合併）：錄影自己記錄的網址（頁面網址、換頁紀錄）不經過 `before_send`，正式站錄影的起始網址仍是 `/?ga_internal=0`，與隱私權頁「網址去除查詢參數」不符；若從可錄影頁直接換到 `/order-status?order_id=…`，停止錄影前的換頁紀錄可能帶訂單編號（未實測）。改用錄影程式的網址遮蔽 `session_recording.maskCapturedNetworkRequestFn` 呼叫 `maskReplayRequest`（本站網址只留 `category`、`collection`、`utm_*`；網路請求網址也套用，其他網站不改）。posthog-js 1.438.21 的錄影程式在頁面網址（Meta）、`$url_changed`、`$pageview` 與 JSON-LD 網址都經過這個遮蔽。隱私權頁補「含畫面錄影中的網址」並列出行銷活動來源參數。已上線的 2 筆測試錄影網址不會被回溯修改。
+- 未驗證：會員、登入等頁實際不錄影（只有單元測試）；修正上線後錄影網址已去掉查詢參數（合併部署後再看新錄影）。
+- PostHog 已有真實訪客錄影（2026-11-29 文章頁，約 3 分鐘）。
 - 可選：在 PostHog 把專案 774518 改名為「LUCISSI CARE」。
 
 ## Vercel Web Analytics 與 Speed Insights（2026-11-28，PR #194、#195 已上線）

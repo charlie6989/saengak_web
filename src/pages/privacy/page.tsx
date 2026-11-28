@@ -8,10 +8,10 @@ const dataUses = [
   ['購物與訂單資料', '購物車、商品、收件與訂單狀態，依結帳畫面所示方式處理。'],
   ['訪客結帳資料', '以訪客身分結帳時填寫的 Email，用於訂單確認、電子發票通知、客服查詢訂單，以及您日後以同一 Email 註冊並完成驗證時，將訂單併入會員帳號。'],
   ['網站運作資料', '瀏覽器可能儲存購物車或登入狀態；主機與服務供應商也可能留下必要的安全與錯誤紀錄。'],
-  ['瀏覽統計資料', '網站使用 Google Analytics 與 Vercel Web Analytics 統計瀏覽情形，例如瀏覽的頁面、停留時間、來源網站、裝置與瀏覽器類型、概略地區；另以 Vercel Speed Insights 記錄網頁載入速度等效能數據，並以 PostHog 記錄瀏覽、點擊與畫面操作過程（畫面錄影）以改善網站。畫面錄影會遮蔽所有輸入欄位內容，登入、註冊、會員、訂單查詢等顯示或填寫個人資料的頁面不錄影。Google Analytics 與 PostHog 會在瀏覽器設定 Cookie 或本機儲存（例如 _ga、ph_ 開頭的項目）；Vercel Web Analytics 與 Speed Insights 不使用 Cookie。這些服務都不會取得您填寫的姓名、Email 或付款資料，傳送的網址會去除查詢參數（商品分類除外）。您可以在瀏覽器封鎖或刪除 Cookie，或安裝 Google 提供的「Google Analytics 停用瀏覽器外掛程式」拒絕 Google Analytics 統計。'],
+  ['瀏覽統計資料', '網站使用 Google Analytics 與 Vercel Web Analytics 統計瀏覽情形，例如瀏覽的頁面、停留時間、來源網站、裝置與瀏覽器類型、概略地區；另以 Vercel Speed Insights 記錄網頁載入速度等效能數據，並以 PostHog 記錄瀏覽、點擊與畫面操作過程（畫面錄影）以改善網站。畫面錄影會遮蔽所有輸入欄位內容，登入、註冊、會員、訂單查詢等顯示或填寫個人資料的頁面不錄影。Google Analytics 與 PostHog 會在瀏覽器設定 Cookie 或本機儲存（例如 _ga、ph_ 開頭的項目）；Vercel Web Analytics 與 Speed Insights 不使用 Cookie。這些服務都不會取得您填寫的姓名、Email 或付款資料，傳送的網址（含畫面錄影中的網址）會去除查詢參數（商品分類與行銷活動來源參數除外）。您可以在瀏覽器封鎖或刪除 Cookie，或安裝 Google 提供的「Google Analytics 停用瀏覽器外掛程式」拒絕 Google Analytics 統計。'],
 ];
 
-// OWNER-REVIEW：店主已於 2026-11-07 核准現行文字；2026-11-19 店主決定加 GA4，新增「瀏覽統計資料」與服務供應商 Google Analytics；2026-11-28 店主要求安裝 Vercel Web Analytics 與 Speed Insights，「瀏覽統計資料」與服務供應商一併列入；同日店主要求比照 LUCISSI 母站安裝 PostHog（含遮蔽輸入的畫面錄影），一併列入；2026-11-09 店主決定訪客 Email 不設保存期限（長期保存，仍可依請求刪除，法定交易與發票紀錄除外）、無載具個人發票開立後寄到顧客 Email、客服以 Email 查詢訪客訂單。其餘保存期間比照 LUCISSI，未列固定年限；政策文字仍待律師審閱。
+// OWNER-REVIEW：店主已於 2026-11-07 核准現行文字；2026-11-19 店主決定加 GA4，新增「瀏覽統計資料」與服務供應商 Google Analytics；2026-11-28 店主要求安裝 Vercel Web Analytics 與 Speed Insights，「瀏覽統計資料」與服務供應商一併列入；同日店主要求比照 LUCISSI 母站安裝 PostHog（含遮蔽輸入的畫面錄影），一併列入；2026-11-29 補充畫面錄影中的網址同樣去除查詢參數、行銷活動來源參數（utm_）保留；2026-11-09 店主決定訪客 Email 不設保存期限（長期保存，仍可依請求刪除，法定交易與發票紀錄除外）、無載具個人發票開立後寄到顧客 Email、客服以 Email 查詢訪客訂單。其餘保存期間比照 LUCISSI，未列固定年限；政策文字仍待律師審閱。
 export default function Privacy() {
   return (
     <div className="min-h-screen bg-stone-50 text-gray-800">
