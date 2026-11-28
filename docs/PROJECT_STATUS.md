@@ -1,9 +1,9 @@
 # 項目狀態
 
-## PostHog（2026-11-28 起，PR #197 待合併；合併部署後啟用）
+## PostHog（2026-11-29 PR #197 已上線，正式站驗證通過）
 
 - 店主要求比照 LUCISSI 母站（`LUCISSI_website` 的 `src/lib/marketing-tags.ts`、`Lib/storefront/marketing-tags.ts`）安裝 PostHog；選擇「另開新專案」與「比照母站開啟畫面錄影」，並同意由我用 Chrome 建專案。
-- **PostHog 後台**：組織「Charlie and Eric」（美國區）。店主帳號不是管理員，我無法建專案。2026-11-29 店主提供另開專案的金鑰（`phc_rt3rj8…`），與母站金鑰（`phc_oAZPr5…`）不同，確認不是共用母站專案。專案名稱與設定（錄影是否開啟、授權網域）我沒有在 PostHog 後台看過，未確認。
+- **PostHog 後台**：組織「Charlie and Eric」（美國區）。店主帳號不是管理員，我無法建專案。2026-11-29 店主提供另開專案的金鑰（`phc_rt3rj8…`），與母站金鑰（`phc_oAZPr5…`）不同，確認不是共用母站專案。這把金鑰對應 PostHog 專案 774518，後台顯示名稱是「Default project」（不是母站 623517）；名稱可由店主改成「LUCISSI CARE」。
 - **程式碼**：
   - `posthog-js` 1.438.21（與母站同版本，2026-10-23 發布），動態載入成獨立檔案（約 330 KB），主程式不變大。
   - `src/lib/posthog.ts`：`DEFAULT_POSTHOG_KEY` 已填入 LUCISSI CARE 專案金鑰（公開的寫入用金鑰）；可用 `VITE_PUBLIC_POSTHOG_KEY` 覆寫，設 `off` 關閉。設定同母站：`capture_pageview: 'history_change'`、`person_profiles: 'identified_only'`、`respect_dnt`、錄影 `maskAllInputs` 與 `.ph-mask`、錄影預設關閉並依頁面開關。
@@ -17,8 +17,12 @@
   - 頁首會員選單（桌機下拉、手機選單）以一般文字與 title 顯示姓名、Email，輸入遮蔽擋不到。兩處加 `ph-no-capture`，錄影中整塊不顯示。
   - 載入後開 `?ga_internal=1` 會停止收集，但 `?ga_internal=0` 沒有恢復。新增 `restoreCaptureIfUnmarked`：只在網址明確帶 `=0`、且 PostHog 是停止狀態時呼叫 `opt_in_capturing`（不送 opt-in 事件）。
 - 驗證（本機）：`tests/posthog.test.ts` 7 項（含預設金鑰有效且不是母站金鑰）、`tests/vercel-insights.test.ts` 加 UTM；typecheck、Vitest 874 項、build、`verify:content`、`npm audit` 0 個漏洞。
-- 未驗證：正式站實際送出事件與錄影、PostHog 專案收到資料。要等 PR #197 合併部署後驗證。
-- 待店主：同意合併 PR #197；PostHog 專案內若有「授權網域」或錄影開關，確認包含 `lucissicare.com` 且錄影已開啟。
+- 正式站驗證（2026-11-29，部署 `7ab4a3a` 後，Chrome）：
+  - 標記為內部流量的瀏覽器：PostHog 沒有載入、沒有任何請求。
+  - 用 `?ga_internal=0` 暫時取消標記：載入 `config.js` 與錄影程式，事件（`/i/v0/e/`）與錄影（`/s/`）請求都回 200；PostHog 專案 774518 的事件列表看到首頁與商品頁 Pageview，網址已去掉 `?ga_internal=0`；Session replay 有 1 筆錄影。驗證後已用 `?ga_internal=1` 重新標記，重新載入後 PostHog 沒有請求。
+  - 這次驗證在 PostHog 留下幾筆事件與 1 筆錄影，是店主 Chrome 的測試流量。
+- 未驗證：會員、登入等頁實際不錄影（只有單元測試）；頁首會員選單在錄影中隱藏（需登入後看錄影）。
+- 可選：在 PostHog 把專案 774518 改名為「LUCISSI CARE」。
 
 ## Vercel Web Analytics 與 Speed Insights（2026-11-28，PR #194、#195 已上線）
 
