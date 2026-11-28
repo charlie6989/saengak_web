@@ -6,6 +6,8 @@
  * - 內部流量（2026-11-25）：GA4 後台以店主網路 IP 標記 traffic_type=internal，並由「Internal Traffic」資料篩選器排除。
  *   IP 會變、手機網路也不在規則內，所以另外提供裝置標記：開一次 `?ga_internal=1` 後，這個瀏覽器之後都送
  *   traffic_type=internal；`?ga_internal=0` 取消。標記存在 localStorage，清除網站資料也會一併取消。
+ * - 網址去掉查詢字串（2026-11-29）：page_location、page_referrer 只保留商品分類、UTM 與 Google 廣告點擊參數
+ *   （gclid 等，GA4 歸因需要），避免訂單編號、搜尋字詞等進入 GA4。用 gtag('set') 設定，自動事件也套用。
  * 隱私權政策已說明使用 Google Analytics 與 Cookie（src/pages/privacy）。
  */
 
@@ -18,6 +20,35 @@ export const INTERNAL_TRAFFIC_PARAM = 'ga_internal';
 export const INTERNAL_TRAFFIC_STORAGE_KEY = 'lucissi_ga_internal';
 
 const EXCLUDED_PREFIXES = ['/admin', '/auth/', '/reset-password'];
+
+/** 商品分類與行銷活動參數（UTM）不含個人資料，三個分析工具都保留；其他查詢參數一律去掉。 */
+export const KEPT_QUERY_PARAMS = ['category', 'collection', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+/** GA4 另外保留 Google 廣告的點擊參數，廣告成效歸因需要。 */
+const GA4_KEPT_PARAMS = [...KEPT_QUERY_PARAMS, 'gclid', 'gbraid', 'wbraid'];
+
+/** 只保留指定參數的查詢字串（含開頭的 ?；沒有時為空字串）。 */
+export function keptQuery(search: string | URLSearchParams, keep: readonly string[] = KEPT_QUERY_PARAMS): string {
+  const params = typeof search === 'string' ? new URLSearchParams(search) : search;
+  const kept = new URLSearchParams();
+  for (const key of keep) {
+    const value = params.get(key);
+    if (value !== null) kept.set(key, value);
+  }
+  const query = kept.toString();
+  return query ? `?${query}` : '';
+}
+
+/** 來源網址去掉查詢字串與 #：本站網址保留與 page_location 相同的參數，其他網站只留網域與路徑。 */
+export function redactReferrer(referrer: string | undefined): string {
+  if (!referrer) return '';
+  try {
+    const url = new URL(referrer);
+    const query = isAnalyticsHost(url.hostname) ? keptQuery(url.searchParams, GA4_KEPT_PARAMS) : '';
+    return `${url.origin}${url.pathname}${query}`;
+  } catch {
+    return '';
+  }
+}
 
 type Gtag = (...args: unknown[]) => void;
 type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: Gtag };
@@ -62,6 +93,7 @@ function safeLocalStorage(win: Window): Storage | undefined {
 }
 
 let loadedId: string | null = null;
+let lastLocation: string | null = null;
 
 /** 載入 gtag.js 並設定評估 ID；同一頁只做一次。回傳是否啟用。 */
 export function initAnalytics(win: AnalyticsWindow = window, doc: Document = document): boolean {
@@ -76,6 +108,11 @@ export function initAnalytics(win: AnalyticsWindow = window, doc: Document = doc
     win.dataLayer!.push(arguments);
   };
   win.gtag('js', new Date());
+  // 在 config 之前設定：gtag 預設會用含查詢字串的完整網址
+  win.gtag('set', {
+    page_location: `${win.location.origin}${win.location.pathname ?? '/'}${keptQuery(win.location.search ?? '', GA4_KEPT_PARAMS)}`,
+    page_referrer: redactReferrer(doc.referrer),
+  });
   const internal = resolveInternalTraffic(win.location.search ?? '', safeLocalStorage(win));
   win.gtag('config', id, internal ? { send_page_view: false, traffic_type: 'internal' } : { send_page_view: false });
 
@@ -89,9 +126,16 @@ export function initAnalytics(win: AnalyticsWindow = window, doc: Document = doc
 
 export function trackPageView(pathname: string, search: string, win: AnalyticsWindow = window, doc: Document = document): void {
   if (!loadedId || !win.gtag || !isTrackedPath(pathname)) return;
+  const query = keptQuery(search, GA4_KEPT_PARAMS);
+  const pageLocation = `${win.location.origin}${pathname}${query}`;
+  // 站內換頁的來源是上一頁（已去掉查詢字串）；第一頁用瀏覽器提供的來源網址
+  const pageReferrer = lastLocation ?? redactReferrer(doc.referrer);
+  lastLocation = pageLocation;
+  win.gtag('set', { page_location: pageLocation, page_referrer: pageReferrer });
   win.gtag('event', 'page_view', {
-    page_location: `${win.location.origin}${pathname}${search}`,
-    page_path: `${pathname}${search}`,
+    page_location: pageLocation,
+    page_referrer: pageReferrer,
+    page_path: `${pathname}${query}`,
     page_title: doc.title,
   });
 }
@@ -99,4 +143,5 @@ export function trackPageView(pathname: string, search: string, win: AnalyticsWi
 /** 測試用：重設載入狀態。 */
 export function resetAnalyticsForTest(): void {
   loadedId = null;
+  lastLocation = null;
 }

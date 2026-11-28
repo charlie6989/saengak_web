@@ -6,21 +6,7 @@
  * 腳本與收集端點都是同網域的 /_vercel/…，CSP 不必另外放行；middleware 直接放行這些路徑。
  * Vercel 專案（saengak-web-d2ux）要在後台開啟 Web Analytics 與 Speed Insights 才會收資料。
  */
-import { isAnalyticsHost, isTrackedPath, resolveInternalTraffic } from './analytics';
-
-/** 商品分類與行銷活動參數（UTM）不含個人資料，保留供報表分析；其他查詢參數一律去掉。 */
-const KEPT_QUERY_PARAMS = ['category', 'collection', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
-
-/** 只保留商品分類參數的查詢字串（含開頭的 ?；沒有時為空字串）。 */
-function keptQuery(searchParams: URLSearchParams): string {
-  const kept = new URLSearchParams();
-  for (const key of KEPT_QUERY_PARAMS) {
-    const value = searchParams.get(key);
-    if (value !== null) kept.set(key, value);
-  }
-  const query = kept.toString();
-  return query ? `?${query}` : '';
-}
+import { isAnalyticsHost, isTrackedPath, keptQuery, resolveInternalTraffic } from './analytics';
 
 /** 換頁時送 pageview 用的路徑：切換商品分類也算換頁，其他查詢參數（UTM 除外）不送。 */
 export function insightsPath(pathname: string, search: string): string {
