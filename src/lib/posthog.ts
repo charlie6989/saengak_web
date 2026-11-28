@@ -5,6 +5,8 @@
  * - 只在正式網域載入；不送後台、登入回跳、重設密碼頁；Do Not Track、自動化瀏覽器與標記為內部流量
  *   （`?ga_internal=1`，與 GA4、Vercel 共用）的瀏覽器不載入。
  * - 送出前把本站網址的查詢字串去掉，只留商品分類（category、collection）與 UTM 參數，避免訂單編號等資料進入 PostHog。
+ *   事件用 before_send；畫面錄影自己記的網址（頁面網址、換頁紀錄）不經過 before_send，改用錄影程式的網址遮蔽
+ *   `maskCapturedNetworkRequestFn`（2026-11-29 正式站錄影仍帶 `?ga_internal=0`，因此補上）。
  * - 畫面錄影預設關閉，依頁面開關：輸入框一律遮蔽、`.ph-mask` 內的文字遮蔽；
  *   登入、註冊、會員、訂單查詢等顯示或填寫個人資料的頁面不錄。
  *   其他頁面上顯示會員姓名、Email 的區塊（頁首會員選單）加 `ph-no-capture`，錄影中整塊不顯示、也不記錄點擊。
@@ -79,6 +81,15 @@ function redactProperties(properties: Record<string, unknown> | undefined, siteH
     if (key in next) next[key] = redactSiteUrl(next[key], siteHost);
   }
   return next;
+}
+
+/**
+ * 畫面錄影的網址遮蔽：錄影程式記錄頁面網址與網路請求網址時都會呼叫（以 `name` 傳入網址）。
+ * 本站網址去掉查詢字串；其他網站的網址不改。
+ */
+export function maskReplayRequest<T extends { name?: unknown }>(request: T, siteHost: string): T {
+  if (!request || typeof request.name !== 'string') return request;
+  return { ...request, name: redactSiteUrl(request.name, siteHost) };
 }
 
 /** before_send：後台等頁面不送；網址去掉查詢字串。 */
@@ -180,7 +191,11 @@ export function syncPosthog(pathname: string, search: string): void {
         person_profiles: 'identified_only',
         // 錄影不自動開始：由 applySessionReplay 依頁面開關
         disable_session_recording: true,
-        session_recording: { maskAllInputs: true, maskTextSelector: '.ph-mask' },
+        session_recording: {
+          maskAllInputs: true,
+          maskTextSelector: '.ph-mask',
+          maskCapturedNetworkRequestFn: (request) => maskReplayRequest(request, siteHost),
+        },
         respect_dnt: true,
         before_send: (event) => redactPosthogEvent(event, siteHost),
       });
