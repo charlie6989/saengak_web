@@ -117,9 +117,13 @@ describe('posthog', () => {
     expect(maskReplayRequest({ name: 'https://lucissicare.com/order-status?order_id=1019&utm_source=line' }, 'lucissicare.com')).toEqual({
       name: 'https://lucissicare.com/order-status?utm_source=line',
     });
-    // 網路請求：其他欄位保留，其他網站網址不改
+    // 網路請求：其他欄位保留；其他網站（GA4 的 dl、dr 帶本站完整網址）整個去掉查詢字串
     const request = { name: 'https://lucissi-care.myshopify.com/api/graphql.json?x=1', initiatorType: 'fetch', duration: 12 };
-    expect(maskReplayRequest(request, 'lucissicare.com')).toEqual(request);
+    expect(maskReplayRequest(request, 'lucissicare.com')).toEqual({ ...request, name: 'https://lucissi-care.myshopify.com/api/graphql.json' });
+    expect(
+      maskReplayRequest({ name: 'https://region1.google-analytics.com/g/collect?v=2&dl=https%3A%2F%2Flucissicare.com%2Fsearch%3Fq%3Dx' }, 'lucissicare.com'),
+    ).toEqual({ name: 'https://region1.google-analytics.com/g/collect' });
+    expect(maskReplayRequest({ name: 'not a url' }, 'lucissicare.com')).toEqual({ name: 'not a url' });
     expect(maskReplayRequest({ initiatorType: 'fetch' }, 'lucissicare.com')).toEqual({ initiatorType: 'fetch' });
   });
 

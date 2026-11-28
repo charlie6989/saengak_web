@@ -25,6 +25,15 @@
 - 發現並修正（PR 待合併）：錄影自己記錄的網址（頁面網址、換頁紀錄）不經過 `before_send`，正式站錄影的起始網址仍是 `/?ga_internal=0`，與隱私權頁「網址去除查詢參數」不符；若從可錄影頁直接換到 `/order-status?order_id=…`，停止錄影前的換頁紀錄可能帶訂單編號（未實測）。改用錄影程式的網址遮蔽 `session_recording.maskCapturedNetworkRequestFn` 呼叫 `maskReplayRequest`（本站網址只留 `category`、`collection`、`utm_*`；網路請求網址也套用，其他網站不改）。posthog-js 1.438.21 的錄影程式在頁面網址（Meta）、`$url_changed`、`$pageview` 與 JSON-LD 網址都經過這個遮蔽。隱私權頁補「含畫面錄影中的網址」並列出行銷活動來源參數。已上線的 2 筆測試錄影網址不會被回溯修改。
 - 未驗證：會員、登入等頁實際不錄影（只有單元測試）；修正上線後錄影網址已去掉查詢參數（合併部署後再看新錄影）。
 - PostHog 已有真實訪客錄影（2026-11-29 文章頁，約 3 分鐘）。
+- PR #199 上線後驗證（2026-11-29，Chrome 暫時 `?ga_internal=0`，事後已重新標記）：新錄影的頁面網址已去掉查詢參數（`/?ga_internal=0&utm_source=replay_check&foo=…` 錄成 `/?utm_source=replay_check`，`/search?q=…&category=x` 錄成 `/search?category=x`）。但仍有兩處帶完整網址：
+  - 錄影記下的 GA4 請求網址（`dl`、`dr` 參數含本站完整網址）：`maskReplayRequest` 原本只處理本站網址。
+  - GA4 本身：`trackPageView` 送完整 `page_location`（含 `order_id` 等），站內換頁的 `page_referrer` 也是上一頁完整網址。隱私權頁寫「這些服務傳送的網址會去除查詢參數」，GA4 一直不符（2026-11-19 起）。
+  - 搜尋結果頁標題「"關鍵字" 的搜尋結果」是畫面文字，錄影會看到搜尋字詞（輸入框有遮蔽）；未處理。
+- 修正（PR 待合併）：
+  - `src/lib/analytics.ts`：新增共用 `KEPT_QUERY_PARAMS`、`keptQuery`、`redactReferrer`（Vercel、PostHog 改用同一份）。GA4 在 config 前與每次換頁用 `gtag('set')` 設定去掉查詢字串的 `page_location`、`page_referrer`（自動事件也套用），只留商品分類、UTM 與 Google 廣告點擊參數（`gclid`、`gbraid`、`wbraid`，GA4 歸因需要）；外站來源只留網域與路徑。
+  - `src/lib/posthog.ts`：`maskReplayRequest` 對其他網站的請求網址整個去掉查詢字串。
+  - 隱私權頁補「來源網址」與 Google 廣告點擊參數。
+  - 驗證（本機）：Vitest 878 項、typecheck、build、`verify:content`。未驗證：上線後 GA4 實際請求與新錄影。
 - 可選：在 PostHog 把專案 774518 改名為「LUCISSI CARE」。
 
 ## Vercel Web Analytics 與 Speed Insights（2026-11-28，PR #194、#195 已上線）

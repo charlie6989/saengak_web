@@ -6,6 +6,7 @@ import {
   initAnalytics,
   isAnalyticsHost,
   isTrackedPath,
+  redactReferrer,
   resetAnalyticsForTest,
   resolveInternalTraffic,
   resolveMeasurementId,
@@ -70,14 +71,42 @@ describe('GA4 analytics', () => {
     expect(initAnalytics(win, doc)).toBe(true);
     expect(appended).toHaveLength(1);
     expect(appended[0]).toMatchObject({ async: true, src: `https://www.googletagmanager.com/gtag/js?id=${DEFAULT_GA4_MEASUREMENT_ID}` });
-    expect(calls(win)[1]).toEqual(['config', DEFAULT_GA4_MEASUREMENT_ID, { send_page_view: false }]);
+    expect(calls(win)[1]).toEqual(['set', { page_location: 'https://lucissicare.com/', page_referrer: '' }]);
+    expect(calls(win)[2]).toEqual(['config', DEFAULT_GA4_MEASUREMENT_ID, { send_page_view: false }]);
 
     trackPageView('/products', '?category=x', win, doc);
     trackPageView('/admin', '', win, doc);
     const events = calls(win).filter((args) => args[0] === 'event');
     expect(events).toEqual([
-      ['event', 'page_view', { page_location: 'https://lucissicare.com/products?category=x', page_path: '/products?category=x', page_title: '頁面標題｜LUCISSI CARE' }],
+      [
+        'event',
+        'page_view',
+        { page_location: 'https://lucissicare.com/products?category=x', page_referrer: '', page_path: '/products?category=x', page_title: '頁面標題｜LUCISSI CARE' },
+      ],
     ]);
+  });
+
+  it('strips query strings from page and referrer URLs sent to GA4', () => {
+    const { win, doc } = fakeEnvironment('lucissicare.com', '?ga_internal=0&utm_source=line&foo=private');
+    (doc as { referrer?: string }).referrer = 'https://www.google.com/search?q=lucissi+care';
+    initAnalytics(win, doc);
+    expect(calls(win)[1]).toEqual(['set', { page_location: 'https://lucissicare.com/?utm_source=line', page_referrer: 'https://www.google.com/search' }]);
+
+    trackPageView('/order-status', '?order_id=1019&gclid=abc', win, doc);
+    trackPageView('/search', '?q=private&category=x', win, doc);
+    const sets = calls(win).filter((args) => args[0] === 'set').slice(1);
+    expect(sets).toEqual([
+      ['set', { page_location: 'https://lucissicare.com/order-status?gclid=abc', page_referrer: 'https://www.google.com/search' }],
+      ['set', { page_location: 'https://lucissicare.com/search?category=x', page_referrer: 'https://lucissicare.com/order-status?gclid=abc' }],
+    ]);
+    expect(JSON.stringify(calls(win))).not.toMatch(/1019|private|ga_internal/);
+  });
+
+  it('redacts referrers: site URLs keep allowed params, other sites keep only host and path', () => {
+    expect(redactReferrer('https://lucissicare.com/order-status?order_id=1019&utm_medium=email#x')).toBe('https://lucissicare.com/order-status?utm_medium=email');
+    expect(redactReferrer('https://mail.example.com/inbox?token=abc')).toBe('https://mail.example.com/inbox');
+    expect(redactReferrer('')).toBe('');
+    expect(redactReferrer('not a url')).toBe('');
   });
 
   it('remembers the internal-traffic device flag until it is cleared', () => {
@@ -106,7 +135,7 @@ describe('GA4 analytics', () => {
     storage.setItem(INTERNAL_TRAFFIC_STORAGE_KEY, '1');
     const { win, doc } = fakeEnvironment('lucissicare.com', '', storage);
     expect(initAnalytics(win, doc)).toBe(true);
-    expect(calls(win)[1]).toEqual(['config', DEFAULT_GA4_MEASUREMENT_ID, { send_page_view: false, traffic_type: 'internal' }]);
+    expect(calls(win)[2]).toEqual(['config', DEFAULT_GA4_MEASUREMENT_ID, { send_page_view: false, traffic_type: 'internal' }]);
   });
 
   it('is allowed by the site CSP and disclosed on the privacy page', () => {

@@ -13,14 +13,12 @@
  * 隱私權政策已說明（src/pages/privacy）；CSP 放行 us.i.posthog.com 與 us-assets.i.posthog.com（vercel.json）。
  */
 import type { CaptureResult, PostHog } from 'posthog-js';
-import { INTERNAL_TRAFFIC_PARAM, isAnalyticsHost, isTrackedPath, resolveInternalTraffic } from './analytics';
+import { INTERNAL_TRAFFIC_PARAM, isAnalyticsHost, isTrackedPath, keptQuery, resolveInternalTraffic } from './analytics';
 
 export const POSTHOG_HOST = 'https://us.i.posthog.com';
 /** LUCISSI CARE 專用的 PostHog 專案金鑰（2026-11-29 店主提供；與母站不同專案）。公開的寫入用金鑰，可放在前端。 */
 export const DEFAULT_POSTHOG_KEY = 'phc_rt3rj8L4WyL2qrzsidi7WwKaBYgFdwxh2mYJEU6qexHv';
 
-/** 商品分類與行銷活動參數（UTM）不含個人資料，保留供報表分析；其他查詢參數一律去掉。 */
-const KEPT_QUERY_PARAMS = ['category', 'collection', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 const NO_REPLAY_PREFIXES = ['/admin', '/auth', '/login', '/register', '/forgot-password', '/reset-password', '/profile', '/order-status', '/welcome'];
 const AUTOMATED_AGENT = /bot\b|crawler|spider|slurp|headless|lighthouse|pagespeed|facebookexternalhit|facebot|googlebot|bingbot|google-inspectiontool/i;
 /** 會帶本站網址的事件屬性（含 $set_once 的首次造訪網址）。 */
@@ -65,13 +63,7 @@ export function redactSiteUrl(value: unknown, siteHost: string): unknown {
     return value;
   }
   if (url.hostname !== siteHost && !isAnalyticsHost(url.hostname)) return value;
-  const kept = new URLSearchParams();
-  for (const key of KEPT_QUERY_PARAMS) {
-    const param = url.searchParams.get(key);
-    if (param !== null) kept.set(key, param);
-  }
-  const query = kept.toString();
-  return `${url.origin}${url.pathname}${query ? `?${query}` : ''}`;
+  return `${url.origin}${url.pathname}${keptQuery(url.searchParams)}`;
 }
 
 function redactProperties(properties: Record<string, unknown> | undefined, siteHost: string) {
@@ -85,11 +77,19 @@ function redactProperties(properties: Record<string, unknown> | undefined, siteH
 
 /**
  * 畫面錄影的網址遮蔽：錄影程式記錄頁面網址與網路請求網址時都會呼叫（以 `name` 傳入網址）。
- * 本站網址去掉查詢字串；其他網站的網址不改。
+ * 本站網址只留商品分類與 UTM；其他網站（例如 GA4、Shopify 的請求）整個去掉查詢字串，
+ * 因為請求參數裡可能帶著本站完整網址（GA4 的 dl、dr）。
  */
 export function maskReplayRequest<T extends { name?: unknown }>(request: T, siteHost: string): T {
   if (!request || typeof request.name !== 'string') return request;
-  return { ...request, name: redactSiteUrl(request.name, siteHost) };
+  let url: URL;
+  try {
+    url = new URL(request.name);
+  } catch {
+    return request;
+  }
+  const site = url.hostname === siteHost || isAnalyticsHost(url.hostname);
+  return { ...request, name: `${url.origin}${url.pathname}${site ? keptQuery(url.searchParams) : ''}` };
 }
 
 /** before_send：後台等頁面不送；網址去掉查詢字串。 */
