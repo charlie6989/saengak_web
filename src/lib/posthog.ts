@@ -14,8 +14,8 @@ import type { CaptureResult, PostHog } from 'posthog-js';
 import { INTERNAL_TRAFFIC_PARAM, isAnalyticsHost, isTrackedPath, resolveInternalTraffic } from './analytics';
 
 export const POSTHOG_HOST = 'https://us.i.posthog.com';
-/** LUCISSI CARE 專用的 PostHog 專案金鑰；專案建立前為空字串（不載入）。 */
-export const DEFAULT_POSTHOG_KEY = '';
+/** LUCISSI CARE 專用的 PostHog 專案金鑰（2026-11-29 店主提供；與母站不同專案）。公開的寫入用金鑰，可放在前端。 */
+export const DEFAULT_POSTHOG_KEY = 'phc_rt3rj8L4WyL2qrzsidi7WwKaBYgFdwxh2mYJEU6qexHv';
 
 /** 商品分類與行銷活動參數（UTM）不含個人資料，保留供報表分析；其他查詢參數一律去掉。 */
 const KEPT_QUERY_PARAMS = ['category', 'collection', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];

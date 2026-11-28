@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { CaptureResult } from 'posthog-js';
 import {
+  DEFAULT_POSTHOG_KEY,
   isAutomatedBrowser,
   posthogAllowed,
   redactPosthogEvent,
@@ -38,8 +39,11 @@ describe('posthog', () => {
     for (const key of [undefined, '', 'phx_abc', 'phc_short', `${KEY} `]) expect(validPosthogKey(key)).toBe(false);
     expect(resolvePosthogKey(KEY)).toBe(KEY);
     expect(resolvePosthogKey('off')).toBeNull();
-    // 專案建立前沒有預設金鑰：不載入
-    expect(resolvePosthogKey('')).toBeNull();
+    // 沒有覆寫時用 LUCISSI CARE 專案的預設金鑰（不是母站的）
+    expect(validPosthogKey(DEFAULT_POSTHOG_KEY)).toBe(true);
+    expect(resolvePosthogKey('')).toBe(DEFAULT_POSTHOG_KEY);
+    expect(resolvePosthogKey(undefined)).toBe(DEFAULT_POSTHOG_KEY);
+    expect(DEFAULT_POSTHOG_KEY.startsWith('phc_oAZPr5')).toBe(false);
   });
 
   it('loads only on the production domain for ordinary visitors', () => {
