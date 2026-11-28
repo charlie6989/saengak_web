@@ -44,6 +44,13 @@
   - GA4「遮蓋資料 → 網址查詢參數」：2026-11-29 店主同意後開啟，填入 14 個參數：`order_id`、`q`、`query`、`search`、`keyword`、`tag`、`code`、`error`、`error_description`、`from`、`tab`、`ga_internal`、`email`、`token`（只處理 page_location、page_referrer、page_path、link_url、video_url、form_destination）。Google 的 gtag.js 已含這份設定（`vtp_redactQueryParams`）。
   - 遮蓋驗證（瀏覽器快取的 gtag.js 過期後重測 `/about?ga_internal=0&order_id=…&q=…&utm_source=…`）：載入時自動送的 page_view 與 `view_search_results` 的網址，名單內參數都變成 `(redacted)`，`utm_source` 保留；網站程式送的 page_view 只剩 `?utm_source=…`。名單外的參數仍會出現在載入時那一筆。
   - 仍未處理：`view_search_results` 的 `search_term` 參數帶搜尋字詞（不在遮蓋範圍）；載入時重複的 page_view。測試後 Chrome 已重新標記為內部流量。
+- 載入時多一筆 page_view 的原因（2026-11-29 查明）：GA4 的 Google 代碼已升級為 Tag Manager 容器 `GTM-NWQ7T6L7`，容器內「Google Analytics G-8HKZRE72SY」代碼在 Initialization - All Pages 觸發並自己送 page_view，且勾了「Ignore duplicate instances of on-page configuration」，網站程式的 `gtag('config', …, { send_page_view: false })` 與 `gtag('set')` 對這一筆無效。
+- 同時發現容器設定「Allow user-provided data capabilities」的「Automatically detect user-provided data」（Email、電話、姓名地址）開著，會掃描頁面並以雜湊送 Google，與隱私權頁「不會取得您填寫的姓名、Email」不符。
+- 店主同意後（2026-11-29）發布容器版本 3「停用載入時自動 page_view、關閉自動偵測使用者資料」：取消 GA 代碼的「忽略網頁上重複的設定」、取消「自動偵測使用者提供的資料」（保留功能開關，未設定代碼片段或 CSS 選取器）。版本 2 可回復。gtag.js 已確認 `vtp_ignoreDupeGtagConfigCalls:false`、`vtp_isAutoEnabled:false`。
+- 版本 3 驗證：瀏覽器載入的 gtag.js 已是新設定，但載入時那一筆 page_view 仍在（名單外參數如 `foo` 仍帶出，名單內為 `(redacted)`）。取消「忽略重複設定」沒有解決重複；自動偵測使用者資料已關。測試後 Chrome 已重新標記為內部流量。
+- 容器版本 4「GA 代碼加 send_page_view=false」（2026-11-29 店主同意後發布；版本 3 可回復）：容器 GA 代碼的 Configuration settings 加 `send_page_view = false`。gtag.js 已含 `vtp_configSettingsTable` 的這個設定。
+- 版本 4 驗證（瀏覽器載入新版 gtag.js 後，`/about?ga_internal=0&order_id=…&foo=…&utm_source=v4check` 再換到 `/search?q=…&category=x`）：每頁只送 1 筆 page_view，都是網站程式送的；`dl` 只剩 `/about?utm_source=v4check`、`/search?category=x`，`dr` 也是去掉查詢參數的上一頁；沒有 `view_search_results`（站內搜尋讀 page_location，`q` 已去掉）。載入時重複的 page_view 已解決，2026-11-29 之前 GA4 報表的瀏覽次數偏高（約兩倍）。測試後 Chrome 已重新標記為內部流量。
+- 仍未處理：直接打開帶 `q` 的搜尋網址時，GA4 是否仍送 `view_search_results`（本次測試為站內換頁）未驗證。
 - 可選：在 PostHog 把專案 774518 改名為「LUCISSI CARE」。
 
 ## Vercel Web Analytics 與 Speed Insights（2026-11-28，PR #194、#195 已上線）
