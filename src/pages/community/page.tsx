@@ -229,11 +229,11 @@ export default function Community() {
                             <span className="text-xs md:text-sm opacity-90">{filteredArticles[0].readTime}</span>
                           </div>
 
-                          <h2 className="text-xl md:text-2xl md:leading-8 lg:text-3xl lg:leading-9 xl:text-4xl xl:leading-10 font-bold mb-2 md:mb-3 lg:mb-4 leading-tight line-clamp-2 md:line-clamp-none">
+                          <h2 className="text-white text-xl md:text-2xl md:leading-8 lg:text-3xl lg:leading-9 xl:text-4xl xl:leading-10 font-bold mb-2 md:mb-3 lg:mb-4 leading-tight line-clamp-2 md:line-clamp-none">
                             {filteredArticles[0].title}
                           </h2>
 
-                          <p className="text-sm md:text-base lg:text-lg opacity-90 mb-4 md:mb-6 line-clamp-2 md:line-clamp-2">
+                          <p className="text-white text-sm md:text-base lg:text-lg opacity-90 mb-4 md:mb-6 line-clamp-2 md:line-clamp-2">
                             {filteredArticles[0].excerpt}
                           </p>
 

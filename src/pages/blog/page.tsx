@@ -126,6 +126,15 @@ export default function BlogArticle() {
       const headings = doc.querySelectorAll('h2, h3');
       const tocList: TocItem[] = [];
 
+      // 表格包一層可左右捲動的容器：手機寬度放不下時不擠成一團
+      doc.querySelectorAll('table').forEach((table) => {
+        if (table.parentElement?.classList.contains('article-table-wrap')) return;
+        const wrap = doc.createElement('div');
+        wrap.className = 'article-table-wrap';
+        table.replaceWith(wrap);
+        wrap.appendChild(table);
+      });
+
       headings.forEach((heading, idx) => {
         const text = heading.textContent?.trim() || '';
         const safeId = `section-${idx + 1}-${text.slice(0, 15).replace(/[\s\W]+/g, '-')}`;
