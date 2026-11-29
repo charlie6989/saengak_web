@@ -1,5 +1,15 @@
 # 項目狀態
 
+## 文章排版檢查與修正（2026-11-29，PR 待合併）
+
+- 店主要求實際看文章排版。桌機用店主 Chrome 看正式站；手機（375 寬）因 Chrome 視窗無法縮小，改在本機跑同一版程式、用內建瀏覽器的手機尺寸看。12 篇文章結構正常（各 1 個 H1、無空段落、無破圖、無橫向溢出）。
+- 修正：
+  - `/community` 置頂大卡片的標題與摘要被全站 `h2`、`p` 深灰色覆蓋（卡片容器的 `text-white` 沒有繼承到），暗色照片上幾乎看不見：`src/pages/community/page.tsx` 兩處加 `text-white`。
+  - 文中連結（出處）與內文同色、無底線：`src/index.css` 的 `.article-content a` 改品牌色加底線。
+  - 表格（7 篇）沒有框線與間距、表頭與內容對不齊，手機兩欄擠在一起：`.article-content` 表格加外框、格線、表頭底色與間距；`src/pages/blog/page.tsx` 把表格包進 `.article-table-wrap`；兩欄表格縮到螢幕寬，三欄以上在框內左右捲動（`table:has(tr > :nth-child(3))`）。
+- 驗證（本機）：Vitest 878 項、typecheck、build、`verify:content`；本機預覽桌機與手機看過大卡片、兩欄與四欄表格、出處連結，無主控台錯誤。未驗證：正式站（合併部署後）。
+- 未處理（待決定）：側欄「本篇核心速讀」由 `src/pages/blog/page.tsx` 的 `keyHighlights` 依網址關鍵字挑三組固定文字，多數文章不對題（例如白帶文章顯示品牌宣言、生理褲文章顯示布料重點）。另：手機底部浮動按鈕之間的空隙會露出下方文字；桌機文章標題欄偏窄、標題在詞中換行；各篇出處寫法不一（名稱或 [n]）。
+
 ## PostHog（2026-11-29 PR #197 已上線，正式站驗證通過）
 
 - 店主要求比照 LUCISSI 母站（`LUCISSI_website` 的 `src/lib/marketing-tags.ts`、`Lib/storefront/marketing-tags.ts`）安裝 PostHog；選擇「另開新專案」與「比照母站開啟畫面錄影」，並同意由我用 Chrome 建專案。

@@ -1063,6 +1063,71 @@ a:focus {
   padding-left: 0.25rem;
 }
 
+/* 文中連結（含出處）：與內文區分，看得出可以點 */
+.article-content a {
+  color: #5B3D48;
+  text-decoration: underline;
+  text-decoration-color: rgba(91, 61, 72, 0.35);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.article-content a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* 表格：外框、格線與間距；寬度不夠時在容器內左右捲動 */
+.article-content .article-table-wrap {
+  margin: 1.5rem 0 2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #E4DED6;
+  border-radius: 10px;
+}
+
+.article-content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.article-content th,
+.article-content td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #ECE8E2;
+}
+
+.article-content th {
+  background-color: #F4F0EB;
+  color: #45303A;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.article-content tr:last-child td {
+  border-bottom: none;
+}
+
+.article-content th + th,
+.article-content td + td {
+  border-left: 1px solid #ECE8E2;
+}
+
+/* 三欄以上在手機會太擠：維持最小寬度，改在框內左右捲動；兩欄直接縮到螢幕寬 */
+.article-content table:has(tr > :nth-child(3)) {
+  min-width: 32rem;
+}
+
+@media (max-width: 640px) {
+  .article-content th,
+  .article-content td {
+    padding: 0.625rem 0.75rem;
+  }
+}
+
 .article-content .lead {
   font-size: 1.125rem;
   line-height: 1.9;
