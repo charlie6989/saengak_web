@@ -155,32 +155,6 @@ export default function BlogArticle() {
     }
   }, [article]);
 
-  // 核心重點摘要清單（依不同文章自動適配）
-  const keyHighlights = useMemo(() => {
-    if (activeHandle.includes('care') || activeHandle.includes('daily')) {
-      return [
-        { icon: 'ri-drop-line', title: '微生態平衡', desc: '弱酸環境 (pH 3.5~4.5)，乳酸菌天然自淨。' },
-        { icon: 'ri-shield-check-line', title: '分區清潔守則', desc: '內陰切勿灌洗，外陰以溫水或溫和潔膚露清洗。' },
-        { icon: 'ri-temp-cold-line', title: '水溫與擦拭', desc: '37~40℃ 溫水拍乾，如廁由前往後擦拭。' },
-        { icon: 'ri-hospital-line', title: '異常及早就醫', desc: '分泌物異狀或搔癢請諮詢合格婦產科專科醫師。' }
-      ];
-    } else if (activeHandle.includes('underwear') || activeHandle.includes('fabric')) {
-      return [
-        { icon: 'ri-t-shirt-line', title: '天然純棉親膚', desc: '吸濕柔軟，適合日常休閒與敏感肌膚。' },
-        { icon: 'ri-windy-line', title: '莫代爾與天絲', desc: '透氣涼爽垂墜佳，久坐辦公不悶熱。' },
-        { icon: 'ri-focus-3-line', title: '底襠雙層防護', desc: '接觸面優先選擇純棉或透氣抑菌纖維。' },
-        { icon: 'ri-refresh-line', title: '定期汰換週期', desc: '專用洗劑單獨洗滌，建議 3~6 個月定期更換。' }
-      ];
-    } else {
-      return [
-        { icon: 'ri-search-eye-line', title: '成分來源透明', desc: '所有原料與檢測如實呈現，拒絕隱匿與誇大。' },
-        { icon: 'ri-heart-pulse-line', title: '守法無醫療宣稱', desc: '回歸日常舒適潔淨，不以醫療療效作為宣傳。' },
-        { icon: 'ri-star-smile-line', title: '真實評價原則', desc: '未獲真實授權訂單前，一律清楚標記編輯精選。' },
-        { icon: 'ri-hand-heart-line', title: '溫柔陪伴日常', desc: '以科學與細膩質感，陪伴每一位女性的日常。' }
-      ];
-    }
-  }, [activeHandle]);
-
   // 推薦商品改用 Shopify 真實商品（有貨優先）；讀取失敗時整張卡片不顯示
   const [recommendedProducts, setRecommendedProducts] = useState<ShopifyProduct[]>([]);
   useEffect(() => {
@@ -456,32 +430,7 @@ export default function BlogArticle() {
 
             {/* 右側重點摘要與互動目錄側邊欄 (4 欄 - Sticky) */}
             <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
-              {/* 卡片 1: 📌 本文核心摘要與速讀 (Key Highlights) */}
-              <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90">
-                <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
-                  <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                    <i className="ri-flashlight-line text-brand text-lg"></i>
-                    本篇核心速讀
-                  </h3>
-                  <span className="text-xs text-brand bg-blush px-2.5 py-1 rounded-full font-medium">
-                    重點整理
-                  </span>
-                </div>
-                <div className="space-y-3.5">
-                  {keyHighlights.map((item, idx) => (
-                    <div key={idx} className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-gray-50/80 transition-colors">
-                      <div className="w-8 h-8 rounded-lg bg-blush text-brand flex items-center justify-center shrink-0 mt-0.5">
-                        <i className={`${item.icon} text-base`}></i>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="text-xs font-bold text-gray-900 mb-0.5">{item.title}</h4>
-                        <p className="text-xs text-gray-500 leading-relaxed">{item.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
+              {/* 「本篇核心速讀」已移除（2026-11-29）：原本依網址關鍵字挑三組固定文字，多數文章不對題 */}
               {/* 卡片 2: 📑 文章目錄導覽 (Interactive Table of Contents) */}
               {toc.length > 0 && (
                 <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90">
