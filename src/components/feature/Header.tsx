@@ -440,9 +440,9 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
         </div>
       </header>
 
-      {/* 手機版 - 底部膠囊式懸浮導航 */}
+      {/* 手機版 - 底部膠囊式懸浮導航；底下加漸層底色，按鈕之間不會露出頁面文字 */}
       {!hideMobileBottomNav && (
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 pb-6 px-4 pointer-events-none">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 pt-8 pb-6 px-4 pointer-events-none bg-linear-to-t from-[#F7F6F3] from-55% via-[#F7F6F3]/80 to-transparent">
         <div className="flex items-center justify-between gap-3 pointer-events-auto">
           {/* 左側膠囊 - 選單按鈕 */}
           <button

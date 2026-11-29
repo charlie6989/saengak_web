@@ -302,15 +302,15 @@ export default function BlogArticle() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
           {/* Breadcrumb Navigation */}
           <nav aria-label="路徑導覽" className="flex items-center space-x-2 text-sm mb-10 text-gray-500">
-            <Link to="/" className="cursor-pointer hover:text-brand transition-colors">
+            <Link to="/" className="shrink-0 whitespace-nowrap cursor-pointer hover:text-brand transition-colors">
               首頁
             </Link>
-            <i className="ri-arrow-right-s-line text-gray-400"></i>
-            <Link to="/community" className="cursor-pointer hover:text-brand transition-colors">
+            <i className="ri-arrow-right-s-line shrink-0 text-gray-400"></i>
+            <Link to="/community" className="shrink-0 whitespace-nowrap cursor-pointer hover:text-brand transition-colors">
               LUCISSI Talk
             </Link>
-            <i className="ri-arrow-right-s-line text-gray-400"></i>
-            <span className="text-gray-900 font-medium truncate max-w-[200px] sm:max-w-md">{article.title}</span>
+            <i className="ri-arrow-right-s-line shrink-0 text-gray-400"></i>
+            <span className="min-w-0 text-gray-900 font-medium truncate sm:max-w-md">{article.title}</span>
           </nav>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-start">
