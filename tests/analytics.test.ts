@@ -144,7 +144,7 @@ describe('GA4 analytics', () => {
     expect(trackEvent('add_to_cart', { value: 590 }, win)).toBe(false);
     initAnalytics(win, doc);
     expect(trackEvent('add_to_cart', { value: 590 }, win)).toBe(true);
-    expect(calls(win).at(-1)).toEqual(['event', 'add_to_cart', { value: 590 }]);
+    expect(calls(win).at(-1)).toEqual(['event', 'add_to_cart', { value: 590, page_location: 'https://lucissicare.com/' }]);
 
     const storage = memoryStorage();
     storage.setItem(INTERNAL_TRAFFIC_STORAGE_KEY, '1');
@@ -152,7 +152,15 @@ describe('GA4 analytics', () => {
     const internal = fakeEnvironment('lucissicare.com', '', storage);
     initAnalytics(internal.win, internal.doc);
     trackEvent('login', { method: 'email' }, internal.win);
-    expect(calls(internal.win).at(-1)).toEqual(['event', 'login', { method: 'email', traffic_type: 'internal' }]);
+    expect(calls(internal.win).at(-1)).toEqual(['event', 'login', { method: 'email', page_location: 'https://lucissicare.com/', traffic_type: 'internal' }]);
+
+    // 站內換頁後、page_view 更新前送出的事件，帶的是目前頁面（去掉查詢字串）
+    const moved = fakeEnvironment('lucissicare.com');
+    resetAnalyticsForTest();
+    initAnalytics(moved.win, moved.doc);
+    Object.assign(moved.win.location, { pathname: '/product/123', search: '?ref=abc&utm_source=line' });
+    trackEvent('view_item', {}, moved.win);
+    expect(calls(moved.win).at(-1)).toEqual(['event', 'view_item', { page_location: 'https://lucissicare.com/product/123?utm_source=line' }]);
   });
 
   it('is allowed by the site CSP and disclosed on the privacy page', () => {
