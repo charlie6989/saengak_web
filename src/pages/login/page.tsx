@@ -11,6 +11,7 @@ import AuthCaptcha, {
 } from '../../components/feature/AuthCaptcha';
 import GoogleLoginButton from '../../components/feature/GoogleLoginButton';
 import FacebookLoginButton from '../../components/feature/FacebookLoginButton';
+import { trackAuthEvent } from '../../lib/funnelEvents';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -93,6 +94,7 @@ export default function LoginPage() {
         setCaptchaToken('');
         setCaptchaResetKey((current) => current + 1);
       } else {
+        trackAuthEvent('login', 'email');
         setMessage('登入成功！');
         setTimeout(() => {
           navigate(fromPath);

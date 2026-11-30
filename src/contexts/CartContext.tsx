@@ -2,6 +2,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { clampCartQuantity, getCartLineKey } from '../domain/algorithms';
 import { checkCartVariantsAvailability } from '../lib/shopify';
+import { trackAddToCart } from '../lib/funnelEvents';
 
 export interface CartItem {
   id: string;
@@ -169,6 +170,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
 
     setItems((prevItems) => consolidateCartItems([...prevItems, newItem]));
+    trackAddToCart({ id: productId, name: productName, variant: variantTitle, price: newItem.price, quantity: safeQuantity });
   };
 
   const removeFromCart = (lineKey: string) => {

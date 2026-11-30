@@ -9,6 +9,7 @@ import AuthCaptcha, {
 } from './AuthCaptcha';
 import GoogleLoginButton from './GoogleLoginButton';
 import FacebookLoginButton from './FacebookLoginButton';
+import { trackAuthEvent } from '../../lib/funnelEvents';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -102,6 +103,7 @@ export default function AuthModal({
           setCaptchaToken('');
           setCaptchaResetKey((current) => current + 1);
         } else {
+          trackAuthEvent('login', 'email');
           setMessage('登入成功！');
           onAuthenticated?.();
           onClose();
@@ -126,10 +128,13 @@ export default function AuthModal({
           setCaptchaToken('');
           setCaptchaResetKey((current) => current + 1);
         } else if (data.session) {
+          trackAuthEvent('sign_up', 'email');
           setMessage('註冊並登入成功！');
           onAuthenticated?.();
           onClose();
         } else {
+          // 需要 Email 驗證：申請已送出，也算註冊
+          trackAuthEvent('sign_up', 'email');
           setPendingConfirmationEmail(formData.email);
           setResendCountdown(RESEND_COOLDOWN_SECONDS);
           setCaptchaToken('');

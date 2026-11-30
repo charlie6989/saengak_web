@@ -28,6 +28,8 @@ interface Product {
 
 interface ProductCardProps {
   product: Product;
+  /** 首屏的卡片（列表第一排）：圖片立即以高優先載入；其他卡片捲到附近才載入。 */
+  priority?: boolean;
 }
 
 /**
@@ -62,11 +64,19 @@ export function extractSingleSentenceDescription(product: Product): string {
     .trim();
 }
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, priority = false }: ProductCardProps) {
   const [isWishlisted, setIsWishlisted] = useState(false);
   // 圖片載入失敗時不再換成圖庫照片，改為隱藏圖片、只留底色
   const [imageSrc, setImageSrc] = useState(shopifyImageUrl(product.image, 600));
   const [hoverSrc, setHoverSrc] = useState(shopifyImageUrl(product.hoverImage || product.image, 600));
+  // 第二張圖只在滑鼠移入或鍵盤聚焦後才載入，避免列表一次下載兩倍圖片、搶走首屏圖片的頻寬（2026-12-01）；
+  // 第二張圖載好之前主圖不淡出，不會閃成空白
+  const [hoverRequested, setHoverRequested] = useState(false);
+  const [hoverReady, setHoverReady] = useState(false);
+  const hasHoverImage = Boolean(hoverSrc) && hoverSrc !== imageSrc;
+  const requestHoverImage = () => {
+    if (hasHoverImage && !hoverRequested) setHoverRequested(true);
+  };
   const isSoldOut = isProductSoldOut(product);
   const discountPercentage = product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
@@ -92,21 +102,35 @@ export default function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <Link to={`/product/${numericId}`} className="group cursor-pointer flex flex-col h-full bg-white rounded-xl overflow-hidden border border-gray-100/80 hover:shadow-md transition-shadow">
+    <Link
+      to={`/product/${numericId}`}
+      onMouseEnter={requestHoverImage}
+      onFocus={requestHoverImage}
+      className="group cursor-pointer flex flex-col h-full bg-white rounded-xl overflow-hidden border border-gray-100/80 hover:shadow-md transition-shadow">
       {/* Product Image - Standardized square (1:1) ratio */}
       <div className="aspect-square bg-gray-50 overflow-hidden mb-3 relative flex items-center justify-center">
         {imageSrc && (
           <img
             src={imageSrc}
             alt={product.name}
+            width={600}
+            height={600}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
+            decoding="async"
             onError={() => setImageSrc('')}
-            className={`w-full h-full object-cover object-center group-hover:opacity-0 transition-opacity duration-300 ${isSoldOut ? 'opacity-75 grayscale-30' : ''}`}
+            className={`w-full h-full object-cover object-center ${hoverReady ? 'group-hover:opacity-0' : ''} transition-opacity duration-300 ${isSoldOut ? 'opacity-75 grayscale-30' : ''}`}
           />
         )}
-        {hoverSrc && (
+        {hasHoverImage && hoverRequested && (
           <img
             src={hoverSrc}
-            alt={product.name}
+            alt=""
+            aria-hidden="true"
+            width={600}
+            height={600}
+            decoding="async"
+            onLoad={() => setHoverReady(true)}
             onError={() => setHoverSrc('')}
             className={`w-full h-full object-cover object-center absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${isSoldOut ? 'grayscale-30' : ''}`}
           />

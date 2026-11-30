@@ -51,6 +51,7 @@ import {
   type HomeMethodId,
 } from '../../domain/shippingMethods';
 import PickupPointSelector from './PickupPointSelector';
+import { trackBeginCheckout } from '../../lib/funnelEvents';
 
 export default function CartSidebar() {
   const [checkoutMessage, setCheckoutMessage] = useState('');
@@ -293,6 +294,16 @@ export default function CartSidebar() {
         );
         return;
       }
+      trackBeginCheckout(
+        items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          variant: item.variantTitle,
+          price: item.price,
+          quantity: item.quantity,
+        })),
+        result.checkoutKind,
+      );
       window.location.href = result.checkoutUrl;
     } catch (err: any) {
       const msg = err?.message || '建立結帳失敗，請稍後再試。';

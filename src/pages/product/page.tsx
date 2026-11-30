@@ -33,6 +33,7 @@ import { siteContent } from '../../content/site';
 import { NOINDEX_ROBOTS } from '../../lib/pageTitle';
 import { lookupPageState, servedDocumentFor } from '../../lib/servedDocument';
 import { isSealedCareProduct, SEALED_CARE_NOTICE } from '../../domain/returnPolicy';
+import { trackViewItem } from '../../lib/funnelEvents';
 
 interface Product {
   id: string;
@@ -252,6 +253,11 @@ export default function ProductPage() {
             craftDetails: shopifyProduct.craftDetails,
             seoTitle: shopifyProduct.seoTitle,
             seoDescription: shopifyProduct.seoDescription,
+          });
+          trackViewItem({
+            id: shopifyProduct.id,
+            name: shopifyProduct.name || shopifyProduct.title,
+            price: Number(shopifyProduct.price) || 0,
           });
 
           // 取得全店真實商品池供智慧推薦引擎運作 (最多 50 件，依暢銷排序)

@@ -1,5 +1,40 @@
 # 項目狀態
 
+## 數據檢視與改善（2026-12-01，店主說「請根據這幾天數據看有沒有需要改善的地方」→「Do both」）
+
+- 數據（記錄從 11/27 開始，到 12/1）：
+  - Vercel Web Analytics 約 20 位訪客、64 次瀏覽。PostHog 10 人、16 次造訪，不含內部流量。
+  - 大多直接進站，Google 來 4 位。電腦 16、手機 4。
+  - 16 次造訪中 9 次只看一頁，中位數停留約 2 秒。
+  - Supabase 近 7 天無新會員、無新訂單，最後一筆訂單 11/9。
+  - Vercel 7 天無伺服器錯誤，PostHog 無 rage click 或 dead click。
+  - Shopify 結帳與放棄結帳數據未查：Shopify 連線要重新登入。
+- 結論：流量太少，看不出改版效果，導流要店主處理。程式面處理以下兩點。
+- 商品列表頁速度：
+  - 問題：一位真實訪客 `/products` 的 LCP 為 7.4 秒。店主 Chrome 實測 LCP 約 5 秒，首頁約 1.6 秒。
+  - 原因：網頁程式載完才連 Shopify 抓商品，連線沒預熱；約 13 張卡片連滑鼠移入用的第二張圖一起下載，共 26 張。
+  - 修正：
+    - `index.html` 對 Storefront API（`gh2xgs-zf.myshopify.com`）與 Supabase 預先連線。
+    - `ProductCard` 加 `priority`，列表前 4 張卡片 eager 加 `fetchpriority=high`，其餘 lazy。
+    - 第二張圖改成滑鼠移入或聚焦才載入，載好前主圖不淡出。第二張圖 `alt=""`、`aria-hidden`，避免螢幕閱讀器重複念品名。
+  - 本機驗證：列表 12 張卡片只有 12 張圖、一開始只下載 9 張，前 4 張 eager，滑鼠移入後第二張圖正常顯示。
+  - 正式站速度改善尚未量測。
+- 購買步驟與會員事件（`src/lib/funnelEvents.ts`）：
+  - 同時送 GA4（`trackEvent`）與 PostHog（`capturePosthogEvent`），各自沿用原本的載入條件。PostHog 載入前的事件最多暫存 20 筆。
+  - 事件與觸發點：
+    - `view_item`：商品頁載入商品後。
+    - `add_to_cart`：`CartContext.addToCart`。
+    - `begin_checkout`：Shopify 結帳建立成功、跳轉前，帶 `checkout_kind` member 或 guest。
+    - `sign_up` 與 `login`（method=email）：註冊或登入成功時。需要 Email 驗證的註冊在送出申請時算註冊。
+    - Google、Facebook 登入：在 `/auth/` 回跳頁判斷新帳號或舊帳號。帳號建立時間與這次登入相差 60 秒內算註冊。
+  - `/auth/` 頁面不送分析，所以第三方登入事件先存 sessionStorage，下一頁再送一次。
+  - 內容只有商品編號、名稱、規格、價格、數量、金額與登入方式，不含個人資料。
+  - 隱私權頁「瀏覽統計資料」補一句說明，這句待店主確認。
+  - GA4 事件在內部流量裝置明確帶 `traffic_type=internal`。
+- 驗證（本機）：typecheck、Vitest 887 項（新增事件測試）、build、`verify:content` 都通過。本機預覽加入購物車正常，主控台只有本機沒有 API 造成的 `/api/shopify/discounts` 500。
+- 尚未驗證：本機與預覽網域不送分析，事件送達要在正式站確認。可以在 GA4 DebugView，或內部標記的 Chrome 看 dataLayer 確認。
+- 建議 GA4 把 `begin_checkout` 等設為重要事件：屬於後台設定，尚未執行。
+
 ## 未完成事項處理（2026-11-30，店主說「請處理未完成事項」）
 
 - 依賴套件升級（Dependabot 8 個 PR）：

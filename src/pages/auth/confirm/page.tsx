@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '../../../lib/supabase';
+import { queueAuthEvent } from '../../../lib/funnelEvents';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export default function AuthConfirmPage() {
@@ -91,6 +92,14 @@ export default function AuthConfirmPage() {
                 authUser.app_metadata?.provider ||
                 (meta.iss?.includes('facebook') ? 'facebook' : meta.iss?.includes('google') ? 'google' : '')
               ).toLowerCase();
+
+              if (provider === 'google' || provider === 'facebook') {
+                // 帳號建立時間和這次登入時間相近 → 第一次用第三方帳號登入，算註冊
+                const created = Date.parse(authUser.created_at || '');
+                const signedIn = Date.parse(authUser.last_sign_in_at || '');
+                const isNewAccount = Number.isFinite(created) && Number.isFinite(signedIn) && Math.abs(signedIn - created) < 60_000;
+                queueAuthEvent(isNewAccount ? 'sign_up' : 'login', provider);
+              }
 
               if (provider && provider !== 'email') {
                 const providerUserId =
