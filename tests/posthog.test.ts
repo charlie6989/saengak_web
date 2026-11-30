@@ -132,3 +132,11 @@ describe('posthog', () => {
     expect(source).toMatch(/maskCapturedNetworkRequestFn:\s*\(request\)\s*=>\s*maskReplayRequest\(request, siteHost\)/);
   });
 });
+
+describe('posthog custom events', () => {
+  it('drops events when PostHog is not loading (preview, internal, DNT)', async () => {
+    const { capturePosthogEvent, resetPosthogForTest } = await import('../src/lib/posthog');
+    resetPosthogForTest();
+    expect(() => capturePosthogEvent('add_to_cart', { value: 1 })).not.toThrow();
+  });
+});

@@ -991,7 +991,7 @@ export default function Search() {
                 className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6"
                 data-product-shop
               >
-                {paginatedProducts.items.map((product) => (
+                {paginatedProducts.items.map((product, index) => (
                   <motion.div
                     key={product.id}
                     variants={{
@@ -999,7 +999,8 @@ export default function Search() {
                       show: { opacity: 1, y: 0, transition: { duration: 0.2 } },
                     }}
                   >
-                    <ProductCard product={product} />
+                    {/* 桌機一排 4 張；前 4 張是首屏圖片 */}
+                    <ProductCard product={product} priority={index < 4} />
                   </motion.div>
                 ))}
               </div>

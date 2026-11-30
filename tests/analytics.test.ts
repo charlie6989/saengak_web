@@ -10,6 +10,7 @@ import {
   resetAnalyticsForTest,
   resolveInternalTraffic,
   resolveMeasurementId,
+  trackEvent,
   trackPageView,
 } from '../src/lib/analytics';
 
@@ -136,6 +137,22 @@ describe('GA4 analytics', () => {
     const { win, doc } = fakeEnvironment('lucissicare.com', '', storage);
     expect(initAnalytics(win, doc)).toBe(true);
     expect(calls(win)[2]).toEqual(['config', DEFAULT_GA4_MEASUREMENT_ID, { send_page_view: false, traffic_type: 'internal' }]);
+  });
+
+  it('sends custom events only after GA4 loads, tagging internal devices', () => {
+    const { win, doc } = fakeEnvironment('lucissicare.com');
+    expect(trackEvent('add_to_cart', { value: 590 }, win)).toBe(false);
+    initAnalytics(win, doc);
+    expect(trackEvent('add_to_cart', { value: 590 }, win)).toBe(true);
+    expect(calls(win).at(-1)).toEqual(['event', 'add_to_cart', { value: 590 }]);
+
+    const storage = memoryStorage();
+    storage.setItem(INTERNAL_TRAFFIC_STORAGE_KEY, '1');
+    resetAnalyticsForTest();
+    const internal = fakeEnvironment('lucissicare.com', '', storage);
+    initAnalytics(internal.win, internal.doc);
+    trackEvent('login', { method: 'email' }, internal.win);
+    expect(calls(internal.win).at(-1)).toEqual(['event', 'login', { method: 'email', traffic_type: 'internal' }]);
   });
 
   it('is allowed by the site CSP and disclosed on the privacy page', () => {

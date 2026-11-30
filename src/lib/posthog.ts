@@ -126,12 +126,49 @@ export function posthogAllowed(
   return !doNotTrack(nav) && !isAutomatedBrowser(nav);
 }
 
-const state: { client: PostHog | null; loading: boolean; recording: boolean; path: string | null } = {
+const state: {
+  client: PostHog | null;
+  loading: boolean;
+  recording: boolean;
+  path: string | null;
+  pending: Array<[string, Record<string, unknown>]>;
+} = {
   client: null,
   loading: false,
   recording: false,
   path: null,
+  pending: [],
 };
+
+/** PostHog 載入前最多暫存的自訂事件數；載入失敗或不允許載入時，暫存的事件直接丟掉。 */
+const MAX_PENDING_EVENTS = 20;
+
+/**
+ * 送出自訂事件（購買步驟、登入註冊，見 src/lib/funnelEvents.ts）。
+ * PostHog 還在載入時先暫存，載入後補送；不允許載入的瀏覽器（內部流量、DNT 等）不會載入，也就不送。
+ */
+export function capturePosthogEvent(name: string, properties: Record<string, unknown> = {}): void {
+  if (state.client) {
+    try {
+      state.client.capture(name, properties);
+    } catch {
+      // 分析工具不能影響購物
+    }
+    return;
+  }
+  if (state.loading && state.pending.length < MAX_PENDING_EVENTS) state.pending.push([name, properties]);
+}
+
+function flushPending(client: PostHog) {
+  const pending = state.pending.splice(0);
+  for (const [name, properties] of pending) {
+    try {
+      client.capture(name, properties);
+    } catch {
+      // 分析工具不能影響購物
+    }
+  }
+}
 
 /**
  * `?ga_internal=0` 取消內部流量標記時，恢復先前因標記而停止的收集（停止狀態由 PostHog 存在瀏覽器裡）。
@@ -202,12 +239,14 @@ export function syncPosthog(pathname: string, search: string): void {
       state.client = posthog;
       restoreCaptureIfUnmarked(posthog, search);
       applySessionReplay();
+      flushPending(posthog);
     })
     .catch(() => {
       // 載入失敗不影響網站
     })
     .finally(() => {
       state.loading = false;
+      state.pending = [];
     });
 }
 
@@ -217,4 +256,5 @@ export function resetPosthogForTest(): void {
   state.loading = false;
   state.recording = false;
   state.path = null;
+  state.pending = [];
 }

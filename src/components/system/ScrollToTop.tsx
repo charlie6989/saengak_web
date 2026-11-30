@@ -2,7 +2,8 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { applyRouteSeo } from "../../lib/documentMeta";
-import { PAGE_VIEW_DELAY_MS, initAnalytics, trackPageView } from "../../lib/analytics";
+import { PAGE_VIEW_DELAY_MS, initAnalytics, isTrackedPath, trackPageView } from "../../lib/analytics";
+import { flushPendingAuthEvent } from "../../lib/funnelEvents";
 import { syncPosthog } from "../../lib/posthog";
 
 export default function ScrollToTop() {
@@ -25,7 +26,11 @@ export default function ScrollToTop() {
   // GA4：只在正式網域載入；換頁後稍等再送 page_view，讓頁面載入資料後的標題被記到
   useEffect(() => {
     if (!initAnalytics()) return undefined;
-    const timer = setTimeout(() => trackPageView(pathname, search), PAGE_VIEW_DELAY_MS);
+    const timer = setTimeout(() => {
+      trackPageView(pathname, search);
+      // 第三方登入、Email 驗證在 /auth/ 頁面完成，事件暫存到這裡才送
+      if (isTrackedPath(pathname)) flushPendingAuthEvent();
+    }, PAGE_VIEW_DELAY_MS);
     return () => clearTimeout(timer);
   }, [pathname, search]);
 

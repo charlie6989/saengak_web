@@ -140,6 +140,17 @@ export function trackPageView(pathname: string, search: string, win: AnalyticsWi
   });
 }
 
+/**
+ * 送出自訂事件（購買步驟、登入註冊，見 src/lib/funnelEvents.ts）。GA4 沒載入時不送。
+ * 內部流量明確帶 traffic_type=internal：事件不經過 config 的設定也一樣能被 GA4 篩掉。
+ */
+export function trackEvent(name: string, params: Record<string, unknown> = {}, win: AnalyticsWindow = window): boolean {
+  if (!loadedId || !win.gtag) return false;
+  const internal = resolveInternalTraffic('', safeLocalStorage(win));
+  win.gtag('event', name, internal ? { ...params, traffic_type: 'internal' } : params);
+  return true;
+}
+
 /** 測試用：重設載入狀態。 */
 export function resetAnalyticsForTest(): void {
   loadedId = null;

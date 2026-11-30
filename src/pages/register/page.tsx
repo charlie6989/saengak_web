@@ -12,6 +12,7 @@ import AuthCaptcha, {
 import GoogleLoginButton from '../../components/feature/GoogleLoginButton';
 import FacebookLoginButton from '../../components/feature/FacebookLoginButton';
 import { captureExceptionSafe } from '../../lib/sentry';
+import { trackAuthEvent } from '../../lib/funnelEvents';
 import { normalizeTaiwanPhone, getTaiwanPhoneErrorMessage } from '../../lib/phoneValidation';
 
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -117,9 +118,12 @@ export default function RegisterPage() {
         setCaptchaToken('');
         setCaptchaResetKey((current) => current + 1);
       } else if (data.session) {
+        trackAuthEvent('sign_up', 'email');
         setMessage('註冊成功！正在前往會員歡迎頁面');
         window.setTimeout(() => navigate('/welcome'), 1200);
       } else {
+        // 需要 Email 驗證：申請已送出，也算註冊
+        trackAuthEvent('sign_up', 'email');
         setPendingConfirmationEmail(formData.email);
         setResendCountdown(RESEND_COOLDOWN_SECONDS);
         setCaptchaToken('');
