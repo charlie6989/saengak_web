@@ -43,6 +43,7 @@
 - Codex 審查 PR #214 提出兩點，都成立，另開 PR 修正：
   - GA4 自訂事件明確帶目前頁面的 `page_location`。站內換頁很快時，`view_item` 原本會比 page_view 早送，記成上一頁。
   - 暫存的第三方登入事件改用獨立的 effect 送出，不再依賴 GA4 啟用。原本 GA4 關閉時，PostHog 也收不到。
+- PR #215 已合併（`ece9165`）。正式站驗證（2026-12-01，店主 Chrome，標記為內部流量）：從 `/products` 點第一張卡片站內換頁，`view_item` 比 `page_view` 早送，但 `page_location` 已是商品頁網址，並帶 `traffic_type=internal`。
 
 ## 未完成事項處理（2026-11-30，店主說「請處理未完成事項」）
 
