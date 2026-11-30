@@ -8,7 +8,7 @@
   - 驗證（本機）：`npm ci` 後 typecheck、Vitest 878 項、build、`verify:content`、`verify:supabase`、兩項 `npm audit` 都通過；本機預覽首頁、社群頁、搜尋頁正常，搜尋浮層開關動畫（framer-motion 14）正常，無主控台錯誤。專案沒有 ESLint 設定檔，eslint 相關套件升級不影響檢查。
   - PR #210 已合併（`4a2dc46`）。正式站驗證（2026-11-30，新版主程式 `index-DMy3avyE.js`，店主 Chrome，仍標記為內部流量）：首頁 H1 與輪播、社群頁 12 張卡片、搜尋浮層開啟與 Esc 關閉、白帶文章 6 筆來源、商品頁標題與加入購物袋按鈕都正常，無主控台錯誤。Dependabot 其餘 5 個 PR（#16、#17、#77、#116、#120）的版本已在 main，等 Dependabot 自動關閉。
 - 文章側欄的私密濕巾：商品頁列出的成分（水、丁二醇、1,2-己二醇、甘油…苯甲酸鈉）沒有香料（Fragrance／Parfum），與白帶文章「避免香氛濕巾」不衝突，側欄不改。只核對網站上的成分欄，未對照 NAS 上的 CPSR 全成分。
-- 仍需店主處理：Shopify 連線要店主重新登入授權；隱私權條文待店主／律師確認；PostHog 專案改名（兩站共用，名稱由店主決定）。
+- 仍需店主處理：Shopify 連線要店主重新登入授權；隱私權條文待店主／律師確認；PostHog 專案改名已完成（見 PostHog 段）。
 
 ## 文章排版檢查與修正（2026-11-29，PR #204 已上線）
 
@@ -37,7 +37,7 @@
 ## PostHog（2026-11-29 PR #197 已上線，正式站驗證通過）
 
 - 店主要求比照 LUCISSI 母站（`LUCISSI_website` 的 `src/lib/marketing-tags.ts`、`Lib/storefront/marketing-tags.ts`）安裝 PostHog；選擇「另開新專案」與「比照母站開啟畫面錄影」，並同意由我用 Chrome 建專案。
-- **PostHog 後台**：組織「Charlie and Eric」（美國區）。店主帳號不是管理員，我無法建專案。2026-11-29 店主提供另開專案的金鑰（`phc_rt3rj8…`），與母站金鑰（`phc_oAZPr5…`）不同，確認不是共用母站專案。這把金鑰對應 PostHog 專案 774518，後台顯示名稱是「Default project」（不是母站 623517）；名稱可由店主改成「LUCISSI CARE」。
+- **PostHog 後台**：組織「Charlie and Eric」（美國區）。店主帳號不是管理員，我無法建專案。2026-11-29 店主提供另開專案的金鑰（`phc_rt3rj8…`），與母站金鑰（`phc_oAZPr5…`）不同，確認不是共用母站專案。這把金鑰對應 PostHog 專案 774518，後台顯示名稱是「Default project」（不是母站 623517）；2026-11-30 已改名為「LUCISSI + LUCISSI CARE」（母站也用這個專案）。
 - **程式碼**：
   - `posthog-js` 1.438.21（與母站同版本，2026-10-23 發布），動態載入成獨立檔案（約 330 KB），主程式不變大。
   - `src/lib/posthog.ts`：`DEFAULT_POSTHOG_KEY` 已填入 LUCISSI CARE 專案金鑰（公開的寫入用金鑰）；可用 `VITE_PUBLIC_POSTHOG_KEY` 覆寫，設 `off` 關閉。設定同母站：`capture_pageview: 'history_change'`、`person_profiles: 'identified_only'`、`respect_dnt`、錄影 `maskAllInputs` 與 `.ph-mask`、錄影預設關閉並依頁面開關。
@@ -91,7 +91,7 @@
 - 版本 4 驗證（瀏覽器載入新版 gtag.js 後，`/about?ga_internal=0&order_id=…&foo=…&utm_source=v4check` 再換到 `/search?q=…&category=x`）：每頁只送 1 筆 page_view，都是網站程式送的；`dl` 只剩 `/about?utm_source=v4check`、`/search?category=x`，`dr` 也是去掉查詢參數的上一頁；沒有 `view_search_results`（站內搜尋讀 page_location，`q` 已去掉）。載入時重複的 page_view 已解決，2026-11-29 之前 GA4 報表的瀏覽次數偏高（約兩倍）。測試後 Chrome 已重新標記為內部流量。
 - 直接打開搜尋網址驗證（2026-11-29，`/search?q=…&ga_internal=0&utm_source=searchcheck`，網站轉到 `/products?q=…`）：GA4 送 3 筆（`view_search_results`、`page_view`、`scroll`）。網址的 `q`、`ga_internal` 為 `(redacted)` 或已去掉，但搜尋字詞仍出現在 `view_search_results` 的 `ep.search_term`（加強型評估「站內搜尋」）與三筆的 `dt`（搜尋頁標題「搜尋: 字詞｜LUCISSI CARE」）。PostHog 事件也帶頁面標題。測試後 Chrome 已重新標記為內部流量。
 - 店主決定保留站內搜尋關鍵字分析（2026-11-29）；隱私權頁「瀏覽統計資料」補一句：站內搜尋關鍵字會隨搜尋結果頁標題與搜尋紀錄傳給 Google Analytics 與 PostHog，請勿在搜尋欄輸入個人資料；`privacyUpdatedAt` 改為 2026年11月29日（文字仍待店主／律師確認）。
-- 可選：在 PostHog 把專案 774518 改名（目前叫「Default project」；母站也用這個專案，名稱不宜只寫 LUCISSI CARE）。
+- PostHog 專案 774518 已改名為「LUCISSI + LUCISSI CARE」（2026-11-30，店主要求由我設定；店主帳號在該專案是擁有者，於「Settings → Customization」改名，API 確認新名稱）。
 
 ## Vercel Web Analytics 與 Speed Insights（2026-11-28，PR #194、#195 已上線）
 
