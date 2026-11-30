@@ -53,7 +53,7 @@
   - 直接打開 `/profile`：PostHog 有載入，但錄影程式（`posthog-recorder.js`）沒有下載；站內換到首頁後才下載並開始錄。
   - 錄影 `01a22a62…`：開頭停在 `/profile` 的 42 秒無法播放（PostHog 顯示沒有畫面）；中途從首頁換回 `/profile` 約 18 秒，播放器跳過這段直接到下一頁，沒有會員頁畫面。
   - 手機選單：視窗縮不到手機寬度，改在頁面上以程式點開手機主選單（`開啟主選單`）。頁面上姓名與 Email 只出現在 `ph-no-capture` 區塊內；錄影播放器重建的畫面有手機選單的「訂單查詢」等連結，但沒有店主姓名或 gmail，唯一 Email 是頁尾 `service@lucissi.com`。
-- **專案不再獨立（2026-11-30 發現，待店主決定）**：PostHog 專案 774518 的錄影列表同時有 `lucissi.com`（母站）的錄影。`LUCISSI_website` 的 `config/brands/lucissi.manifest.json` 在 2026-11-29 02:41（commit `8e8a94f`「send PostHog data to the Buyyui organization's project」）把母站金鑰換成同一把 `phc_rt3rj8…`，理由是舊專案 623517 所屬組織無法轉移；母站正式站的程式也確認是這把金鑰。結果兩個網站的事件與錄影混在同一專案（不同網域，訪客 Cookie 不共用；報表可用網域篩選）。上面「與母站金鑰不同、不是共用專案」的說法已不成立。要分開需在 PostHog 另建專案（店主操作）並改其中一站的金鑰。
+- **專案不再獨立（2026-11-30 發現，待店主決定）**：PostHog 專案 774518 的錄影列表同時有 `lucissi.com`（母站）的錄影。`LUCISSI_website` 的 `config/brands/lucissi.manifest.json` 在 2026-11-29 02:41（commit `8e8a94f`「send PostHog data to the Buyyui organization's project」）把母站金鑰換成同一把 `phc_rt3rj8…`，理由是舊專案 623517 所屬組織無法轉移；母站正式站的程式也確認是這把金鑰。結果兩個網站的事件與錄影混在同一專案（不同網域，訪客 Cookie 不共用；報表可用網域篩選）。上面「與母站金鑰不同、不是共用專案」的說法已不成立。要分開需在 PostHog 另建專案（店主操作）並改其中一站的金鑰。**店主決定維持共用（2026-11-30）**：不另建專案、不改金鑰；看單一網站時在報表用網域（`$host`）篩選。
 - PR #199 上線後驗證（2026-11-29，Chrome 暫時 `?ga_internal=0`，事後已重新標記）：新錄影的頁面網址已去掉查詢參數（`/?ga_internal=0&utm_source=replay_check&foo=…` 錄成 `/?utm_source=replay_check`，`/search?q=…&category=x` 錄成 `/search?category=x`）。但仍有兩處帶完整網址：
   - 錄影記下的 GA4 請求網址（`dl`、`dr` 參數含本站完整網址）：`maskReplayRequest` 原本只處理本站網址。
   - GA4 本身：`trackPageView` 送完整 `page_location`（含 `order_id` 等），站內換頁的 `page_referrer` 也是上一頁完整網址。隱私權頁寫「這些服務傳送的網址會去除查詢參數」，GA4 一直不符（2026-11-19 起）。
@@ -81,7 +81,7 @@
 - 版本 4 驗證（瀏覽器載入新版 gtag.js 後，`/about?ga_internal=0&order_id=…&foo=…&utm_source=v4check` 再換到 `/search?q=…&category=x`）：每頁只送 1 筆 page_view，都是網站程式送的；`dl` 只剩 `/about?utm_source=v4check`、`/search?category=x`，`dr` 也是去掉查詢參數的上一頁；沒有 `view_search_results`（站內搜尋讀 page_location，`q` 已去掉）。載入時重複的 page_view 已解決，2026-11-29 之前 GA4 報表的瀏覽次數偏高（約兩倍）。測試後 Chrome 已重新標記為內部流量。
 - 直接打開搜尋網址驗證（2026-11-29，`/search?q=…&ga_internal=0&utm_source=searchcheck`，網站轉到 `/products?q=…`）：GA4 送 3 筆（`view_search_results`、`page_view`、`scroll`）。網址的 `q`、`ga_internal` 為 `(redacted)` 或已去掉，但搜尋字詞仍出現在 `view_search_results` 的 `ep.search_term`（加強型評估「站內搜尋」）與三筆的 `dt`（搜尋頁標題「搜尋: 字詞｜LUCISSI CARE」）。PostHog 事件也帶頁面標題。測試後 Chrome 已重新標記為內部流量。
 - 店主決定保留站內搜尋關鍵字分析（2026-11-29）；隱私權頁「瀏覽統計資料」補一句：站內搜尋關鍵字會隨搜尋結果頁標題與搜尋紀錄傳給 Google Analytics 與 PostHog，請勿在搜尋欄輸入個人資料；`privacyUpdatedAt` 改為 2026年11月29日（文字仍待店主／律師確認）。
-- 可選：在 PostHog 把專案 774518 改名為「LUCISSI CARE」。
+- 可選：在 PostHog 把專案 774518 改名（目前叫「Default project」；母站也用這個專案，名稱不宜只寫 LUCISSI CARE）。
 
 ## Vercel Web Analytics 與 Speed Insights（2026-11-28，PR #194、#195 已上線）
 
