@@ -6,6 +6,7 @@
   - 已過時、main 已更新：#115 i18next（main 已是 26.7.2）、#26 vitest（main 已是 4.1.12）、#25 sharp（lockfile 已是 0.35.5）→ 關閉。
   - 合併成一個 PR（`claude/deps-refresh`）：react 與 react-dom 一起升到 19.2.8（#16 只升 react，會與 react-dom 版本不一致）、@types/react 19.2.18；#120 開發工具組 8 項（Sentry Vite 外掛 11.12、Tailwind 4.3.5、plugin-react-swc 4.3.3、postcss 8.5.32 等，固定版本寫法保留）；#17 globals 17；#116 framer-motion 14.9.1；#77 `actions/setup-node` v7.1.0（固定 commit `949feb2…`，已核對 tag）。
   - 驗證（本機）：`npm ci` 後 typecheck、Vitest 878 項、build、`verify:content`、`verify:supabase`、兩項 `npm audit` 都通過；本機預覽首頁、社群頁、搜尋頁正常，搜尋浮層開關動畫（framer-motion 14）正常，無主控台錯誤。專案沒有 ESLint 設定檔，eslint 相關套件升級不影響檢查。
+  - PR #210 已合併（`4a2dc46`）。正式站驗證（2026-11-30，新版主程式 `index-DMy3avyE.js`，店主 Chrome，仍標記為內部流量）：首頁 H1 與輪播、社群頁 12 張卡片、搜尋浮層開啟與 Esc 關閉、白帶文章 6 筆來源、商品頁標題與加入購物袋按鈕都正常，無主控台錯誤。Dependabot 其餘 5 個 PR（#16、#17、#77、#116、#120）的版本已在 main，等 Dependabot 自動關閉。
 - 文章側欄的私密濕巾：商品頁列出的成分（水、丁二醇、1,2-己二醇、甘油…苯甲酸鈉）沒有香料（Fragrance／Parfum），與白帶文章「避免香氛濕巾」不衝突，側欄不改。只核對網站上的成分欄，未對照 NAS 上的 CPSR 全成分。
 - 仍需店主處理：Shopify 連線要店主重新登入授權；隱私權條文待店主／律師確認；PostHog 專案改名（兩站共用，名稱由店主決定）。
 
