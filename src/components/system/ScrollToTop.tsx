@@ -26,13 +26,17 @@ export default function ScrollToTop() {
   // GA4：只在正式網域載入；換頁後稍等再送 page_view，讓頁面載入資料後的標題被記到
   useEffect(() => {
     if (!initAnalytics()) return undefined;
-    const timer = setTimeout(() => {
-      trackPageView(pathname, search);
-      // 第三方登入、Email 驗證在 /auth/ 頁面完成，事件暫存到這裡才送
-      if (isTrackedPath(pathname)) flushPendingAuthEvent();
-    }, PAGE_VIEW_DELAY_MS);
+    const timer = setTimeout(() => trackPageView(pathname, search), PAGE_VIEW_DELAY_MS);
     return () => clearTimeout(timer);
   }, [pathname, search]);
+
+  // 第三方登入、Email 驗證在 /auth/ 頁面完成，事件暫存到下一頁才送。
+  // 不依賴 GA4 是否啟用（GA4 關閉時 PostHog 仍要收到）；GA4、PostHog 各自沒載入時不送。
+  useEffect(() => {
+    if (!isTrackedPath(pathname)) return undefined;
+    const timer = setTimeout(() => flushPendingAuthEvent(), PAGE_VIEW_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [pathname]);
 
   useEffect(() => {
     // 禁用瀏覽器自動還原捲動位置

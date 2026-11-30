@@ -34,6 +34,15 @@
 - 驗證（本機）：typecheck、Vitest 887 項（新增事件測試）、build、`verify:content` 都通過。本機預覽加入購物車正常，主控台只有本機沒有 API 造成的 `/api/shopify/discounts` 500。
 - 尚未驗證：本機與預覽網域不送分析，事件送達要在正式站確認。可以在 GA4 DebugView，或內部標記的 Chrome 看 dataLayer 確認。
 - 建議 GA4 把 `begin_checkout` 等設為重要事件：屬於後台設定，尚未執行。
+- PR #214 已合併（`8d96814`）。正式站驗證（2026-12-01，店主 Chrome，標記為內部流量）：
+  - `/products` 新版 HTML 有兩個 preconnect。12 張卡片圖、前 4 張 eager。
+  - LCP 第一次載入（新版程式未快取）4.7 秒，再次載入 1.1～1.3 秒。改版前約 5 秒，第一次載入改善有限。
+  - 第一次載入的瓶頸是網頁程式載完才發商品請求（第 3.4 秒才開始），尚未處理。
+  - 商品頁 `view_item`、加入購物車 `add_to_cart` 都有送進 GA4 dataLayer，商品編號、規格、價格正確，帶 `traffic_type=internal`。測試商品已從購物車移除。無主控台錯誤。
+  - 未驗證：`begin_checkout`、`sign_up`、`login` 沒實際操作，不建立結帳也不登入。PostHog 端因 Chrome 是內部流量不載入，沒驗證，要等真實訪客資料出現再確認。
+- Codex 審查 PR #214 提出兩點，都成立，另開 PR 修正：
+  - GA4 自訂事件明確帶目前頁面的 `page_location`。站內換頁很快時，`view_item` 原本會比 page_view 早送，記成上一頁。
+  - 暫存的第三方登入事件改用獨立的 effect 送出，不再依賴 GA4 啟用。原本 GA4 關閉時，PostHog 也收不到。
 
 ## 未完成事項處理（2026-11-30，店主說「請處理未完成事項」）
 
