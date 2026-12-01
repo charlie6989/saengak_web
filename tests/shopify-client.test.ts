@@ -323,6 +323,43 @@ describe('Shopify Storefront SDK Client', () => {
       expect(products[0].price).toBeGreaterThan(0);
     });
 
+    it("fields: 'list' 的精簡查詢與完整查詢給列表的資料相同", async () => {
+      const [full, list] = await Promise.all([
+        getShopifyProducts({ first: 100 }),
+        getShopifyProducts({ first: 100, fields: 'list' }),
+      ]);
+      // 列表頁、商品卡、搜尋評分、分類與篩選用到的欄位
+      const cardFields = (p: (typeof full)[number]) => ({
+        id: p.id,
+        name: p.name,
+        title: p.title,
+        handle: p.handle,
+        description: p.description,
+        price: p.price,
+        originalPrice: p.originalPrice,
+        image: p.image,
+        hoverImage: p.hoverImage,
+        availableForSale: p.availableForSale,
+        tags: p.tags,
+        productType: p.productType,
+        vendor: p.vendor,
+        variants: p.variants.map((v) => ({
+          id: v.id,
+          title: v.title,
+          price: v.price,
+          compareAtPrice: v.compareAtPrice,
+          availableForSale: v.availableForSale,
+          quantityAvailable: v.quantityAvailable,
+          selectedOptions: v.selectedOptions,
+        })),
+      });
+
+      expect(list.length).toBeGreaterThan(0);
+      expect(list.map(cardFields)).toEqual(full.map(cardFields));
+      // 精簡查詢不帶商品頁專用欄位
+      expect(list.every((p) => p.descriptionHtml === '' && p.highlights === undefined)).toBe(true);
+    });
+
     it('getShopifyProduct should fetch by numeric ID', async () => {
       const products = await getShopifyProducts({ first: 1 });
       const target = products[0];
