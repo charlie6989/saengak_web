@@ -9,6 +9,8 @@
 - 預覽部署驗證（`dpl_EauLYLCz24z4atvDnVZpyzvmcKSe`，分享連結 2026-12-02 09:07 UTC 到期）：頁面都回 200，不存在的頁面 404；`/missing.txt`、`/random-file.txt`、`/old.html` 回 404，`/llms.txt`（純文字、53 個連結）、sitemap、robots.txt、favicon、IndexNow 金鑰檔、圖片回 200。GPTBot 看到的 14 篇文章各 1,025～3,444 字，13 篇含「查核來源」（〈私密處反覆不適〉的 Shopify 本文沒有這個標題）；常見問題 1,516 字、12 題、FAQPage 12 題。瀏覽器中備援區塊會被頁面取代，常見問題與文章正常顯示，robots 為 index,follow。主控台只有預覽部署才有的 vercel.live 工具列被 CSP 擋下的訊息。
 - PR #224 已合併（`cb901a2`），約 45 秒上線（主程式 `index-BoFiEgj4.js`）。正式站檢查結果與預覽部署相同：頁面 200、不存在的頁面與檔案 404、`/llms.txt` 純文字 53 個連結；GPTBot 看到 14 篇文章各 1,025～3,444 字、常見問題 12 題與 FAQPage；瀏覽器顯示正常、無主控台錯誤；Vercel 近 1 小時無伺服器錯誤。文章頁伺服器回應約 0.39～0.48 秒，與首頁相同，多取本文沒有拖慢。
 - IndexNow（2026-12-01 10:15 UTC，店主同意）：`npm run submit:indexnow` 送出 sitemap 55 個網址，Bing 回 200。Google 不支援 IndexNow，要在 Search Console 處理。
+- Search Console 要求建立索引（2026-12-01 約 10:20–10:30 UTC，店主說「協助」，在店主 Chrome 的 `lucissicare.com` 網域資源操作；開啟時預設是母站 `lucissi.com`，要先切換）：`/faq`、`/blog/cotton-vs-ice-silk-underwear`、`/blog/safety-shorts-underwear`、`/blog/period-underwear-guide`、`/blog/period-cleansing-pad-change` 五頁網址檢查都是「網址已在 Google」（舊的檢索；`/faq` 還沒有 FAQ 項目，四篇文章導覽標記各 1 項有效），即時測試後按「要求建立索引」，都回覆「已將網址加入優先檢索佇列」。選這四篇：冰絲、安全褲兩篇已有非品牌查詢在前 10 名，兩篇生理期文章本文最長。總覽圖表約 11/17～11/29 只有 1 次搜尋點擊。
+- 之後檢查：約一週後看 `/faq` 的網址檢查是否出現 FAQ 項目、加強功能有沒有錯誤；Bing 與 AI 搜尋何時重新檢索無法控制。
 - 尚未驗證：AI 搜尋實際引用與否、Google 對 FAQPage 的處理，要等之後觀察。
 
 ## 首頁：主視覺預先載入、商品圖縮圖、合併重複請求（2026-12-01，店主再次說「繼續修正」）
