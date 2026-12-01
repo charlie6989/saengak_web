@@ -8,6 +8,7 @@ import {
   injectPageFallback,
   type ArticleSeoRecord,
   type DocumentHead,
+  type ListingProduct,
   type PageLink,
   type ProductSeoRecord,
   type StorefrontOptions,
@@ -38,6 +39,7 @@ import {
   buildProductJsonLd,
   faqPageJsonLd,
   productBreadcrumbs,
+  productCategoryCrumb,
   productMetaDescription,
   productPageTitle,
   siteJsonLd,
@@ -135,9 +137,12 @@ async function productHead(base: RenderedHead, route: RouteSeo, url: URL, option
   if (route.productId && url.pathname !== `/product/${route.productId}`) {
     return { ...base, status: 308, redirectPath: `/product/${route.productId}${url.search}` };
   }
+  const productRequest = fetchProductSeo(route.productId ? { id: route.productId } : { handle: route.productHandle ?? '' }, options);
+  // 同分類商品連結用的清單與商品一起查，不多等一次來回；清單失敗只是少了連結
+  const listing: Promise<ListingProduct[]> = route.productId ? fetchListingProducts(options).catch(() => []) : Promise.resolve([]);
   let product: ProductSeoRecord | null;
   try {
-    product = await fetchProductSeo(route.productId ? { id: route.productId } : { handle: route.productHandle ?? '' }, options);
+    product = await productRequest;
   } catch {
     // Shopify 逾時或失敗不代表商品不存在：回路由預設 head，不回 404
     return base;
@@ -153,8 +158,37 @@ async function productHead(base: RenderedHead, route: RouteSeo, url: URL, option
     description: productMetaDescription(product) || base.description,
     image: product.featuredImage ?? base.image,
     jsonLd: jsonLd ? [jsonLd, breadcrumbJsonLd(breadcrumbs)] : undefined,
-    fallback: { heading: product.name, price: productPrice(product), summary: product.summary, breadcrumbs },
+    fallback: {
+      heading: product.name,
+      price: productPrice(product),
+      summary: product.summary,
+      breadcrumbs,
+      links: relatedProductLinks(product, await listing),
+    },
   };
+}
+
+/** 商品頁爬蟲備援內容的站內連結上限（同分類商品） */
+export const RELATED_PRODUCT_LINKS = 8;
+
+/**
+ * 商品頁的站內連結：同照護分類的其他商品（依暢銷排序，最多 8 個）、所屬分類與全部商品。
+ * 2026-12-01 Search Console：10 個商品頁「已發現－尚未建立索引」且從未檢索；商品頁伺服器 HTML 原本只有麵包屑，
+ * 沒有連到其他商品。沒有分類的商品列暢銷商品。
+ */
+function relatedProductLinks(product: ProductSeoRecord, listing: ListingProduct[]): PageLink[] {
+  const category = productCategoryCrumb(product);
+  const pillar = findCarePillarByName(category?.name);
+  const related = listing
+    .filter((item) => item.numericId !== product.numericId)
+    .filter((item) => !pillar || belongsToCarePillar(item, pillar.id))
+    .slice(0, RELATED_PRODUCT_LINKS)
+    .map(productLink);
+  return [
+    ...related,
+    ...(category?.url ? [{ name: `${category.name}全部商品`, url: category.url }] : []),
+    { name: '全部商品', url: '/products' },
+  ];
 }
 
 async function articleHead(base: RenderedHead, route: RouteSeo, options: StorefrontOptions): Promise<RenderedHead> {

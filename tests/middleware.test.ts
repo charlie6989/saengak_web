@@ -6,6 +6,7 @@ import middleware, {
   config,
   documentHeadFor,
   handleRequest,
+  RELATED_PRODUCT_LINKS,
   renderDocument,
 } from '../middleware';
 import { escapeHtml, injectHeadTags, injectPageFallback, toProductSeoRecord, type DocumentHead } from '../api/_lib/document-head';
@@ -385,6 +386,33 @@ describe('product pages', () => {
     expect(product.offers).toMatchObject({ '@type': 'Offer', price: 680, priceCurrency: 'TWD', availability: 'https://schema.org/InStock' });
     expect(breadcrumbs.itemListElement.map((item: { name: string }) => item.name)).toEqual(['首頁', '舒適內搭', '冰絲無痕中腰三角褲']);
     expect(breadcrumbs.itemListElement[1].item).toBe(`https://lucissicare.com/products?category=${encodeURIComponent('舒適內搭')}`);
+  });
+
+  it('links to other products in the same care category, so Google and AI crawlers can find every product page', async () => {
+    const wear = (id: number, title: string) => ({ id: `gid://shopify/Product/${id}`, title, handle: `h${id}`, vendor: 'LUCISSI', productType: '舒適內搭', tags: [] });
+    const listing = {
+      nodes: [
+        wear(7819900551235, '冰絲無痕中腰三角褲'), // 自己不列
+        { id: 'gid://shopify/Product/2', title: '私密清潔慕斯', handle: 'mousse', vendor: 'Saengak', productType: '私密保養', tags: [] }, // 其他分類不列
+        ...Array.from({ length: 10 }, (_, index) => wear(100 + index, `純棉內褲 ${index + 1}`)),
+      ],
+    };
+    const { html, queries } = await render('/product/7819900551235', { product: productNode(), listing });
+    expect(queries.map((query) => query.name)).toEqual(['ProductSeo', 'SeoListing']);
+    const fallback = html.match(/<div data-seo-fallback[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    const links = [...fallback.matchAll(/<li><a href="([^"]+)">([^<]+)<\/a><\/li>/g)].map((match) => [match[1], match[2]]);
+    const category = `/products?${new URLSearchParams({ category: '舒適內搭' })}`;
+    expect(links).toEqual([
+      ...Array.from({ length: RELATED_PRODUCT_LINKS }, (_, index) => [`/product/${100 + index}`, `純棉內褲 ${index + 1}`]),
+      [category, '舒適內搭全部商品'],
+      ['/products', '全部商品'],
+    ]);
+
+    // 商品清單讀取失敗：商品頁照常，只剩分類與全部商品連結
+    const offline = await render('/product/7819900551235', { product: productNode(), listing: new Error('offline') });
+    expect(offline.response.status).toBe(200);
+    expect(offline.html).toContain('<li><a href="/products">全部商品</a></li>');
+    expect(offline.html).not.toContain('/product/100"');
   });
 
   it('prefers the Shopify SEO title and description, like the product page', async () => {
