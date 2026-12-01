@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { sanitizeBreadcrumb, sanitizeEvent } from './lib/sentry'
 import { reloadForStaleChunk } from './lib/staleChunk'
+import { startProductListPrefetch } from './lib/productListPrefetch'
 import './index.css'
 
 const sentryDsn = import.meta.env.VITE_PUBLIC_SENTRY_DSN
@@ -28,6 +29,9 @@ if (sentryDsn) {
 window.addEventListener('vite:preloadError', (event) => {
   reloadForStaleChunk((event as Event & { payload?: unknown }).payload)
 })
+
+// 進站就是商品列表頁時，畫面渲染前先開始抓商品，不等頁面分塊與 effect（2026-12-01）。
+startProductListPrefetch(window.location.pathname)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
