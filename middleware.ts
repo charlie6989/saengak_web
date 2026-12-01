@@ -15,6 +15,7 @@ import {
 import { formatTwd } from './src/domain/algorithms.js';
 import { CARE_PILLARS, belongsToCarePillar, findCarePillarByName } from './src/content/carePillars.js';
 import { publicArticleSet } from './src/content/curatedArticles.js';
+import { HOME_HERO_PRELOAD_IMAGE } from './src/content/homeHero.js';
 import {
   DEFAULT_SHARE_IMAGE,
   NOINDEX_ROBOTS,
@@ -222,6 +223,7 @@ export async function documentHeadFor(url: URL, fetchImpl: typeof fetch = fetch)
     case 'home':
       return {
         ...base,
+        preloadImages: [HOME_HERO_PRELOAD_IMAGE],
         jsonLd: siteJsonLd(),
         fallback: {
           heading: SITE_NAME,

@@ -1,11 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-
-const heroSlides = [
-  { image: 'home-welcome', position: 'right center', label: 'LUCISSI CARE · BY LUCISSI', title: '貼近身體的日常照護。', description: 'LUCISSI 的日常照護系列：\n私密保養、舒適內搭，與生理期的每一天。', link: '/products', action: '開始選購', alt: '將隨身護理用品放入收納包的日常片刻' },
-  { image: 'home-care', position: 'right center', label: 'INTIMATE CARE', title: '私密保養，從溫和開始', description: '清潔、舒緩與修護，為每天的私密日常，多一點安心。', link: '/products?category=私密保養', action: '認識私密保養', alt: 'Saengak 潔淨慕斯與修護噴霧的透光展示' },
-  { image: 'home-wear', position: 'right center', label: 'EVERYDAY COMFORT', title: '貼身的，更要舒服', description: '從無痕、純棉到生理期內搭，每天都穿得自在。', link: '/products?category=舒適內搭', action: '探索舒適內搭', alt: '棉質內著自然垂放於柔軟座凳' },
-];
+import { heroImageSrc, heroSlides } from '../../../content/homeHero';
 
 export default function HeroSection() {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -18,7 +13,7 @@ export default function HeroSection() {
         return (
         <div key={slide.image} aria-hidden={index !== currentSlide} inert={index !== currentSlide} className={`absolute inset-0 flex flex-col md:block ${index === currentSlide ? 'opacity-100 z-10' : 'opacity-0'}`}>
           <div className="h-[330px] shrink-0 md:h-full">
-            <img src={`/images/lucissi-v5/${slide.image}.webp`} alt={slide.alt} width={1920} height={1080} fetchPriority={index === 0 ? 'high' : 'auto'} loading={index === 0 ? 'eager' : 'lazy'} className="h-full w-full object-cover md:object-contain" style={{ objectPosition: slide.position }} />
+            <img src={heroImageSrc(slide.image)} alt={slide.alt} width={1920} height={1080} fetchPriority={index === 0 ? 'high' : 'auto'} loading={index === 0 ? 'eager' : 'lazy'} className="h-full w-full object-cover md:object-contain" style={{ objectPosition: slide.position }} />
           </div>
           <div className="hidden md:block absolute inset-0 bg-linear-to-r/srgb from-[#F7F6F3] from-35% via-[#F7F6F3]/60 via-48% to-transparent to-65%" />
           <div className="relative px-7 pt-7 pb-16 md:absolute md:inset-0 md:flex md:items-center md:px-[8%] md:py-16">

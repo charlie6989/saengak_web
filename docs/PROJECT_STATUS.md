@@ -1,5 +1,19 @@
 # 項目狀態
 
+## 首頁：主視覺預先載入、商品圖縮圖、合併重複請求（2026-12-01，店主再次說「繼續修正」）
+
+- 依據：首頁是訪客最多的頁面（11/24–12/1 有 12 位）。正式站手機量測（模擬 4G、CPU 4 倍降速）：
+  - LCP 元素是主視覺 `home-welcome.webp`（45 KB），但要等主程式與首頁分塊載完，第 3.3 秒才開始下載。
+  - 「私密保養」區（`SolutionSection`）的商品卡直接用 Shopify 原圖，沒加 `width`、沒延遲載入，滑鼠移入用的第二張圖也一開始就下載：6 張共約 540 KB。
+  - 「精選商品」（`ProductSection`）與「私密保養」各發一次相同的 `getShopifyProducts({ first: 50 })`。
+- 修正：
+  - 主視覺輪播資料移到 `src/content/homeHero.ts`（伺服器也能讀）。`api/_lib/document-head.ts` 新增 `preloadImages`，輸出 `<link rel="preload" as="image" fetchpriority="high" data-route-preload>`；`middleware.ts` 只在首頁加主視覺第一張圖。本機 `vite preview` 不跑 middleware，預載只在 Vercel 部署上生效。
+  - `SolutionSection` 商品圖改用 `shopifyImageUrl(…, 600)`、`loading="lazy"`；第二張圖等滑鼠移入或聚焦才載入，載好前主圖不淡出，第二張圖 `alt=""`、`aria-hidden`（同 `ProductCard`）。
+  - 新增 `src/lib/homeProducts.ts`（`loadHomeProducts`），兩個區塊共用進行中的同一個請求，結束就清掉；仍是完整欄位（`SolutionSection` 要 subtitle、promotionBadge）。
+- 驗證（本機）：typecheck、Vitest 900 項（新增首頁預載的 middleware 測試、`tests/home-products.test.ts`）、build、`verify:content`、`npm audit` 通過。本機預覽與現行版（PR #220）比對，首頁捲到底：
+  - 手機 390px：GetProducts 2 → 1 個；Shopify 圖 10 張 572 KB → 7 張 83 KB；沒有未縮圖的圖。
+  - 桌機 1280px：Shopify 圖 11 張 597 KB → 8 張 108 KB；商品卡數量相同（7），滑鼠移入後第二張圖出現；無主控台錯誤。
+
 ## 主程式瘦身：移除 i18next、購物車側欄按需載入（2026-12-01，店主說「繼續修正」）
 
 - 主程式組成（PR #219 後，解壓 590 KB）：react-dom 177 KB、Supabase 約 120 KB、i18next 約 56 KB、站內元件 48 KB（其中 `CartSidebar` 25 KB）、react-router 37 KB 等。

@@ -43,6 +43,8 @@ export interface DocumentHead {
   image?: HeadImage;
   jsonLd?: JsonLd[];
   fallback?: PageFallback;
+  /** 本站圖片路徑（/images/...），以高優先預先載入；用於頁面的 LCP 圖，不等主程式載完。 */
+  preloadImages?: string[];
 }
 
 const MANAGED_HEAD_TAGS = [
@@ -51,6 +53,7 @@ const MANAGED_HEAD_TAGS = [
   /<meta\s+property="og:(?:title|description|type|url|image|image:width|image:height|image:alt)"[^>]*>\s*/gi,
   /<link\s+rel="canonical"[^>]*>\s*/gi,
   /<script\s+type="application\/ld\+json"\s+data-seo-jsonld[^>]*>[\s\S]*?<\/script>\s*/gi,
+  /<link\s+rel="preload"\s+as="image"[^>]*data-route-preload[^>]*>\s*/gi,
 ];
 
 export function escapeHtml(value: string): string {
@@ -92,6 +95,7 @@ export function renderHeadTags(head: DocumentHead): string {
     meta('name', 'twitter:title', head.title),
     meta('name', 'twitter:description', head.description),
     meta('name', 'twitter:image', head.image?.url),
+    ...(head.preloadImages ?? []).map((src) => `<link rel="preload" as="image" href="${escapeHtml(src)}" fetchpriority="high" data-route-preload />`),
     ...(head.jsonLd ?? []).map((item) => `<script type="application/ld+json" data-seo-jsonld>${scriptSafeJson(item)}</script>`),
   ].filter(Boolean).join('\n    ');
 }
