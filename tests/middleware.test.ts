@@ -14,6 +14,7 @@ import { buildProductJsonLd } from '../src/lib/structuredData';
 import { formatShopifyProduct } from '../src/lib/shopify';
 import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../src/domain/shipping';
 import { structuredDataShippingRate } from '../src/domain/structuredDataShipping';
+import { HOME_HERO_PRELOAD_IMAGE, heroImageSrc, heroSlides } from '../src/content/homeHero';
 
 const SHELL = readFileSync('index.html', 'utf8');
 const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36';
@@ -280,6 +281,23 @@ describe('server-rendered documents', () => {
     expect(html).toContain('<meta property="og:url" content="https://lucissicare.com/faq" />');
     expect(html).toContain('<meta name="robots" content="index,follow" />');
     expect(html).toContain('<h1>常見問題</h1>');
+  });
+
+  it('preloads the home hero image (the LCP element) on the home page only, once', async () => {
+    const tag = `<link rel="preload" as="image" href="${HOME_HERO_PRELOAD_IMAGE}" data-route-preload />`;
+    const home = await render('/');
+    expect(home.html.split(tag)).toHaveLength(2);
+    expect(home.html.indexOf(tag)).toBeLessThan(home.html.indexOf('</head>'));
+    // 主視覺第一張圖與預載的是同一張
+    expect(HOME_HERO_PRELOAD_IMAGE).toBe(heroImageSrc(heroSlides[0].image));
+    expect(readFileSync(`public${HOME_HERO_PRELOAD_IMAGE}`).length).toBeGreaterThan(0);
+
+    // 高優先會與主程式搶 HTTP/2 頻寬，正式部署實測反而變慢
+    expect(home.html).not.toMatch(/data-route-preload[^>]*fetchpriority|fetchpriority[^>]*data-route-preload/);
+    for (const path of ['/products', '/faq']) {
+      const { html } = await render(path);
+      expect(html).not.toContain('data-route-preload');
+    }
   });
 
   it('gives every user agent the same HTML; only link-preview bots go to the share function', async () => {

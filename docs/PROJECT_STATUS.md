@@ -1,5 +1,22 @@
 # 項目狀態
 
+## 首頁：主視覺預先載入、商品圖縮圖、合併重複請求（2026-12-01，店主再次說「繼續修正」）
+
+- 依據：首頁是訪客最多的頁面（11/24–12/1 有 12 位）。正式站手機量測（模擬 4G、CPU 4 倍降速）：
+  - LCP 元素是主視覺 `home-welcome.webp`（45 KB），但要等主程式與首頁分塊載完，第 3.3 秒才開始下載。
+  - 「私密保養」區（`SolutionSection`）的商品卡直接用 Shopify 原圖，沒加 `width`、沒延遲載入，滑鼠移入用的第二張圖也一開始就下載：6 張共約 540 KB。
+  - 「精選商品」（`ProductSection`）與「私密保養」各發一次相同的 `getShopifyProducts({ first: 50 })`。
+- 修正：
+  - 主視覺輪播資料移到 `src/content/homeHero.ts`（伺服器也能讀）。`api/_lib/document-head.ts` 新增 `preloadImages`，輸出 `<link rel="preload" as="image" fetchpriority="high" data-route-preload>`；`middleware.ts` 只在首頁加主視覺第一張圖。本機 `vite preview` 不跑 middleware，預載只在 Vercel 部署上生效。
+  - `SolutionSection` 商品圖改用 `shopifyImageUrl(…, 600)`、`loading="lazy"`；第二張圖等滑鼠移入或聚焦才載入，載好前主圖不淡出，第二張圖 `alt=""`、`aria-hidden`（同 `ProductCard`）。
+  - 新增 `src/lib/homeProducts.ts`（`loadHomeProducts`），兩個區塊共用進行中的同一個請求，結束就清掉；仍是完整欄位（`SolutionSection` 要 subtitle、promotionBadge）。
+- 驗證（本機）：typecheck、Vitest 900 項（新增首頁預載的 middleware 測試、`tests/home-products.test.ts`）、build、`verify:content`、`npm audit` 通過。本機預覽與現行版（PR #220）比對，首頁捲到底：
+  - 手機 390px：GetProducts 2 → 1 個；Shopify 圖 10 張 572 KB → 7 張 83 KB；沒有未縮圖的圖。
+  - 桌機 1280px：Shopify 圖 11 張 597 KB → 8 張 108 KB；商品卡數量相同（7），滑鼠移入後第二張圖出現；無主控台錯誤。
+- 預覽部署量測（PR #222 預覽 vs 正式部署 `dpl_3Liwjz41Qhui6ep3sJmK8WrKbZom`，首頁，手機、模擬 4G、CPU 4 倍降速，交替 10 對；Vercel 分享連結 2026-12-02 約 08:00 UTC 到期）：
+  - 第一版預載加 `fetchpriority="high"`：主視覺提早到 0.5～0.7 秒開始下載，但 LCP 反而變慢（2.36 → 2.54、2.32 → 2.54 秒，新版只快 1／10、2／10 對），主程式載完延後約 0.2～0.4 秒。判斷：Vercel 走 HTTP/2 單一連線，高優先的圖與主程式分頻寬，而圖要等程式渲染才會顯示。本機 `vite preview`（HTTP/1.1 多連線）重現不出來：本機三種版本 LCP 為不預載 1.53、高優先 1.35、預設優先 1.34 秒。
+  - 改為預設優先度（commit `b26f9c6`）後兩輪：LCP 中位 2.91 → 2.95 秒（5／10）、3.10 → 2.47 秒（6／10）；最慢一次 6.33 → 3.76、8.43 → 4.31 秒。一般情況差不多，網路卡住時明顯改善（圖在程式渲染前已下載好）。主視覺開始下載 2.5～2.6 → 0.67～0.84 秒；首屏 Shopify 圖 540 → 7 KB。量測期間量測端網路不穩，數字波動大。
+
 ## 主程式瘦身：移除 i18next、購物車側欄按需載入（2026-12-01，店主說「繼續修正」）
 
 - 主程式組成（PR #219 後，解壓 590 KB）：react-dom 177 KB、Supabase 約 120 KB、i18next 約 56 KB、站內元件 48 KB（其中 `CartSidebar` 25 KB）、react-router 37 KB 等。
