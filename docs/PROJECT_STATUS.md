@@ -1,5 +1,14 @@
 # 項目狀態
 
+## SEO／GEO：AI 爬蟲讀得到文章與常見問題（2026-12-01，店主問「SEO GEO 呢」→「Yes, do it」）
+
+- 檢查（正式站）：robots.txt 不擋任何爬蟲；sitemap 55 個網址；首頁、商品、文章有結構化資料。Search Console 最新紀錄（11/25）已收錄 34 頁、曝光 104、點擊 0、平均排名 16.2；本工作階段沒有 Search Console 連線，沒有更新數字。
+- 問題：以 GPTBot UA 抓伺服器 HTML，文章與常見問題每頁只有約 150 字（標題與一句摘要）；常見問題沒有結構化資料；沒有 llms.txt，且 `/llms.txt`、`/random-file.txt` 等不存在的檔案回 200 加 SPA 殼層。
+- 修正（PR #224）：文章本文與常見問題問答寫進伺服器 HTML 的爬蟲備援區塊；常見問題加 FAQPage；建置時產生 `/llms.txt`；`vercel.json` 讓不存在的檔案回 404。做法與規則見項目記憶。
+- 驗證（本機）：typecheck、Vitest 913 項（新增轉換器、llms.txt、文章本文、FAQ、改寫規則測試）、build、`verify:content`（202 個檔案，含 llms.txt）、`verify:supabase`、`npm audit` 通過。轉換器套用在正式商店 14 篇文章，每篇 900～3,200 字。
+- 預覽部署驗證（`dpl_EauLYLCz24z4atvDnVZpyzvmcKSe`，分享連結 2026-12-02 09:07 UTC 到期）：頁面都回 200，不存在的頁面 404；`/missing.txt`、`/random-file.txt`、`/old.html` 回 404，`/llms.txt`（純文字、53 個連結）、sitemap、robots.txt、favicon、IndexNow 金鑰檔、圖片回 200。GPTBot 看到的 14 篇文章各 1,025～3,444 字，13 篇含「查核來源」（〈私密處反覆不適〉的 Shopify 本文沒有這個標題）；常見問題 1,516 字、12 題、FAQPage 12 題。瀏覽器中備援區塊會被頁面取代，常見問題與文章正常顯示，robots 為 index,follow。主控台只有預覽部署才有的 vercel.live 工具列被 CSP 擋下的訊息。
+- 尚未驗證：AI 搜尋實際引用與否、Google 對 FAQPage 的處理，要等之後觀察。
+
 ## 首頁：主視覺預先載入、商品圖縮圖、合併重複請求（2026-12-01，店主再次說「繼續修正」）
 
 - 依據：首頁是訪客最多的頁面（11/24–12/1 有 12 位）。正式站手機量測（模擬 4G、CPU 4 倍降速）：

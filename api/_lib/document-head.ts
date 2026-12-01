@@ -2,6 +2,7 @@ import { hasTestProductMarker } from '../../src/domain/testProducts.js';
 import { hasPublicArticleTag } from '../../src/domain/storefrontCopy.js';
 import { summarizeText, type RobotsDirective } from '../../src/lib/seo.js';
 import type { ArticleSeoSource, Crumb, JsonLd, ProductSeoSource } from '../../src/lib/structuredData.js';
+import type { FallbackBlock } from './crawler-content.js';
 
 /**
  * 伺服器產生的 document head（middleware.ts 使用）。單頁應用的第一份 HTML 原本每頁都一樣；
@@ -24,6 +25,8 @@ export interface PageFallback {
   summary?: string;
   /** 首頁在前，最後一層是頁面本身（不加連結）。 */
   breadcrumbs: Crumb[];
+  /** 頁面本文（文章內文、常見問題問答），與頁面實際顯示的內容相同；見 crawler-content.ts。 */
+  content?: FallbackBlock[];
   links?: PageLink[];
 }
 
@@ -117,6 +120,28 @@ const EMPTY_ROOT = '<div id="root"></div>';
 // 視覺上隱藏：React 掛載時就會取代，顧客不會看到沒有樣式的閃爍，不執行 JavaScript 的爬蟲仍讀得到
 const FALLBACK_STYLE = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
 
+function renderInlines(block: FallbackBlock): string {
+  return block.inlines
+    .map((inline) => inline.href
+      ? `<a href="${escapeHtml(inline.href)}">${escapeHtml(inline.text)}</a>`
+      : escapeHtml(inline.text))
+    .join('');
+}
+
+/** 連續的清單項目合成一個 <ul>；標題用 h2／h3，其餘為段落。 */
+export function renderFallbackContent(blocks: FallbackBlock[]): string {
+  const parts: string[] = [];
+  let inList = false;
+  for (const block of blocks) {
+    if (block.kind === 'li' && !inList) { parts.push('<ul>'); inList = true; }
+    if (block.kind !== 'li' && inList) { parts.push('</ul>'); inList = false; }
+    const tag = block.kind === 'li' ? 'li' : block.kind;
+    parts.push(`<${tag}>${renderInlines(block)}</${tag}>`);
+  }
+  if (inList) parts.push('</ul>');
+  return `<section>${parts.join('')}</section>`;
+}
+
 export function renderPageFallback(fallback: PageFallback): string {
   const link = (item: { name: string; url?: string }) =>
     item.url ? `<a href="${escapeHtml(item.url)}">${escapeHtml(item.name)}</a>` : `<span>${escapeHtml(item.name)}</span>`;
@@ -126,6 +151,7 @@ export function renderPageFallback(fallback: PageFallback): string {
     `<h1>${escapeHtml(fallback.heading)}</h1>`,
     fallback.price ? `<p>${escapeHtml(fallback.price)}</p>` : '',
     fallback.summary ? `<p>${escapeHtml(fallback.summary)}</p>` : '',
+    fallback.content?.length ? renderFallbackContent(fallback.content) : '',
     fallback.links?.length ? `<ul>${fallback.links.map((item) => `<li>${link(item)}</li>`).join('')}</ul>` : '',
     '</div>',
   ].join('');
@@ -255,13 +281,22 @@ export async function fetchProductSeo(
 
 export interface ArticleSeoRecord extends ArticleSeoSource {
   tags: string[];
+  /** 只有 `withContent` 時才有：文章本文 HTML（給爬蟲備援內容用） */
+  contentHtml?: string;
 }
 
-/** 帶公開標籤的 Shopify 文章（與文章頁相同，取前 50 篇）。Shopify 失敗時 throw。 */
-export async function fetchPublicArticles(options: StorefrontOptions): Promise<ArticleSeoRecord[]> {
+/**
+ * 帶公開標籤的 Shopify 文章（與文章頁相同，取前 50 篇）。Shopify 失敗時 throw。
+ * `withContent`：一併取本文。Storefront 的 articles 查詢不支援以 handle 篩選，所以文章頁一次取全部本文
+ * （2026-12-01 實測 14 篇 gzip 約 32 KB、0.4 秒，與原本不取本文的查詢同一次來回）。
+ */
+export async function fetchPublicArticles(
+  options: StorefrontOptions,
+  { withContent = false }: { withContent?: boolean } = {},
+): Promise<ArticleSeoRecord[]> {
   const data = await storefrontQuery(
     options,
-    'query SeoArticles($first: Int!) { articles(first: $first) { nodes { title handle excerpt publishedAt seo { title description } image { url altText } tags } } }',
+    `query SeoArticles($first: Int!) { articles(first: $first) { nodes { title handle excerpt publishedAt seo { title description } image { url altText } tags${withContent ? ' contentHtml' : ''} } } }`,
     { first: 50 },
   );
   if (!('articles' in data)) throw new Error('Storefront lookup failed.');
@@ -281,6 +316,7 @@ export async function fetchPublicArticles(options: StorefrontOptions): Promise<A
       seoDescription: text(seo.description).trim() || undefined,
       image: text(image.url) ? { url: text(image.url), altText: text(image.altText) } : null,
       tags,
+      ...(withContent ? { contentHtml: text(node.contentHtml) } : {}),
     }];
   });
 }

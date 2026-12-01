@@ -60,7 +60,7 @@
             "destination": "/api/shopify/discounts?resource=pickup-points"
         },
         {
-            "source": "/((?!api/|assets/).*)",
+            "source": "/((?!api/|assets/)(?!.*\\.[A-Za-z0-9]{1,8}$).*)",
             "destination": "/index.html"
         }
     ],

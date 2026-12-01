@@ -12,7 +12,11 @@ import {
   type ProductSeoRecord,
   type StorefrontOptions,
 } from './api/_lib/document-head.js';
+import { htmlToFallbackBlocks, type FallbackBlock } from './api/_lib/crawler-content.js';
 import { formatTwd } from './src/domain/algorithms.js';
+import { normalizeLegacyStorefrontCopy } from './src/domain/storefrontCopy.js';
+import { resolveShippingMethods } from './src/domain/shippingMethods.js';
+import { buildFaqItems } from './src/content/faq.js';
 import { CARE_PILLARS, belongsToCarePillar, findCarePillarByName } from './src/content/carePillars.js';
 import { publicArticleSet } from './src/content/curatedArticles.js';
 import { HOME_HERO_PRELOAD_IMAGE } from './src/content/homeHero.js';
@@ -32,11 +36,13 @@ import {
   breadcrumbJsonLd,
   buildArticleJsonLd,
   buildProductJsonLd,
+  faqPageJsonLd,
   productBreadcrumbs,
   productMetaDescription,
   productPageTitle,
   siteJsonLd,
   type ArticleSeoSource,
+  type Crumb,
 } from './src/lib/structuredData.js';
 
 /**
@@ -155,7 +161,7 @@ async function articleHead(base: RenderedHead, route: RouteSeo, options: Storefr
   const handle = route.articleHandle ?? '';
   let shopifyArticles: ArticleSeoRecord[] | null = null;
   try {
-    shopifyArticles = await fetchPublicArticles(options);
+    shopifyArticles = await fetchPublicArticles(options, { withContent: true });
   } catch {
     shopifyArticles = null;
   }
@@ -173,8 +179,16 @@ async function articleHead(base: RenderedHead, route: RouteSeo, options: Storefr
     canonicalUrl: meta.canonicalUrl,
     image: meta.image ?? base.image,
     jsonLd: [buildArticleJsonLd(article), breadcrumbJsonLd(breadcrumbs)],
-    fallback: { heading: meta.heading, summary: meta.description, breadcrumbs },
+    // 文章本文給不執行 JavaScript 的爬蟲（AI 搜尋）讀；站內精選文章（Shopify 讀取失敗時）沒有本文
+    fallback: { heading: meta.heading, summary: meta.description, breadcrumbs, content: articleContent(article) },
   };
+}
+
+function articleContent(article: ArticleSeoSource & { contentHtml?: string }): FallbackBlock[] | undefined {
+  const html = article.contentHtml;
+  if (!html) return undefined;
+  const blocks = htmlToFallbackBlocks(normalizeLegacyStorefrontCopy(html));
+  return blocks.length ? blocks : undefined;
 }
 
 /** 固定頁面的伺服器 HTML 附上常用頁面連結，未執行 JavaScript 的爬蟲也能看到內容與站內連結。 */
@@ -241,10 +255,28 @@ export async function documentHeadFor(url: URL, fetchImpl: typeof fetch = fetch)
     case 'article':
       return articleHead(base, route, options);
     case 'static':
+      if (route.canonicalPath === '/faq') return faqHead(base, route, pageCrumbs);
       return { ...base, fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, links: serviceLinks(route.canonicalPath) } };
     default:
       return base;
   }
+}
+
+/**
+ * 常見問題：問答寫進爬蟲備援內容並加 FAQPage。用程式預設的運費與配送方式，
+ * 與頁面讀到 site_settings 前顯示的文字相同（見 src/content/faq.ts）。
+ */
+function faqHead(base: RenderedHead, route: RouteSeo, breadcrumbs: Crumb[]): RenderedHead {
+  const items = buildFaqItems(resolveShippingMethods({ pickupEnabled: true }));
+  const content: FallbackBlock[] = items.flatMap((item) => [
+    { kind: 'h2' as const, inlines: [{ text: item.question }] },
+    { kind: 'p' as const, inlines: [{ text: item.answer }] },
+  ]);
+  return {
+    ...base,
+    jsonLd: [faqPageJsonLd(items), breadcrumbJsonLd(breadcrumbs)],
+    fallback: { heading: route.heading, summary: route.description, breadcrumbs, content, links: serviceLinks(route.canonicalPath) },
+  };
 }
 
 /** 以路由 head 送出 SPA 殼層；任何失敗都退回原本的殼層。 */
