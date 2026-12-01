@@ -5,7 +5,9 @@
 - 原因：PR #217 合併後量測，列表查詢沿用商品頁的完整欄位（`descriptionHtml`、SEO、商品頁 metafield 兩份、20 張圖、規格圖片與 SKU），但列表只用得到名稱、純文字描述、價格、兩張圖、標籤、類型、品牌與規格的可售狀態和選項。
 - 修正：`src/lib/shopify.ts` 新增 `LIST_PRODUCT_FRAGMENT`，`getShopifyProducts` 加 `fields: 'list'` 選項（預設仍是完整欄位）；只有商品列表（`src/lib/productListPrefetch.ts` 的 `loadProductList`，`/products`、`/search` 與預抓共用）改用。用精簡欄位拿到的商品沒有商品頁專用欄位，不能拿去顯示商品頁。首頁商品區（`ProductSection`，`first: 50`）尚未改。
 - 回應大小（正式商店 27 件商品）：網路傳輸 44 → 12 KB（gzip），解壓 383 → 103 KB。
-- 驗證（本機）：typecheck、Vitest 893 項（新增一項連正式 Storefront API 的測試，比對精簡與完整查詢的列表欄位完全相同）、build、`verify:content`、`npm audit --omit=dev` 通過。本機預覽與 PR #217 版本比對：全部商品、兩組關鍵字搜尋、兩個照護分類的商品清單與順序相同，滑鼠移入第二張圖正常，無主控台錯誤。交替量測 10 對（手機、模擬 4G、CPU 4 倍降速）：LCP 中位數 1.85 → 1.76 秒，7／10 對較快；本機網路快，傳輸量減少的效果主要在真實慢網路。正式站尚未量測。
+- 驗證（本機）：typecheck、Vitest 893 項（新增一項連正式 Storefront API 的測試，比對精簡與完整查詢的列表欄位完全相同）、build、`verify:content`、`npm audit --omit=dev` 通過。本機預覽與 PR #217 版本比對：全部商品、兩組關鍵字搜尋、兩個照護分類的商品清單與順序相同，滑鼠移入第二張圖正常，無主控台錯誤。交替量測 10 對（手機、模擬 4G、CPU 4 倍降速）：LCP 中位數 1.85 → 1.76 秒，7／10 對較快；本機網路快，傳輸量減少的效果主要在真實慢網路。
+- PR #219 已合併（`7009247`），正式部署 `dpl_EQqXXN7favu9DEqjwuHA8qdxXuwx`，主程式 `index-D6Ph8a7V.js`，合併後約 45 秒上線。正式站列表回應解壓 103 KB、不含 `descriptionHtml`，12 張卡片，無頁面錯誤。
+- 正式站量測（2026-12-01 合併後）：PR #217 部署（`dpl_dZQo86HbecSsdCJkmT4mo8VFyHNf`）與 PR #219 部署同時段交替 10 對，條件同上（各自的 Vercel 分享連結，2026-12-02 05:58／06:25 UTC 到期）：LCP 中位數 2.56 → 2.54 秒，最慢一次 3.49 → 2.72 秒，每對差中位 0.14 秒，8／10 對新版較快；Shopify 請求開始 0.95 → 0.88 秒。一般情況幾乎相同，主要是慢的那幾次變短。
 
 ## 商品列表頁提早抓商品（2026-12-01，店主說「請檢視目前網頁是否有需要優化的 根據 後台數據」→「Yes, do it」）
 
