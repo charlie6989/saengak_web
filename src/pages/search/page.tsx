@@ -9,7 +9,7 @@ import { useShopifyCollectionProducts } from '../../hooks/useShopifyCollections'
 import { useShopifyProductsByTag } from '../../hooks/useShopifyTags';
 import type { Product } from '../../mocks/products';
 import { calculateSearchScore, deriveCatalogSignals, matchesVariantOption, paginateItems, sortAvailableFirst } from '../../domain/algorithms';
-import { getShopifyProducts } from '../../lib/shopify';
+import { loadProductList, takeProductListPrefetch } from '../../lib/productListPrefetch';
 import { formatPageTitle, productListingTitle } from '../../lib/pageTitle';
 import { captureExceptionSafe } from '../../lib/sentry';
 import PillarArticles from '../../components/feature/PillarArticles';
@@ -117,7 +117,8 @@ export default function Search() {
         console.log('Loading products from Shopify (default all)...');
         setLoadingMethod('default');
 
-        const items = await getShopifyProducts({ first: 100 });
+        // 進站就是列表頁時，main.tsx 已先發出同一個請求，這裡直接接手。
+        const items = await (takeProductListPrefetch() ?? loadProductList());
         if (items && items.length > 0) {
           const transformedProducts = items.map((product) => ({
             id: product.id,

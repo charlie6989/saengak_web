@@ -1,5 +1,14 @@
 # 項目狀態
 
+## 商品列表頁提早抓商品（2026-12-01，店主說「請檢視目前網頁是否有需要優化的 根據 後台數據」→「Yes, do it」）
+
+- 數據回查（同日稍晚）：Vercel Analytics 11/24–12/1 仍是 20 位訪客、64 次瀏覽，12/1 為 0。手機 4 人各只看 1 頁（首頁 2、文章 1、商品頁 1）。Supabase 近 7 天 0 新會員、0 訂單、0 結帳連結；最後訂單 11/9、最後新會員 11/13。Vercel 7 天 0 個伺服器錯誤。樣本太小，只處理已知的 `/products` 第一次載入慢。
+- 讀不到的來源：Speed Insights 各頁數字（Vercel API 回 402，要 Speed Insights Plus）；GA4、PostHog（本工作階段沒有讀取用的連接器，PostHog 讀資料要個人 API 金鑰）；Shopify（連接器讀不到 Mac 鑰匙圈中的登入資料）。
+- 修正：新增 `src/lib/productListPrefetch.ts`。`src/main.tsx` 在 React 渲染前，若網址是 `/products` 或 `/search` 就先發商品請求（`getShopifyProducts({ first: 100 })`），`src/pages/search/page.tsx` 用 `takeProductListPrefetch()` 接手同一個請求。預抓只用一次，站內換頁回列表會重新抓；預抓失敗會改抓一次，再失敗才顯示讀取失敗。Shopify 模組本來就在主程式裡（購物車使用），沒有增加下載量。
+- 驗證（本機）：Vitest 892 項（新增 5 項預抓測試）、typecheck、build、`verify:content` 通過。本機預覽前後對照（手機尺寸、模擬 4G 延遲 150ms、CPU 4 倍降速、停用快取，5 次中位數）：Shopify 請求開始 1.39 → 0.70 秒，LCP 2.75 → 1.69 秒，每次仍只發 1 個列表請求。本機主程式由 localhost 提供，絕對數字比正式站快，正式站改善幅度尚未量測。
+- 正式站改前基準（2026-12-01 合併前，主程式 `index-ByFArqCk.js`）：同一套量測、標記內部流量（localStorage `lucissi_ga_internal=1`），7 次中位數 LCP 3.36 秒（2.78～3.99）、Shopify 請求開始 1.86 秒、主程式載完 0.78 秒、TTFB 0.38 秒。
+- 同一 PR 另修依賴安全公告（CI `npm audit --omit=dev` 失敗，main 也受影響）：`react-router-dom` 7.18.2 → 7.18.7（react-router GHSA-2rq8-3rm6-2w8f、GHSA-qhgm-jj2j-75wj、GHSA-mjj8-rxh9-q8f5），cross-spawn 7.0.6 → 7.1.2（GHSA-ghv9-86vm-4v8m，經 `@vercel/functions` → execa）。兩項 audit 0 個漏洞；本機預覽首頁、商品列表、關於、社群頁與商品頁往返正常。
+
 ## 數據檢視與改善（2026-12-01，店主說「請根據這幾天數據看有沒有需要改善的地方」→「Do both」）
 
 - 數據（記錄從 11/27 開始，到 12/1）：
