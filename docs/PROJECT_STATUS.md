@@ -22,7 +22,7 @@
   - 先後分開量不可靠：合併後直接量 `lucissicare.com`（12 次中位數）LCP 3.36 秒，與改前相同，但同時段 TTFB 由 0.38 變 0.56 秒、主程式載完由 0.78 變 1.12 秒，是量測端網路變慢，不能據此比較。
   - 改用新舊兩個正式部署同時段交替量測（舊 `dpl_2PXEyEkob5Ua5dBLc8pyYJzqwerV`、新 `dpl_dZQo86HbecSsdCJkmT4mo8VFyHNf`，各自的 Vercel 分享連結，2026-12-02 05:58 UTC 到期；條件同上，10 對、每對交換先後順序）：Shopify 請求開始 2.01 → 0.99 秒，LCP 中位數 2.99 → 2.58 秒（每對差中位 0.31 秒），10 對全部新版較快，每次仍只發 1 個列表請求。
   - LCP 元素是第一張商品圖（Shopify CDN，`width=600`，約 9 KB）。圖片已經很小，剩下的時間在：主程式在降速 CPU 上執行約 1 秒才發出商品請求（主程式解壓後 579 KB）；商品請求含 CORS 預檢在模擬 4G 下約 1～2 秒；列表查詢取了完整商品欄位（`descriptionHtml`、所有 metafield），27 件商品壓縮後 44 KB、解壓後 526 KB，列表只需要名稱、價格、圖片。
-  - 可再做（尚未做）：列表改用精簡查詢；拆小主程式。正式站真實訪客的 LCP 要等 Speed Insights 累積資料（API 需 Speed Insights Plus，可在 Vercel 後台看）。
+  - 可再做：列表改用精簡查詢（已由 PR #219 完成，見上方）；拆小主程式（尚未做）。正式站真實訪客的 LCP 要等 Speed Insights 累積資料（API 需 Speed Insights Plus，可在 Vercel 後台看）。
 
 ## 數據檢視與改善（2026-12-01，店主說「請根據這幾天數據看有沒有需要改善的地方」→「Do both」）
 
