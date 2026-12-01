@@ -1,5 +1,18 @@
 # 項目狀態
 
+## 主程式瘦身：移除 i18next、購物車側欄按需載入（2026-12-01，店主說「繼續修正」）
+
+- 主程式組成（PR #219 後，解壓 590 KB）：react-dom 177 KB、Supabase 約 120 KB、i18next 約 56 KB、站內元件 48 KB（其中 `CartSidebar` 25 KB）、react-router 37 KB 等。
+- 修正：
+  - 移除 i18next：站內只掛 `I18nextProvider`，沒有元件呼叫 `t()`。刪除 `src/i18n/`、`App.tsx` 的 provider，以及 `i18next`、`react-i18next`、`i18next-browser-languagedetector` 三個套件（`deno.lock` 舊項目未動）。順帶不再寫入 localStorage `i18nextLng`。
+  - 購物車側欄按需載入：新增 `src/components/feature/LazyCartSidebar.tsx`，第一次打開購物車才載入 `CartSidebar`（連同登入視窗、門市選擇、Turnstile），之後保持掛載，關閉再打開時內容與選擇都保留。載入期間先顯示同樣的遮罩與側欄外框，可關閉。沒打開前不再寫入 localStorage `cart.deliverySelection`（讀不到時用預設值，與原本相同）。
+  - 刻意不在背景預先載入側欄：Vite 7 的分塊載入失敗會觸發 `vite:preloadError`，`src/main.tsx` 會整頁重新載入，背景預載在網路不穩時可能讓頁面突然重載。
+  - Supabase（約 120 KB）未拆：登入狀態在進站時就要讀，且多處直接引用，改動面大。
+- 結果：主程式解壓 590 → 458 KB、gzip 186.5 → 145.9 KB（−22%）；側欄分塊 39.5 KB（gzip 11.6 KB）。
+- 驗證（本機）：typecheck、Vitest 896 項（新增 `tests/lazy-cart-sidebar.test.tsx`）、build、`verify:content`、`verify:supabase`、`npm audit` 通過。本機預覽與現行版（PR #219）比對：首頁、商品列表、關於、社群、FAQ 正常；商品頁加入購物車 → 側欄顯示商品、關閉再從頁首打開仍有商品、側欄內「登入會員後結帳」開啟登入視窗；無主控台錯誤；沒打開購物車前不載入側欄分塊。
+- 速度（本機交替 10 對，手機、模擬 4G、CPU 4 倍降速）：`/products` LCP 中位 1.72 → 1.68 秒（7／10 對較快），首頁 1.61 → 1.58 秒（5／10，等於沒差，首頁 LCP 是主視覺圖）。`/products` 執行 JS 中位 254 → 239 毫秒、主執行緒工作 818 → 790 毫秒。效果主要是每位訪客少下載 41 KB（gzip）。
+- 更正：前面「主程式在慢 CPU 上執行約 1 秒才發出商品請求」是依單次偏慢的量測推估；同條件交替量測時主程式載完到發出商品請求約 0.2～0.3 秒，降速 CPU 下整頁 JS 執行約 0.25 秒。
+
 ## 商品列表改用精簡查詢（2026-12-01，店主說「Yes, slim the query」）
 
 - 原因：PR #217 合併後量測，列表查詢沿用商品頁的完整欄位（`descriptionHtml`、SEO、商品頁 metafield 兩份、20 張圖、規格圖片與 SKU），但列表只用得到名稱、純文字描述、價格、兩張圖、標籤、類型、品牌與規格的可售狀態和選項。
