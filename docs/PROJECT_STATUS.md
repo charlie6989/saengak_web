@@ -5,7 +5,9 @@
 - 原因：PR #217 合併後量測，列表查詢沿用商品頁的完整欄位（`descriptionHtml`、SEO、商品頁 metafield 兩份、20 張圖、規格圖片與 SKU），但列表只用得到名稱、純文字描述、價格、兩張圖、標籤、類型、品牌與規格的可售狀態和選項。
 - 修正：`src/lib/shopify.ts` 新增 `LIST_PRODUCT_FRAGMENT`，`getShopifyProducts` 加 `fields: 'list'` 選項（預設仍是完整欄位）；只有商品列表（`src/lib/productListPrefetch.ts` 的 `loadProductList`，`/products`、`/search` 與預抓共用）改用。用精簡欄位拿到的商品沒有商品頁專用欄位，不能拿去顯示商品頁。首頁商品區（`ProductSection`，`first: 50`）尚未改。
 - 回應大小（正式商店 27 件商品）：網路傳輸 44 → 12 KB（gzip），解壓 383 → 103 KB。
-- 驗證（本機）：typecheck、Vitest 893 項（新增一項連正式 Storefront API 的測試，比對精簡與完整查詢的列表欄位完全相同）、build、`verify:content`、`npm audit --omit=dev` 通過。本機預覽與 PR #217 版本比對：全部商品、兩組關鍵字搜尋、兩個照護分類的商品清單與順序相同，滑鼠移入第二張圖正常，無主控台錯誤。交替量測 10 對（手機、模擬 4G、CPU 4 倍降速）：LCP 中位數 1.85 → 1.76 秒，7／10 對較快；本機網路快，傳輸量減少的效果主要在真實慢網路。正式站尚未量測。
+- 驗證（本機）：typecheck、Vitest 893 項（新增一項連正式 Storefront API 的測試，比對精簡與完整查詢的列表欄位完全相同）、build、`verify:content`、`npm audit --omit=dev` 通過。本機預覽與 PR #217 版本比對：全部商品、兩組關鍵字搜尋、兩個照護分類的商品清單與順序相同，滑鼠移入第二張圖正常，無主控台錯誤。交替量測 10 對（手機、模擬 4G、CPU 4 倍降速）：LCP 中位數 1.85 → 1.76 秒，7／10 對較快；本機網路快，傳輸量減少的效果主要在真實慢網路。
+- PR #219 已合併（`7009247`），正式部署 `dpl_EQqXXN7favu9DEqjwuHA8qdxXuwx`，主程式 `index-D6Ph8a7V.js`，合併後約 45 秒上線。正式站列表回應解壓 103 KB、不含 `descriptionHtml`，12 張卡片，無頁面錯誤。
+- 正式站量測（2026-12-01 合併後）：PR #217 部署（`dpl_dZQo86HbecSsdCJkmT4mo8VFyHNf`）與 PR #219 部署同時段交替 10 對，條件同上（各自的 Vercel 分享連結，2026-12-02 05:58／06:25 UTC 到期）：LCP 中位數 2.56 → 2.54 秒，最慢一次 3.49 → 2.72 秒，每對差中位 0.14 秒，8／10 對新版較快；Shopify 請求開始 0.95 → 0.88 秒。一般情況幾乎相同，主要是慢的那幾次變短。
 
 ## 商品列表頁提早抓商品（2026-12-01，店主說「請檢視目前網頁是否有需要優化的 根據 後台數據」→「Yes, do it」）
 
@@ -15,6 +17,12 @@
 - 驗證（本機）：Vitest 892 項（新增 5 項預抓測試）、typecheck、build、`verify:content` 通過。本機預覽前後對照（手機尺寸、模擬 4G 延遲 150ms、CPU 4 倍降速、停用快取，5 次中位數）：Shopify 請求開始 1.39 → 0.70 秒，LCP 2.75 → 1.69 秒，每次仍只發 1 個列表請求。本機主程式由 localhost 提供，絕對數字比正式站快，正式站改善幅度尚未量測。
 - 正式站改前基準（2026-12-01 合併前，主程式 `index-ByFArqCk.js`）：同一套量測、標記內部流量（localStorage `lucissi_ga_internal=1`），7 次中位數 LCP 3.36 秒（2.78～3.99）、Shopify 請求開始 1.86 秒、主程式載完 0.78 秒、TTFB 0.38 秒。
 - 同一 PR 另修依賴安全公告（CI `npm audit --omit=dev` 失敗，main 也受影響）：`react-router-dom` 7.18.2 → 7.18.7（react-router GHSA-2rq8-3rm6-2w8f、GHSA-qhgm-jj2j-75wj、GHSA-mjj8-rxh9-q8f5），cross-spawn 7.0.6 → 7.1.2（GHSA-ghv9-86vm-4v8m，經 `@vercel/functions` → execa）。兩項 audit 0 個漏洞；本機預覽首頁、商品列表、關於、社群頁與商品頁往返正常。
+- PR #217 已合併（`ef4b116`），正式部署 `dpl_dZQo86HbecSsdCJkmT4mo8VFyHNf`，主程式 `index-BhEiIyCe.js`，合併後約 45 秒上線。
+- 正式站量測（2026-12-01 合併後）：
+  - 先後分開量不可靠：合併後直接量 `lucissicare.com`（12 次中位數）LCP 3.36 秒，與改前相同，但同時段 TTFB 由 0.38 變 0.56 秒、主程式載完由 0.78 變 1.12 秒，是量測端網路變慢，不能據此比較。
+  - 改用新舊兩個正式部署同時段交替量測（舊 `dpl_2PXEyEkob5Ua5dBLc8pyYJzqwerV`、新 `dpl_dZQo86HbecSsdCJkmT4mo8VFyHNf`，各自的 Vercel 分享連結，2026-12-02 05:58 UTC 到期；條件同上，10 對、每對交換先後順序）：Shopify 請求開始 2.01 → 0.99 秒，LCP 中位數 2.99 → 2.58 秒（每對差中位 0.31 秒），10 對全部新版較快，每次仍只發 1 個列表請求。
+  - LCP 元素是第一張商品圖（Shopify CDN，`width=600`，約 9 KB）。圖片已經很小，剩下的時間在：主程式在降速 CPU 上執行約 1 秒才發出商品請求（主程式解壓後 579 KB）；商品請求含 CORS 預檢在模擬 4G 下約 1～2 秒；列表查詢取了完整商品欄位（`descriptionHtml`、所有 metafield），27 件商品壓縮後 44 KB、解壓後 526 KB，列表只需要名稱、價格、圖片。
+  - 可再做：列表改用精簡查詢（已由 PR #219 完成，見上方）；拆小主程式（尚未做）。正式站真實訪客的 LCP 要等 Speed Insights 累積資料（API 需 Speed Insights Plus，可在 Vercel 後台看）。
 
 ## 數據檢視與改善（2026-12-01，店主說「請根據這幾天數據看有沒有需要改善的地方」→「Do both」）
 
