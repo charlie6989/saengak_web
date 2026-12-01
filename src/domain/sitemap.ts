@@ -43,6 +43,11 @@ export interface SitemapProduct {
 export interface SitemapArticle {
   handle: string;
   publishedAt?: string;
+  /** 以下給 llms.txt 用（src/domain/llmsTxt.ts），sitemap 本身只用 handle 與 publishedAt */
+  title?: string;
+  excerpt?: string;
+  seoTitle?: string;
+  seoDescription?: string;
 }
 
 export interface StorefrontConfig {
@@ -133,7 +138,7 @@ export async function fetchSitemapProducts({ domain, apiVersion, token }: Storef
   return products;
 }
 
-const ARTICLES_QUERY = 'query SitemapArticles($first: Int!) { articles(first: $first) { nodes { handle publishedAt tags } } }';
+const ARTICLES_QUERY = 'query SitemapArticles($first: Int!) { articles(first: $first) { nodes { handle publishedAt tags title excerpt seo { title description } } } }';
 
 /** 讀取帶公開標籤的 Shopify 文章（與網站文章列表相同規則）。失敗時 throw，由呼叫端退回只列站內精選文章。 */
 export async function fetchSitemapArticles({ domain, apiVersion, token }: StorefrontConfig): Promise<SitemapArticle[]> {
@@ -147,10 +152,18 @@ export async function fetchSitemapArticles({ domain, apiVersion, token }: Storef
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`Storefront responded ${response.status}`);
-  const body = await response.json() as { data?: { articles?: { nodes?: Array<SitemapArticle & { tags?: string[] }> } } };
+  type ArticleNode = SitemapArticle & { tags?: string[]; seo?: { title?: string | null; description?: string | null } | null };
+  const body = await response.json() as { data?: { articles?: { nodes?: ArticleNode[] } } };
   const nodes = body.data?.articles?.nodes;
   if (!nodes) throw new Error('Storefront returned no articles');
   return nodes
     .filter((article) => hasPublicArticleTag(article.tags))
-    .map(({ handle, publishedAt }) => ({ handle, publishedAt }));
+    .map(({ handle, publishedAt, title, excerpt, seo }) => ({
+      handle,
+      publishedAt,
+      title: title || undefined,
+      excerpt: excerpt || undefined,
+      seoTitle: seo?.title?.trim() || undefined,
+      seoDescription: seo?.description?.trim() || undefined,
+    }));
 }

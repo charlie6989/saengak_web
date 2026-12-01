@@ -8,13 +8,15 @@ import middleware, {
   handleRequest,
   renderDocument,
 } from '../middleware';
-import { injectHeadTags, injectPageFallback, toProductSeoRecord, type DocumentHead } from '../api/_lib/document-head';
+import { escapeHtml, injectHeadTags, injectPageFallback, toProductSeoRecord, type DocumentHead } from '../api/_lib/document-head';
 import { seoForLocation } from '../src/lib/seo';
 import { buildProductJsonLd } from '../src/lib/structuredData';
 import { formatShopifyProduct } from '../src/lib/shopify';
 import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../src/domain/shipping';
 import { structuredDataShippingRate } from '../src/domain/structuredDataShipping';
 import { HOME_HERO_PRELOAD_IMAGE, heroImageSrc, heroSlides } from '../src/content/homeHero';
+import { buildFaqItems } from '../src/content/faq';
+import { resolveShippingMethods } from '../src/domain/shippingMethods';
 
 const SHELL = readFileSync('index.html', 'utf8');
 const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36';
@@ -261,6 +263,9 @@ describe('canonical redirects', () => {
     const spa = new RegExp(`^${vercel.rewrites.at(-1)?.source}$`);
     for (const path of ['/', '/product/1', '/blog/a']) expect(spa.test(path)).toBe(true);
     for (const path of ['/assets/x.js', '/api/share/product']) expect(spa.test(path)).toBe(false);
+    // 不存在的檔案（有副檔名）回 404，不再拿到 SPA 殼層的 200（2026-12-01：/llms.txt、/random-file.txt 原本都回 200 HTML）
+    for (const path of ['/missing.txt', '/llms.txt', '/old-page.html', '/feed.xml']) expect(spa.test(path)).toBe(false);
+    for (const path of ['/products', '/blog/period-underwear-guide', '/product/7828435107907']) expect(spa.test(path)).toBe(true);
   });
 });
 
@@ -539,6 +544,43 @@ describe('home, listing and article pages', () => {
       expect(posting.image).toEqual(['https://lucissicare.com/images/lucissi-v5/share-care.jpg']);
       expect(breadcrumbs.itemListElement.map((item: { name: string }) => item.name)).toEqual(['首頁', 'LUCISSI Talk', '日常私密護理：先理解身體，再選擇產品']);
     }
+  });
+
+  it('serves every FAQ question and answer as crawler text and FAQPage data, the same text the page shows first', async () => {
+    const items = buildFaqItems(resolveShippingMethods({ pickupEnabled: true }));
+    expect(items.length).toBeGreaterThanOrEqual(10);
+    const { html } = await render('/faq');
+    const fallback = html.match(/<div data-seo-fallback[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    const faq = jsonLdBlocks(html).find((block) => block['@type'] === 'FAQPage');
+    expect(faq?.mainEntity).toHaveLength(items.length);
+    for (const [index, item] of items.entries()) {
+      expect(fallback).toContain(`<h2>${escapeHtml(item.question)}</h2><p>${escapeHtml(item.answer)}</p>`);
+      expect(faq?.mainEntity[index]).toEqual({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } });
+    }
+    expect(jsonLdBlocks(html).map((block) => block['@type'])).toContain('BreadcrumbList');
+    // 頁面用同一個函式產生問答，伺服器 HTML 與畫面文字才會一致
+    const page = readFileSync('src/pages/faq/page.tsx', 'utf8');
+    expect(page).toContain('buildFaqItems(shipping)');
+    expect(page).toContain('useShippingMethods(true)');
+    // 其他固定頁不帶 FAQ
+    expect(jsonLdBlocks((await render('/about')).html).map((block) => block['@type'])).not.toContain('FAQPage');
+  });
+
+  it('puts the Shopify article body into the crawler text, so AI crawlers that do not run JavaScript can read it', async () => {
+    const shopifyArticle = {
+      title: '生理褲怎麼選', handle: 'period-underwear-guide', excerpt: '摘要', publishedAt: '2026-11-22T00:00:00Z',
+      seo: { title: null, description: null }, image: null, tags: ['公開'],
+      contentHtml: '<p>兩種說法都對。</p><h2>同樣叫生理褲</h2><ul><li>防漏<a href="#source-1">[1]</a></li></ul><h2>查核來源</h2><ul><li><a href="https://health.clevelandclinic.org/x">Cleveland Clinic</a></li></ul><script>bad()</script>',
+    };
+    const { html, queries } = await render('/blog/period-underwear-guide', { articles: { nodes: [shopifyArticle] } });
+    expect(queries.find((query) => query.name === 'SeoArticles')).toBeDefined();
+    const fallback = html.match(/<div data-seo-fallback[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    expect(fallback).toContain('<section><p>兩種說法都對。</p><h2>同樣叫生理褲</h2><ul><li>防漏<a href="#source-1">[1]</a></li></ul><h2>查核來源</h2><ul><li><a href="https://health.clevelandclinic.org/x">Cleveland Clinic</a></li></ul></section>');
+    expect(fallback).not.toContain('bad()');
+
+    // 列表頁與其他頁不需要本文，不多取
+    const list = await render('/community', { articles: { nodes: [shopifyArticle] } });
+    expect(list.html).not.toContain('兩種說法都對');
   });
 
   it('prefers a public Shopify article and answers unknown articles with 404', async () => {

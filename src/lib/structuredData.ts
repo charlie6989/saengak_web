@@ -86,6 +86,22 @@ export function breadcrumbJsonLd(crumbs: Crumb[]): JsonLd {
   };
 }
 
+/**
+ * 常見問題頁的 FAQPage（問答與頁面顯示的文字相同，見 src/content/faq.ts）。
+ * Google 自 2023 年起只對政府與健康權威網站顯示 FAQ 複合式搜尋結果；放這段主要是讓搜尋引擎與 AI 搜尋讀懂問答結構。
+ */
+export function faqPageJsonLd(items: Array<{ question: string; answer: string }>): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  };
+}
+
 // 與退換貨說明頁一致：到貨隔日起 7 天，退貨運費由本店負擔
 const RETURN_POLICY: JsonLd = {
   '@type': 'MerchantReturnPolicy',
