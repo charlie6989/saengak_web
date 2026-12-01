@@ -284,7 +284,7 @@ describe('server-rendered documents', () => {
   });
 
   it('preloads the home hero image (the LCP element) on the home page only, once', async () => {
-    const tag = `<link rel="preload" as="image" href="${HOME_HERO_PRELOAD_IMAGE}" fetchpriority="high" data-route-preload />`;
+    const tag = `<link rel="preload" as="image" href="${HOME_HERO_PRELOAD_IMAGE}" data-route-preload />`;
     const home = await render('/');
     expect(home.html.split(tag)).toHaveLength(2);
     expect(home.html.indexOf(tag)).toBeLessThan(home.html.indexOf('</head>'));
@@ -292,6 +292,8 @@ describe('server-rendered documents', () => {
     expect(HOME_HERO_PRELOAD_IMAGE).toBe(heroImageSrc(heroSlides[0].image));
     expect(readFileSync(`public${HOME_HERO_PRELOAD_IMAGE}`).length).toBeGreaterThan(0);
 
+    // 高優先會與主程式搶 HTTP/2 頻寬，正式部署實測反而變慢
+    expect(home.html).not.toMatch(/data-route-preload[^>]*fetchpriority|fetchpriority[^>]*data-route-preload/);
     for (const path of ['/products', '/faq']) {
       const { html } = await render(path);
       expect(html).not.toContain('data-route-preload');

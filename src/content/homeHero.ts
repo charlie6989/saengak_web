@@ -3,6 +3,7 @@
  *
  * 第一張圖是首頁的 LCP 元素。middleware.ts 在首頁的 HTML 加 `<link rel="preload">`（HOME_HERO_PRELOAD_IMAGE），
  * 讓瀏覽器不必等主程式與首頁分塊載完才開始下載（2026-12-01 正式站手機量測：原本第 3.3 秒才開始下載）。
+ * 預載不加高優先（見 api/_lib/document-head.ts 的說明）。
  * 換第一張圖時兩邊一起生效。這個檔案也給伺服器端使用，不可引用 React 或瀏覽器專用模組。
  */
 export interface HeroSlide {
