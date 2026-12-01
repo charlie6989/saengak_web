@@ -15,8 +15,9 @@ const PREFETCH_PATHS = new Set(['/products', '/search']);
 
 let pending: Promise<ShopifyProduct[]> | null = null;
 
+/** 列表頁只取卡片需要的欄位（`fields: 'list'`）；商品頁專用欄位不在結果裡。 */
 export function loadProductList(): Promise<ShopifyProduct[]> {
-  return getShopifyProducts({ first: PRODUCT_LIST_FIRST });
+  return getShopifyProducts({ first: PRODUCT_LIST_FIRST, fields: 'list' });
 }
 
 export function startProductListPrefetch(pathname: string): void {

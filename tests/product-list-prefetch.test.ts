@@ -28,7 +28,7 @@ describe('商品列表預抓', () => {
     startProductListPrefetch('/products');
 
     expect(getShopifyProducts).toHaveBeenCalledTimes(1);
-    expect(getShopifyProducts).toHaveBeenCalledWith({ first: PRODUCT_LIST_FIRST });
+    expect(getShopifyProducts).toHaveBeenCalledWith({ first: PRODUCT_LIST_FIRST, fields: 'list' });
     await expect(takeProductListPrefetch()).resolves.toEqual([{ id: 'p1' }]);
     expect(getShopifyProducts).toHaveBeenCalledTimes(1);
 
