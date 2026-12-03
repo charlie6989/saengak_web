@@ -1,11 +1,13 @@
 # 項目狀態
 
-## 異味文章改寫草稿（2026-12-04，店主說「好」：改寫異味文章標題與小標）
+## 異味文章改寫（2026-12-04，店主說「好」改寫、說「確認」上線）
 
 - 原因：Search Console 2026-11-05～12-01，`/blog/intimate-odor-without-shame` 曝光 51、排名 37.4、0 點擊；查詢「私密部位異味」排名 96.6、「私密處有味道」41.5。SEO 標題 11/20 已含「私密處異味」，但內文只出現一次「異味」，沒有回答原因與就醫時機。
 - 草稿：`docs/shopify/articles/2026-12-04-intimate-odor-without-shame-revision.html`。改文章標題、SEO 標題與說明、摘要；內文保留原有語氣與段落，新增「私密處異味常見的原因」（細菌性陰道炎、滴蟲、念珠菌通常無味）、「這些情況，建議看婦產科」、看診前 3 天不用陰道用藥，並連到白帶、私密處癢、清潔三篇文章。網址與封面圖不變。不寫藥名、用藥建議或商品。
 - 來源（2026-12-04 以原文核對）：NHS〈Vaginal discharge〉（2024-02-15 審閱）、NHS〈Bacterial vaginosis〉（2026-06-19 審閱）、ACOG FAQ028〈Vaginitis〉（2025-12 更新）、OWH〈Douching〉（2025-02-27 更新）。Cleveland Clinic〈vaginal odor〉與 NHS〈trichomonas infection〉原網址 404，未引用。
-- **尚未改 Shopify**：等店主確認草稿後，更新既有文章 635246149699，回讀 Storefront，並在 Search Console 要求重新建立索引。
+- **已上線（2026-12-04，店主說「確認」）**：Shopify MCP 需重新登入，改在 Shopify 後台更新既有文章 635246149699 的標題、內文 HTML、摘要、SEO 標題與 Meta 描述並儲存；網址 `intimate-odor-without-shame`、封面圖、標籤不變。
+- 回讀：Storefront API 的標題、摘要、SEO 標題、SEO 說明與草稿完全相同；內文只多了 Shopify 自動在 `<li>` 內加的換行，文字相同。正式站以 Googlebot UA 抓 `/blog/intimate-odor-without-shame`：`<title>` 為「私密部位異味是什麼原因？魚腥味、分泌物變化與就醫時機｜LUCISSI CARE」，H1、meta description、6 個小標與查核來源都是新版，canonical 不變。
+- Search Console 網址檢查：「網址已在 Google 上」，已按「要求建立索引」，回覆「已加入優先檢索佇列」。排名與點擊變化要等 Google 重新檢索後 1～3 週再回查（未確認）。
 
 ## 數據回查與 Merchant Center 現況（2026-12-04，店主問「這幾天數據、優化點、開始 Google Merchant 了嗎」）
 
