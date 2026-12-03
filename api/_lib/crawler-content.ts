@@ -131,3 +131,53 @@ export function htmlToFallbackBlocks(html: string, maxChars = MAX_FALLBACK_CHARS
 export function fallbackTextLength(blocks: FallbackBlock[]): number {
   return blocks.reduce((sum, block) => sum + block.inlines.reduce((n, inline) => n + inline.text.length, 0), 0);
 }
+
+/** 商品頁「商品詳情」頁籤裡的文字欄位（Shopify custom metafield），由 document-head.ts 解析。 */
+export interface ProductDetails {
+  subtitle?: string;
+  highlights: string[];
+  /** lifestyle_showcase：kind 為 feature 的列在「產品特色」，其餘列在「使用情境」（與商品頁相同）。 */
+  sections: Array<{ kind: 'feature' | 'usage'; title: string; description: string }>;
+  crafts: Array<{ title: string; description: string }>;
+  careInstructions: string[];
+}
+
+const plain = (text: string): FallbackInline[] => [{ text }];
+
+/**
+ * 商品詳情 → 爬蟲備援區塊，順序與商品頁相同：副標、產品特點、產品特色、細節卡、使用情境、使用／洗滌說明。
+ * 標題只用商品頁對所有商品都一樣的字（產品特點、產品特色、使用情境）；細節卡與說明的區塊標題依商品類型而不同，
+ * 這裡不重算，只列內容。規格卡（care_specs）也不放：服飾類商品頁不顯示規格卡。
+ *
+ * 2026-12-03 Search Console：內衣洗衣袋商品頁被判為除毛刀頁的重複網頁而未收錄；兩頁的伺服器 HTML 各只有
+ * 約 80～90 字商品描述，其餘是共用的分類與商品連結。
+ */
+export function productFallbackBlocks(details: ProductDetails): FallbackBlock[] {
+  const blocks: FallbackBlock[] = [];
+  const heading = (kind: 'h2' | 'h3', text: string) => blocks.push({ kind, inlines: plain(text) });
+  const paragraph = (text: string) => { if (text) blocks.push({ kind: 'p', inlines: plain(text) }); };
+  const list = (items: string[]) => items.forEach((item) => blocks.push({ kind: 'li', inlines: plain(item) }));
+  const cards = (items: Array<{ title: string; description: string }>) => items.forEach((item) => {
+    if (item.title) heading('h3', item.title);
+    paragraph(item.description);
+  });
+
+  paragraph(details.subtitle ?? '');
+  if (details.highlights.length) {
+    heading('h2', '產品特點');
+    list(details.highlights);
+  }
+  const features = details.sections.filter((section) => section.kind === 'feature');
+  if (features.length) {
+    heading('h2', '產品特色');
+    cards(features);
+  }
+  cards(details.crafts);
+  const usage = details.sections.filter((section) => section.kind !== 'feature');
+  if (usage.length) {
+    heading('h2', '使用情境');
+    cards(usage);
+  }
+  list(details.careInstructions);
+  return blocks;
+}

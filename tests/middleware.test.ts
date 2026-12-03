@@ -415,6 +415,47 @@ describe('product pages', () => {
     expect(offline.html).not.toContain('/product/100"');
   });
 
+  it('puts the product details tab text into the crawler fallback, in the same order as the product page', async () => {
+    const metafield = (value: unknown) => ({ value: typeof value === 'string' ? value : JSON.stringify(value) });
+    const product = productNode({
+      subtitle: metafield('立體袋身｜拉鍊保護套'),
+      highlights: metafield(['立體袋身：分開放置內衣。', '拉鍊保護套：<收進>保護套。']),
+      lifestyleShowcase: metafield([
+        { kind: 'usage', title: '貼身衣物，分袋清洗', description: '依衣物洗標選擇洗程。', image: 'https://cdn.shopify.com/u.jpg' },
+        { kind: 'feature', title: '拉鍊封口', description: '以網布袋身容納衣物。' },
+        { title: '洗後通風晾乾', description: '' }, // 沒有 kind 的列在使用情境（與商品頁相同）
+      ]),
+      craftDetails: metafield([{ title: '拉鍊與網布接合處', description: '使用前請確認已妥善閉合。' }, { image: 'x.jpg' }]),
+      careInstructions: metafield(['拉上拉鍊。', '懸掛晾乾。']),
+    });
+    const { html } = await render('/product/7819900551235', { product });
+    const fallback = html.match(/<div data-seo-fallback[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    const section = fallback.match(/<section>([\s\S]*?)<\/section>/)?.[1];
+    expect(section).toBe([
+      '<p>立體袋身｜拉鍊保護套</p>',
+      '<h2>產品特點</h2><ul><li>立體袋身：分開放置內衣。</li><li>拉鍊保護套：&lt;收進&gt;保護套。</li></ul>',
+      '<h2>產品特色</h2><h3>拉鍊封口</h3><p>以網布袋身容納衣物。</p>',
+      '<h3>拉鍊與網布接合處</h3><p>使用前請確認已妥善閉合。</p>',
+      '<h2>使用情境</h2><h3>貼身衣物，分袋清洗</h3><p>依衣物洗標選擇洗程。</p><h3>洗後通風晾乾</h3>',
+      '<ul><li>拉上拉鍊。</li><li>懸掛晾乾。</li></ul>',
+    ].join(''));
+    // 商品描述仍在前面，站內連結在後面
+    expect(fallback.indexOf('涼感冰絲布料')).toBeLessThan(fallback.indexOf('<section>'));
+    expect(fallback.indexOf('</section>')).toBeLessThan(fallback.indexOf('<li><a href="/products">全部商品</a></li>'));
+
+    // 舊格式的特點（以「|」分隔的文字）與壞掉的 JSON 欄位
+    const legacy = toProductSeoRecord(productNode({ highlights: { value: '透氣 | 無痕' }, lifestyleShowcase: { value: '{broken' }, careInstructions: null }))!;
+    expect(legacy.details).toEqual([
+      { kind: 'h2', inlines: [{ text: '產品特點' }] },
+      { kind: 'li', inlines: [{ text: '透氣' }] },
+      { kind: 'li', inlines: [{ text: '無痕' }] },
+    ]);
+
+    // 沒有填寫任何詳情：不放空的區塊
+    const bare = await render('/product/7819900551235', { product: productNode() });
+    expect(bare.html).not.toContain('<section>');
+  });
+
   it('prefers the Shopify SEO title and description, like the product page', async () => {
     const { html } = await render('/product/7819900551235', { product: productNode({ seo: { title: '冰絲三角褲 涼感', description: '中腰冰絲女三角褲。' } }) });
     expect(html).toContain('<title>冰絲三角褲 涼感｜LUCISSI CARE</title>');

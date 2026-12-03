@@ -162,6 +162,7 @@ async function productHead(base: RenderedHead, route: RouteSeo, url: URL, option
       heading: product.name,
       price: productPrice(product),
       summary: product.summary,
+      content: product.details,
       breadcrumbs,
       links: relatedProductLinks(product, await listing),
     },
