@@ -14,7 +14,9 @@
 - 正式商店資料試算（27 件商品，以新程式讀正式 Storefront）：每頁多出 237～523 字商品自己的文字（中位數 433），原本的描述摘要為 55～123 字；洗衣袋 89 → 多 400 字。
 - 驗證（本機）：worktree 先 `npm ci`（原本沒有自己的 node_modules，會用到主 checkout 較舊的套件而 build 失敗）。typecheck、Vitest 915 項（新增商品詳情備援內容測試：順序、跳脫、kind 分組、舊格式特點、壞 JSON、沒有詳情時不放區塊）、build、`verify:content`（202 個檔案）、`verify:supabase` 通過。`npm audit` 有 1 項既有的高風險公告：`ws` 8.21.1（記憶體耗盡 DoS，GHSA-37g9-w4hg-h9qr），由 `@supabase/realtime-js` 與 `@vercel/functions` 帶入，main 也一樣；CI 的正式依賴稽核因此失敗。本 PR 另一個 commit 以 `npm audit fix --omit=dev` 把 lockfile 的 `ws` 升到 8.23.1（同一大版本，只改 lockfile），之後 `npm audit` 0 項，Vitest 與 build 照常通過。
 - 預覽部署驗證（`dpl_9YZd8ZEZSCMMyf5BPb6HxpfTYNQC`，分享連結 2026-12-04 07:47 UTC 到期），Googlebot UA：洗衣袋、除毛刀、波浪邊三角褲、絨面收納包、益生菌舒緩養膚組 5 個商品頁都回 200、index,follow；備援區塊文字 473～672 字，其中商品詳情 247～454 字（洗衣袋 643／419 字，原本約 255 字），順序與內容同正式商店資料。Chrome 開洗衣袋頁：顯示正常，備援區塊掛載後已被取代，「產品特點」「產品特色」「設計與操作細節」「使用情境」都在，無主控台錯誤。
-- 待做：合併後以 Googlebot UA 確認正式站商品頁 HTML，再到 Search Console 對洗衣袋要求建立索引；約一週後看收錄。
+- PR #228 已合併（`79d87b5`，含 `ws` lockfile 修補），正式部署 `dpl_EvRCwwWFTJ9RWqxKrr2mjyL2KfEn`，合併後約 30 秒上線。正式站 Googlebot UA：洗衣袋、除毛刀、波浪邊三角褲、絨面收納包、兩個 Saengak 商品頁都回 200、index,follow、canonical 為自己；商品詳情 247～454 字，與預覽部署相同；商品頁伺服器回應 0.56～0.89 秒，首頁、`/products`、`/faq`、文章頁 0.34～0.44 秒。Vercel 合併後 1 小時無伺服器錯誤。
+- Search Console 要求建立索引（2026-12-03，合併後，店主 Chrome）：洗衣袋 `7811152674883` 網址檢查仍是「重複網頁，Google 選擇的標準網址與使用者不同」（上次檢索 12/1，Sitemap 欄顯示「Temporary processing error」），即時測試後按「要求建立索引」，回覆「已將網址加入優先檢索佇列」。
+- 之後檢查：約一週後（12/10 前後）看洗衣袋網址檢查的 Google 選擇的標準網址是否改為自己、收錄報表的商品頁數。
 
 ## 流量：Search Console 現況、商品頁站內連結、商品頁要求建立索引（2026-12-01，店主問「還有其他可以優化 提高流量的嗎」→「Yes, do both」）
 
