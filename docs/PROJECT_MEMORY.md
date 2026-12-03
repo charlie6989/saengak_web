@@ -37,6 +37,7 @@
 - 退換貨規則比照 LUCISSI（2026-11-07 店主決定）。密封護理品的判斷在 `src/domain/returnPolicy.ts`，用品名比對；新增這類商品時要確認品名符合，告知才會顯示。
 - 伺服器失敗回報一律走 `api/_lib/server-monitoring.ts`，只能傳穩定代碼，不可傳 Error message、資料庫 details 或 payload。DSN 讀 `SENTRY_DSN`，沒有時沿用 `VITE_PUBLIC_SENTRY_DSN`。
 - `/sitemap.xml` 由 `vite build` 產生（`src/domain/sitemap.ts`），商品清單在每次部署時更新；三個照護入口分類頁（`CATEGORY_PATHS`，由 `CARE_PILLARS` 產生，網址與 canonical 同為 `URLSearchParams` 編碼）也列入；讀不到 Shopify 時只列固定頁面並在建置 log 警告。不要加 `public/sitemap.xml`。Vercel Hobby 上限 12 個函式（`api/` 加 `middleware.ts`，2026-11-17 前為 `middleware.js`），目前已滿，`tests/vercel-function-limit.test.ts` 會擋下超額。
+- Google Merchant Center 商品資料 `/merchant-feed.xml`：`vercel.json` 改寫到既有函式 `api/share/product?feed=merchant`（函式額度已滿，不另開函式），內容在 `api/_lib/merchant-feed.ts`。每次請求讀 Shopify 現況（CDN 快取 1 小時），一個商品一筆，價格用商品頁預設規格（`pickInitialVariant`），品牌與結構化資料共用 `productBrand`；Shopify 失敗或沒有商品時回 503，不回空清單（空清單會讓 Merchant Center 下架全部商品）。運費與退貨政策設在 Merchant Center 帳戶（LUCISSI CARE 子帳戶 `5923769575`，進階帳戶 `5924311793`，帳號 company@lucissi.com）。
 - 隱私權與條款頁的現行文字由店主於 2026-11-07 核准（未經律師審閱）。`OWNER-REVIEW` 註記標示仍待決定的內容；不可自行補上具體保存年限或電話。
 - 顧客文字不提內部服務與後台設定；例外是隱私權頁的服務商揭露、條款頁（店主核准的法律文字）與 `src/pages/admin/`。`scripts/verify-public-content.mjs` 只封鎖完整句段，新增文案仍要自行避開。
 

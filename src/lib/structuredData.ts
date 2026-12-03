@@ -131,6 +131,14 @@ function shippingDetails(price: number): JsonLd {
   };
 }
 
+/** 商品品牌：結構化資料與 Merchant Center 商品資料用同一個值。 */
+export function productBrand(product: Pick<ProductSeoSource, 'name' | 'vendor' | 'productType'>): string {
+  return resolveDisplayVendor(
+    { productType: product.productType, name: product.name, vendor: product.vendor },
+    { allowSaengakFallbackForOwnBrand: false },
+  ) || SITE_NAME;
+}
+
 /**
  * schema.org Product。這是資料區塊，以 textContent（瀏覽器）或跳脫後的 JSON（伺服器）寫入，不會被當成腳本執行。
  */
@@ -139,10 +147,7 @@ export function buildProductJsonLd(product: ProductSeoSource): JsonLd | undefine
   if (!url || !product.name || !(product.price > 0)) return undefined;
 
   const images = product.images?.length ? product.images.map((image) => image.url) : [product.image];
-  const brand = resolveDisplayVendor(
-    { productType: product.productType, name: product.name, vendor: product.vendor },
-    { allowSaengakFallbackForOwnBrand: false },
-  ) || SITE_NAME;
+  const brand = productBrand(product);
   const skus = (product.variants ?? []).map((variant) => variant.sku).filter(Boolean);
   const description = productMetaDescription(product);
 
