@@ -8,7 +8,9 @@
 - Supabase：11/20 起 `shopify_checkout_links` 0 筆，與沒有 `begin_checkout` 相符。
 - 唯一加入購物車的訪客（12/3 16:15 台北時間，桌機，GeoIP 馬來西亞）：從 `/order-status` 進站 → 全部商品 → 益生菌私密養膚濕巾 → 選單片包裝加入購物車（共 2 次，小計 NT$40）→ 點「訪客結帳」→ 選超商取貨、7-11（運費 NT$69）→ 搜尋並選好門市 → 停在訪客結帳的 Email 欄位約 18 分鐘，沒有填 Email、沒按「以訪客身分前往結帳」就離開。PostHog 錄影確認畫面正常、沒有錯誤訊息。可能原因（推測）：運費高於商品金額（滿 NT$1,500 免運）、還要填 Email 與安全驗證才到 Shopify 結帳頁。
 - 結論：樣本只有 1 位加入購物車，無法算轉換率，也看不出程式錯誤。事件送達 GA4 與 PostHog 都正常（`begin_checkout` 仍沒有真實資料可驗證）。
-- 建議（未執行）：GA4 把 `add_to_cart`、`begin_checkout`、`sign_up` 設為重要事件；若要看出卡在哪一步，可加送「選擇配送方式」與「展開訪客結帳」事件（GA4 建議事件 `add_shipping_info`）。
+- GA4 重要事件（同日，店主同意兩項建議）：「LUCISSI CARE 網站」已把 `add_to_cart`、`sign_up` 標為重要事件（管理 → 事件 → 星號）。`begin_checkout` GA4 還沒收到過，無法先標記，第一次出現後要回來補標（未完成）。
+- 新增事件（程式，本 PR）：`src/lib/funnelEvents.ts` 加 `trackAddShippingInfo`（GA4 建議事件 `add_shipping_info`，帶 `shipping_tier`、`delivery_method`、金額與商品）與 `trackGuestCheckoutStart`（自訂事件 `guest_checkout_start`），同樣送 GA4 與 PostHog。`CartSidebar` 在點「宅配到府／超商取貨」、選宅配方式、選好超商門市時送 `add_shipping_info`（`home:standard`、`home:sf-home`、`pickup`＝剛選超商還沒選門市、`pickup:<超商>`；同一選擇重複點不重送；不送門市名稱或地址），按「訪客結帳」時送 `guest_checkout_start`；`begin_checkout` 改用同一個商品清單函式。
+- 驗證（本機）：`tests/funnelEvents.test.ts` 加 2 項；typecheck、Vitest 926 項、build 通過。本機 dev server 購物車切換宅配方式正常、無新錯誤（`/api/shopify/discounts` 500 是本機沒有 API，原本就有）。本機沒開超商取貨與訪客結帳，且分析工具只在正式網域載入，所以事件實際送達要上線後在正式站確認（未驗證）。
 
 ## 異味文章改寫（2026-12-04，店主說「好」改寫、說「確認」上線）
 
