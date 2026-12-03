@@ -221,6 +221,19 @@ export interface ProductSeoRecord extends ProductSeoSource {
   summary: string;
   /** 商品詳情頁籤的文字（副標、特點、特色、細節、說明），給爬蟲備援內容；沒有填寫時為空陣列。 */
   details: FallbackBlock[];
+  /** 只有 Merchant Center 商品資料（fetchFeedProducts）會帶：副標、產品特點、使用／洗滌說明。 */
+  feedInfo?: Pick<ProductDetails, 'subtitle' | 'highlights' | 'careInstructions'>;
+  /** 只有 Merchant Center 商品資料會帶：care_specs（規格、質地、用途、產地、成分、保存），沒有填寫時為空物件。 */
+  careSpecs?: CareSpecFields;
+}
+
+export interface CareSpecFields {
+  volume?: string;
+  texture?: string;
+  application?: string;
+  origin?: string;
+  ingredients?: string;
+  shelf_life?: string;
 }
 
 /** 每個欄位最多取的項目數與單項字數，避免異常內容讓 HTML 過大 */
@@ -371,12 +384,34 @@ export async function fetchPublicArticles(
   });
 }
 
-/** Merchant Center 商品資料用：圖片與規格比商品頁 head 多取，不取商品詳情 metafield。 */
+/**
+ * Merchant Center 商品資料用：圖片與規格比商品頁 head 多取；商品詳情只取副標、特點、規格與使用／洗滌說明
+ * （特色與細節卡的文字是配合圖片寫的，例如「可由細節圖查看」，不適合放進只有文字的商品說明）。
+ */
 const FEED_PRODUCT_FIELDS = `id title handle description vendor productType tags availableForSale
   featuredImage { url width height altText }
   images(first: 10) { nodes { url } }
   priceRange { minVariantPrice { amount } }
-  variants(first: 100) { nodes { sku availableForSale price { amount } } }`;
+  variants(first: 100) { nodes { sku availableForSale price { amount } } }
+  subtitle: metafield(namespace: "custom", key: "subtitle") { value }
+  highlights: metafield(namespace: "custom", key: "highlights") { value }
+  careInstructions: metafield(namespace: "custom", key: "care_instructions") { value }
+  careSpecs: metafield(namespace: "custom", key: "care_specs") { value }`;
+/** 成分表可能比一般詳情長，單項上限放寬。 */
+const MAX_SPEC_CHARS = 1500;
+const CARE_SPEC_KEYS = ['volume', 'texture', 'application', 'origin', 'ingredients', 'shelf_life'] as const;
+
+/** care_specs（JSON 物件）；不是物件或沒有填寫時回傳空物件。 */
+export function careSpecFields(node: GraphRecord): CareSpecFields {
+  const raw = metafieldValue(node.careSpecs);
+  const parsed = record(raw ? parseJson(raw) : undefined);
+  const specs: CareSpecFields = {};
+  for (const key of CARE_SPEC_KEYS) {
+    const value = text(parsed[key]).replace(/\s+/g, ' ').trim().slice(0, MAX_SPEC_CHARS);
+    if (value) specs[key] = value;
+  }
+  return specs;
+}
 const FEED_PAGE_SIZE = 100;
 const FEED_MAX_PAGES = 4;
 
@@ -397,7 +432,9 @@ export async function fetchFeedProducts(options: StorefrontOptions): Promise<Pro
     if (!('products' in data)) throw new Error('Storefront lookup failed.');
     for (const node of nodes(data.products)) {
       const product = toProductSeoRecord(node);
-      if (product) products.push(product);
+      if (!product) continue;
+      const { subtitle, highlights, careInstructions } = productDetails(node);
+      products.push({ ...product, feedInfo: { subtitle, highlights, careInstructions }, careSpecs: careSpecFields(node) });
     }
     const pageInfo = record(record(data.products).pageInfo);
     if (pageInfo.hasNextPage !== true) return products;

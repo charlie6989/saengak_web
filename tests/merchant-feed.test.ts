@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '../api/share/product.js';
-import { toProductSeoRecord, type ProductSeoRecord } from '../api/_lib/document-head.js';
-import { formatFeedPrice, merchantFeedItem, merchantFeedItems, renderMerchantFeed } from '../api/_lib/merchant-feed.js';
+import { careSpecFields, toProductSeoRecord, type ProductSeoRecord } from '../api/_lib/document-head.js';
+import { feedTitle, formatFeedPrice, merchantFeedItem, merchantFeedItems, renderMerchantFeed } from '../api/_lib/merchant-feed.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -74,6 +74,40 @@ describe('merchant feed item', () => {
   });
 });
 
+describe('merchant feed title and description from Shopify details', () => {
+  const detailed: ProductSeoRecord = {
+    ...record(mousseNode),
+    feedInfo: {
+      subtitle: '韓國製造｜弱酸性 pH 5.5｜無香料泡沫潔淨',
+      highlights: ['弱酸配方', '細緻綿密泡沫：溫和清潔外部。', '無香料配方'],
+      careInstructions: ['使用前請充分搖勻。', '以清水徹底沖淨。'],
+    },
+    careSpecs: { volume: '160 ml／30 ml', origin: '韓國', ingredients: '水、丁二醇' },
+  };
+
+  it('appends subtitle words the name does not already have', () => {
+    expect(merchantFeedItem(detailed)?.title).toBe('Saengak 平衡調理私密潔淨慕斯 韓國製造 弱酸性 pH 5.5 無香料泡沫潔淨');
+    expect(feedTitle('純棉高腰舒適內褲', '高腰｜純棉無縫｜素色與印花')).toBe('純棉高腰舒適內褲 純棉無縫 素色與印花');
+    expect(feedTitle('雲朵純棉中腰三角褲', undefined)).toBe('雲朵純棉中腰三角褲');
+    expect(feedTitle('A'.repeat(140), '一二三四五六七八九十十一')).toHaveLength(150);
+  });
+
+  it('adds highlights not already in the description, specs and usage notes', () => {
+    expect(merchantFeedItem(detailed)?.description).toBe(
+      '弱酸配方， 微米泡沫。 產品特點：細緻綿密泡沫：溫和清潔外部；無香料配方。'
+      + ' 規格：160 ml／30 ml。產地：韓國。成分：水、丁二醇。'
+      + ' 使用與保養：使用前請充分搖勻；以清水徹底沖淨。',
+    );
+  });
+
+  it('reads care_specs JSON and ignores invalid or unknown values', () => {
+    expect(careSpecFields({ careSpecs: { value: '{"volume":" 30 ml ","origin":"韓國","other":"x","texture":1}' } }))
+      .toEqual({ volume: '30 ml', origin: '韓國' });
+    expect(careSpecFields({ careSpecs: { value: 'not json' } })).toEqual({});
+    expect(careSpecFields({})).toEqual({});
+  });
+});
+
 describe('merchant feed xml', () => {
   it('escapes text and strips characters XML does not allow', () => {
     const xml = renderMerchantFeed(merchantFeedItems([record({ ...mousseNode, title: 'A & B <慕斯>\u0007' })]));
@@ -108,6 +142,25 @@ describe('GET /merchant-feed.xml (?feed=merchant)', () => {
     expect(xml).toContain('<g:id>7819899994179</g:id>');
     expect(xml).toContain('<g:id>2</g:id>');
     expect(xml).not.toContain('請勿購買');
+  });
+
+  it('asks Shopify for the detail metafields and puts them in title and description', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(page([{
+      ...mousseNode,
+      subtitle: { value: '韓國製造｜無香料' },
+      highlights: { value: '["無香料配方"]' },
+      careInstructions: { value: '["使用前請充分搖勻。"]' },
+      careSpecs: { value: '{"origin":"韓國"}' },
+    }]));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const xml = await (await GET(new Request('https://lucissicare.com/api/share/product?feed=merchant'))).text();
+
+    const query: string = JSON.parse(fetchMock.mock.calls[0][1].body).query;
+    expect(query).toContain('key: "care_specs"');
+    expect(query).not.toContain('lifestyle_showcase');
+    expect(xml).toContain('<g:title>Saengak 平衡調理私密潔淨慕斯 韓國製造 無香料</g:title>');
+    expect(xml).toContain('產品特點：無香料配方。 產地：韓國。 使用與保養：使用前請充分搖勻。</g:description>');
   });
 
   it('returns 503 instead of an empty feed when Shopify fails or has no products', async () => {

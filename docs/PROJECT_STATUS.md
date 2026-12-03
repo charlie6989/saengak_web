@@ -1,5 +1,12 @@
 # 項目狀態
 
+## Merchant Center 商品名稱與說明加長（2026-12-04，店主說「好，改第 2 項」）
+
+- 原因：商品內容盤點發現 `/merchant-feed.xml` 的名稱只有商品名稱、說明只有 Shopify 商品說明（55～123 字），網站上已有的副標、產品特點、規格與成分都沒進 Google 購物。
+- 程式（本 PR）：`fetchFeedProducts` 多取 `subtitle`、`highlights`、`care_instructions`、`care_specs` 四個 metafield（`api/_lib/document-head.ts` 的 `careSpecFields` 解析規格）；`api/_lib/merchant-feed.ts` 的 `feedTitle`、`feedDescription` 組合，規則見 PROJECT_MEMORY。不新增文案、不改 Shopify 資料。
+- 驗證（本機）：`tests/merchant-feed.test.ts` 加 4 項；typecheck、Vitest 930 項、build 通過。用正式 Storefront 資料在本機產生商品資料：27 筆都在，名稱 14～53 字（上限 150），說明 176～658 字（原本 55～123 字，上限 5000）。
+- 未完成：上線後 Merchant Center 依排程重新抓取（未確認時間），之後要看商品是否仍無問題、是否出現「名稱與到達網頁不符」之類警告。16 件服飾仍沒有材質與產地（盤點第 1 項，等店主提供），所以服飾說明沒有規格段落。
+
 ## 購買流程事件回查（2026-12-04，店主說「到 GA4 或 PostHog 查加入購物車、結帳這些購買流程事件」）
 
 - 範圍：事件 2026-12-01 上線，資料到 12/4。PostHog 專案 774518 以 `$host = lucissicare.com` 篩選（SQL 查詢）；GA4 資源「LUCISSI CARE 網站」565124221（注意 563238706 是母站「LUCISSI 網站」，不要看錯）；Supabase `shopify_checkout_links`。
