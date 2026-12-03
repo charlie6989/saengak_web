@@ -2,7 +2,7 @@ import { hasTestProductMarker } from '../../src/domain/testProducts.js';
 import { hasPublicArticleTag } from '../../src/domain/storefrontCopy.js';
 import { summarizeText, type RobotsDirective } from '../../src/lib/seo.js';
 import type { ArticleSeoSource, Crumb, JsonLd, ProductSeoSource } from '../../src/lib/structuredData.js';
-import type { FallbackBlock } from './crawler-content.js';
+import { productFallbackBlocks, type FallbackBlock, type ProductDetails } from './crawler-content.js';
 
 /**
  * 伺服器產生的 document head（middleware.ts 使用）。單頁應用的第一份 HTML 原本每頁都一樣；
@@ -206,7 +206,12 @@ const PRODUCT_FIELDS = `id title handle description vendor productType tags avai
   featuredImage { url width height altText }
   images(first: 5) { nodes { url } }
   priceRange { minVariantPrice { amount } }
-  variants(first: 50) { nodes { sku availableForSale price { amount } } }`;
+  variants(first: 50) { nodes { sku availableForSale price { amount } } }
+  subtitle: metafield(namespace: "custom", key: "subtitle") { value }
+  highlights: metafield(namespace: "custom", key: "highlights") { value }
+  lifestyleShowcase: metafield(namespace: "custom", key: "lifestyle_showcase") { value }
+  craftDetails: metafield(namespace: "custom", key: "craft_details") { value }
+  careInstructions: metafield(namespace: "custom", key: "care_instructions") { value }`;
 
 export interface ProductSeoRecord extends ProductSeoSource {
   numericId: string;
@@ -214,6 +219,50 @@ export interface ProductSeoRecord extends ProductSeoSource {
   featuredImage?: HeadImage;
   /** 給爬蟲備援內容的較長摘要。 */
   summary: string;
+  /** 商品詳情頁籤的文字（副標、特點、特色、細節、說明），給爬蟲備援內容；沒有填寫時為空陣列。 */
+  details: FallbackBlock[];
+}
+
+/** 每個欄位最多取的項目數與單項字數，避免異常內容讓 HTML 過大 */
+const MAX_DETAIL_ITEMS = 12;
+const MAX_DETAIL_CHARS = 400;
+const clip = (value: unknown): string => text(value).replace(/\s+/g, ' ').trim().slice(0, MAX_DETAIL_CHARS);
+const metafieldValue = (value: unknown): string => text(record(value).value);
+const parseJson = (value: string): unknown => {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return undefined;
+  }
+};
+
+/** list 型 metafield（JSON 字串陣列）；與網站 parseProductHighlights 相同，不是 JSON 時以換行或「|」分隔。 */
+function textList(raw: string): string[] {
+  if (!raw) return [];
+  const parsed = parseJson(raw);
+  const items = Array.isArray(parsed) ? parsed : parsed === undefined ? raw.split(/[\n\r|]+/) : [];
+  return items.map(clip).filter(Boolean).slice(0, MAX_DETAIL_ITEMS);
+}
+
+function cardList(raw: string): Array<{ kind?: unknown; title: string; description: string }> {
+  const parsed = raw ? parseJson(raw) : undefined;
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .map((item) => ({ kind: record(item).kind, title: clip(record(item).title), description: clip(record(item).description) }))
+    .filter((item) => item.title || item.description)
+    .slice(0, MAX_DETAIL_ITEMS);
+}
+
+/** 與網站商品頁（formatShopifyProduct、ShopifyDescriptionViewer）讀同一組 metafield。 */
+export function productDetails(node: GraphRecord): ProductDetails {
+  return {
+    subtitle: clip(metafieldValue(node.subtitle)) || undefined,
+    highlights: textList(metafieldValue(node.highlights)),
+    sections: cardList(metafieldValue(node.lifestyleShowcase))
+      .map(({ kind, title, description }) => ({ kind: kind === 'feature' ? 'feature' as const : 'usage' as const, title, description })),
+    crafts: cardList(metafieldValue(node.craftDetails)).map(({ title, description }) => ({ title, description })),
+    careInstructions: textList(metafieldValue(node.careInstructions)),
+  };
 }
 
 /** 與網站商品頁的 formatShopifyProduct 相同欄位對應，讓伺服器與瀏覽器算出相同的 head。 */
@@ -258,6 +307,7 @@ export function toProductSeoRecord(node: GraphRecord): ProductSeoRecord | null {
         }
       : undefined,
     summary: summarizeText(description, 300),
+    details: productFallbackBlocks(productDetails(node)),
   };
 }
 
