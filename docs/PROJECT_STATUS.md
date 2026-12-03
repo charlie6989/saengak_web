@@ -23,7 +23,8 @@
   - 商品資料網址 `/merchant-feed.xml`（PR #230）：單元測試 922 項與型別檢查通過；預覽部署 `saengak-web-d2ux-8zyap6i2s` 回 200、XML 可解析、27 項商品（含售完的「舒適純棉透氣內褲」標 out_of_stock），價格為商品頁預設規格（例：慕斯 645、濕巾 20、凝膠 89）。Codex 審查兩項（超過分頁上限時回傳截斷清單、篩選後沒有商品仍回 200）已修正並加測試（924 項通過）。
   - 正式站（同日，店主說「merge」）：PR #230 合併（`b0eb763`）。`https://lucissicare.com/merchant-feed.xml` GET 回 200、`application/xml`、27 項商品、`x-robots-tag: noindex`。HEAD 請求回 405（函式只定義 GET；Google 抓取用 GET，不影響）。
   - Merchant Center：新增主要資料來源「PRODUCTS SOURCE 2」（ID `10803302767`，檔案（網址）`https://lucissicare.com/merchant-feed.xml`，台灣、中文，免費產品資訊與購物廣告，每天上午 12:00 自動抓取）。手動「立即更新」後顯示「已更新的產品總數 27、已辨識所有屬性、未發現任何問題」；來源列表當下顯示 14 項（Google 仍在處理）。
-  - 待辦：資料來源顯示 27 項商品後，刪除 AI 擷取的來源「Merchant Center／已加入 Merchant Center」（7 項），避免 Saengak 商品重複；之後看「需要處理」頁與商品審查結果。
+  - AI 擷取來源已刪除（2026-12-04，店主說「好，刪除」）：刪除前總覽為 34 項（資料網址 27 + AI 擷取 7，Saengak 商品重複），全部審查中、已核准 0。刪除後資料來源只剩「PRODUCTS SOURCE 2」27 項。「需要處理」沒有商品問題；帳戶只有「沒有已連結的 Google Ads 帳戶」（只影響付費廣告）。**商品審查結果尚未確認。**
+- 數據回查（2026-12-04，店主說「請看一下數據有沒有什麼需要改善的」）：Vercel 11/27–12/4 約 37 位訪客、159 次瀏覽（來源：無來源 31、google.com 5、lucissi.com 1），伺服器錯誤 0；Vercel 沒有自訂事件（加入購物車等送到 GA4／PostHog，這次未查）。Supabase 同期訂單 0、結帳連結 0、新會員 1（累計 27），評論與提問 0，最後一筆訂單 11/9。Search Console 近 28 天（資料到 12/1）曝光 227、點擊 2（MEDION 凝膠、Saengak 凝膠商品頁）；首頁曝光 69、排名 5.5、0 點擊，主要是「lucissi」查詢；`/blog/intimate-odor-without-shame` 曝光 51、排名 37.4，查詢「私密部位異味」排名 96.6。建議（未執行）：依「私密部位異味／私密處有味道」改寫該文標題與小標；母站 lucissi.com 加連結到本站。
 
 ## 數據回查與商品頁爬蟲內容補上商品詳情（2026-12-03，店主說「檢視目前數據」→「讀 Search Console」→「做 A」）
 
