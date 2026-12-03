@@ -20,7 +20,10 @@
   - 待完成第 6 項「新增產品」：選項有「用 AI 新增產品」（單次擷取，不會自動更新）、「連結至 Shopify」（不適用：Shopify 線上商店有密碼保護，商品網址 `/products/<handle>` 在本站回 404）、「透過檔案新增產品」（可設網址自動更新）。尚未選擇，等店主決定。
 - 商品來源（同日，店主說「Do both」：先用 AI 擷取，同時做商品資料網址）：
   - AI 擷取：已在 Merchant Center 執行，預覽找到 7 項 Saengak 商品；畫面曾出現「我們目前無法完成你的要求」紅色提示，但之後進入「設定完成」頁。幾分鐘後總覽顯示「產品總數 7、審查中 7」，已核准 0；**審查結果尚未確認**。網站其他 20 項商品（內著、收納包等）AI 擷取沒有抓到。
-  - 商品資料網址 `/merchant-feed.xml`（PR #230）：單元測試 922 項與型別檢查通過；預覽部署 `saengak-web-d2ux-8zyap6i2s` 回 200、XML 可解析、27 項商品（含售完的「舒適純棉透氣內褲」標 out_of_stock），價格為商品頁預設規格（例：慕斯 645、濕巾 20、凝膠 89）。**正式站尚未上線，Merchant Center 尚未新增這個資料來源**。上線後在 Merchant Center 新增「檔案 → 網址」資料來源並設定每日抓取；確認商品匯入後，刪除 AI 擷取的資料來源，避免同一商品出現兩次。
+  - 商品資料網址 `/merchant-feed.xml`（PR #230）：單元測試 922 項與型別檢查通過；預覽部署 `saengak-web-d2ux-8zyap6i2s` 回 200、XML 可解析、27 項商品（含售完的「舒適純棉透氣內褲」標 out_of_stock），價格為商品頁預設規格（例：慕斯 645、濕巾 20、凝膠 89）。Codex 審查兩項（超過分頁上限時回傳截斷清單、篩選後沒有商品仍回 200）已修正並加測試（924 項通過）。
+  - 正式站（同日，店主說「merge」）：PR #230 合併（`b0eb763`）。`https://lucissicare.com/merchant-feed.xml` GET 回 200、`application/xml`、27 項商品、`x-robots-tag: noindex`。HEAD 請求回 405（函式只定義 GET；Google 抓取用 GET，不影響）。
+  - Merchant Center：新增主要資料來源「PRODUCTS SOURCE 2」（ID `10803302767`，檔案（網址）`https://lucissicare.com/merchant-feed.xml`，台灣、中文，免費產品資訊與購物廣告，每天上午 12:00 自動抓取）。手動「立即更新」後顯示「已更新的產品總數 27、已辨識所有屬性、未發現任何問題」；來源列表當下顯示 14 項（Google 仍在處理）。
+  - 待辦：資料來源顯示 27 項商品後，刪除 AI 擷取的來源「Merchant Center／已加入 Merchant Center」（7 項），避免 Saengak 商品重複；之後看「需要處理」頁與商品審查結果。
 
 ## 數據回查與商品頁爬蟲內容補上商品詳情（2026-12-03，店主說「檢視目前數據」→「讀 Search Console」→「做 A」）
 
