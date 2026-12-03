@@ -86,8 +86,11 @@ ${field('id', item.id)}${field('title', item.title)}${field('description', item.
 `;
 }
 
-export function renderMerchantFeed(products: ProductSeoRecord[]): string {
-  const items = products.map(merchantFeedItem).filter((item): item is MerchantFeedItem => item !== null);
+export function merchantFeedItems(products: ProductSeoRecord[]): MerchantFeedItem[] {
+  return products.map(merchantFeedItem).filter((item): item is MerchantFeedItem => item !== null);
+}
+
+export function renderMerchantFeed(items: MerchantFeedItem[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>

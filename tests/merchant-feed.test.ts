@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '../api/share/product.js';
 import { toProductSeoRecord, type ProductSeoRecord } from '../api/_lib/document-head.js';
-import { formatFeedPrice, merchantFeedItem, renderMerchantFeed } from '../api/_lib/merchant-feed.js';
+import { formatFeedPrice, merchantFeedItem, merchantFeedItems, renderMerchantFeed } from '../api/_lib/merchant-feed.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -76,7 +76,7 @@ describe('merchant feed item', () => {
 
 describe('merchant feed xml', () => {
   it('escapes text and strips characters XML does not allow', () => {
-    const xml = renderMerchantFeed([record({ ...mousseNode, title: 'A & B <慕斯>\u0007' })]);
+    const xml = renderMerchantFeed(merchantFeedItems([record({ ...mousseNode, title: 'A & B <慕斯>\u0007' })]));
 
     expect(xml).toContain('<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">');
     expect(xml).toContain('<g:title>A &amp; B &lt;慕斯&gt;</g:title>');
@@ -119,5 +119,19 @@ describe('GET /merchant-feed.xml (?feed=merchant)', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(page([])));
     const empty = await GET(new Request('https://lucissicare.com/api/share/product?feed=merchant'));
     expect(empty.status).toBe(503);
+  });
+
+  it('returns 503 when every product is filtered out for missing images or prices', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(page([{ ...mousseNode, featuredImage: null, images: { nodes: [] } }])));
+    const response = await GET(new Request('https://lucissicare.com/api/share/product?feed=merchant'));
+    expect(response.status).toBe(503);
+  });
+
+  it('returns 503 instead of a truncated feed when the catalog exceeds the page limit', async () => {
+    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(page([mousseNode], true, 'next')));
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await GET(new Request('https://lucissicare.com/api/share/product?feed=merchant'));
+    expect(response.status).toBe(503);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 });

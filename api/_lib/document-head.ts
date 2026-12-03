@@ -380,11 +380,15 @@ const FEED_PRODUCT_FIELDS = `id title handle description vendor productType tags
 const FEED_PAGE_SIZE = 100;
 const FEED_MAX_PAGES = 4;
 
-/** 全部公開商品（排除內部驗收商品），依 Shopify 預設順序分頁讀取。任何一頁失敗就 throw，不回傳不完整的清單。 */
+/**
+ * 全部公開商品（排除內部驗收商品），依 Shopify 預設順序分頁讀取。
+ * 任何一頁失敗、或超過分頁上限仍有下一頁時 throw，不回傳不完整的清單（呼叫端回 503，Merchant Center 保留上一版）。
+ */
 export async function fetchFeedProducts(options: StorefrontOptions): Promise<ProductSeoRecord[]> {
   const products: ProductSeoRecord[] = [];
   let after: string | null = null;
-  for (let page = 0; page < FEED_MAX_PAGES; page += 1) {
+  for (let page = 0; ; page += 1) {
+    if (page >= FEED_MAX_PAGES) throw new Error('Product feed exceeds the page limit.');
     const data = await storefrontQuery(
       options,
       `query FeedProducts($first: Int!, $after: String) { products(first: $first, after: $after) { nodes { ${FEED_PRODUCT_FIELDS} } pageInfo { hasNextPage endCursor } } }`,
@@ -396,10 +400,10 @@ export async function fetchFeedProducts(options: StorefrontOptions): Promise<Pro
       if (product) products.push(product);
     }
     const pageInfo = record(record(data.products).pageInfo);
-    if (pageInfo.hasNextPage !== true || !text(pageInfo.endCursor)) break;
+    if (pageInfo.hasNextPage !== true) return products;
+    if (!text(pageInfo.endCursor)) throw new Error('Storefront lookup failed.');
     after = text(pageInfo.endCursor);
   }
-  return products;
 }
 
 export interface ListingProduct {

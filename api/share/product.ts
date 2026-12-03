@@ -1,6 +1,6 @@
 import { SHOPIFY_API_VERSION, SHOPIFY_STOREFRONT_PUBLIC_TOKEN, SHOPIFY_STORE_DOMAIN } from '../_lib/shopify-config.js';
 import { fetchFeedProducts } from '../_lib/document-head.js';
-import { renderMerchantFeed } from '../_lib/merchant-feed.js';
+import { merchantFeedItems, renderMerchantFeed } from '../_lib/merchant-feed.js';
 import { editorialImageAlt, editorialShareImage } from '../../src/content/editorialImages.js';
 import { hasPublicArticleTag, normalizeLegacyStorefrontCopy } from '../../src/domain/storefrontCopy.js';
 import { publicArticleSet, type CuratedArticle } from '../../src/content/curatedArticles.js';
@@ -176,8 +176,10 @@ export async function merchantFeedResponse(fetchImpl: typeof fetch = fetch): Pro
       fetchImpl,
       timeoutMs: FEED_STOREFRONT_TIMEOUT_MS,
     });
-    if (!products.length) throw new Error('Storefront returned no products');
-    return new Response(renderMerchantFeed(products), {
+    // 用篩選後的筆數判斷：商品都缺圖片或價格時，清單同樣是空的
+    const items = merchantFeedItems(products);
+    if (!items.length) throw new Error('Product feed has no usable items');
+    return new Response(renderMerchantFeed(items), {
       status: 200,
       headers: {
         'Content-Type': 'application/xml; charset=utf-8',
