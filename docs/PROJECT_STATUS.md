@@ -1,5 +1,17 @@
 # 項目狀態
 
+## 購買流程事件回查（2026-12-04，店主說「到 GA4 或 PostHog 查加入購物車、結帳這些購買流程事件」）
+
+- 範圍：事件 2026-12-01 上線，資料到 12/4。PostHog 專案 774518 以 `$host = lucissicare.com` 篩選（SQL 查詢）；GA4 資源「LUCISSI CARE 網站」565124221（注意 563238706 是母站「LUCISSI 網站」，不要看錯）；Supabase `shopify_checkout_links`。
+- PostHog（12/1 起）：`view_item` 4 次／3 位訪客，`add_to_cart` 2 次／1 位，`begin_checkout` 0，`sign_up` 1（Google 登入，從 lucissi.com 來），`login` 0。11/28–12/3 每日瀏覽 5～32 次、1～8 位訪客；12/3 08:36（UTC）之後本站沒有新事件（母站同專案仍有）。
+- GA4（11/27–12/4，已排除內部流量）：20 位使用者、page_view 114；`view_item` 2、`add_to_cart` 2（1 人）、`sign_up` 1、`begin_checkout` 0；營收 0。GA4 的 `view_item` 比 PostHog 少 2 筆（可能被擋或資料延遲，未查）。
+- Supabase：11/20 起 `shopify_checkout_links` 0 筆，與沒有 `begin_checkout` 相符。
+- 唯一加入購物車的訪客（12/3 16:15 台北時間，桌機，GeoIP 馬來西亞）：從 `/order-status` 進站 → 全部商品 → 益生菌私密養膚濕巾 → 選單片包裝加入購物車（共 2 次，小計 NT$40）→ 點「訪客結帳」→ 選超商取貨、7-11（運費 NT$69）→ 搜尋並選好門市 → 停在訪客結帳的 Email 欄位約 18 分鐘，沒有填 Email、沒按「以訪客身分前往結帳」就離開。PostHog 錄影確認畫面正常、沒有錯誤訊息。可能原因（推測）：運費高於商品金額（滿 NT$1,500 免運）、還要填 Email 與安全驗證才到 Shopify 結帳頁。
+- 結論：樣本只有 1 位加入購物車，無法算轉換率，也看不出程式錯誤。事件送達 GA4 與 PostHog 都正常（`begin_checkout` 仍沒有真實資料可驗證）。
+- GA4 重要事件（同日，店主同意兩項建議）：「LUCISSI CARE 網站」已把 `add_to_cart`、`sign_up` 標為重要事件（管理 → 事件 → 星號）。`begin_checkout` GA4 還沒收到過，無法先標記，第一次出現後要回來補標（未完成）。
+- 新增事件（程式，本 PR）：`src/lib/funnelEvents.ts` 加 `trackAddShippingInfo`（GA4 建議事件 `add_shipping_info`，帶 `shipping_tier`、`delivery_method`、金額與商品）與 `trackGuestCheckoutStart`（自訂事件 `guest_checkout_start`），同樣送 GA4 與 PostHog。`CartSidebar` 在點「宅配到府／超商取貨」、選宅配方式、選好超商門市時送 `add_shipping_info`（`home:standard`、`home:sf-home`、`pickup`＝剛選超商還沒選門市、`pickup:<超商>`；同一選擇重複點不重送；不送門市名稱或地址），按「訪客結帳」時送 `guest_checkout_start`；`begin_checkout` 改用同一個商品清單函式。
+- 驗證（本機）：`tests/funnelEvents.test.ts` 加 2 項；typecheck、Vitest 926 項、build 通過。本機 dev server 購物車切換宅配方式正常、無新錯誤（`/api/shopify/discounts` 500 是本機沒有 API，原本就有）。本機沒開超商取貨與訪客結帳，且分析工具只在正式網域載入，所以事件實際送達要上線後在正式站確認（未驗證）。
+
 ## 異味文章改寫（2026-12-04，店主說「好」改寫、說「確認」上線）
 
 - 原因：Search Console 2026-11-05～12-01，`/blog/intimate-odor-without-shame` 曝光 51、排名 37.4、0 點擊；查詢「私密部位異味」排名 96.6、「私密處有味道」41.5。SEO 標題 11/20 已含「私密處異味」，但內文只出現一次「異味」，沒有回答原因與就醫時機。

@@ -91,6 +91,21 @@ export function trackBeginCheckout(items: FunnelItem[], checkoutKind: 'member' |
   ecommerce('begin_checkout', items, { checkout_kind: checkoutKind });
 }
 
+/**
+ * 購物車選擇配送方式（2026-12-04 加入，用來看出訪客卡在配送或結帳哪一步）。
+ * shipping_tier：宅配為 `home:standard`、`home:sf-home`；超商取貨剛選、還沒選門市為 `pickup`，
+ * 選好門市後為 `pickup:<超商>`（例如 `pickup:seven-eleven`）。不送門市名稱或地址。
+ */
+export function trackAddShippingInfo(items: FunnelItem[], shippingTier: string): void {
+  const deliveryMethod = shippingTier.startsWith('pickup') ? 'pickup' : 'home';
+  ecommerce('add_shipping_info', items, { shipping_tier: shippingTier, delivery_method: deliveryMethod });
+}
+
+/** 未登入時按下「訪客結帳」、展開 Email 與安全驗證時送出（GA4 沒有對應的建議事件，用自訂名稱）。 */
+export function trackGuestCheckoutStart(items: FunnelItem[]): void {
+  ecommerce('guest_checkout_start', items);
+}
+
 export function trackAuthEvent(name: AuthEventName, method: AuthMethod): void {
   send(name, { method }, { method });
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useCart } from '../../contexts/CartContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { formatTwd, getCartLineKey } from '../../domain/algorithms';
@@ -51,7 +51,7 @@ import {
   type HomeMethodId,
 } from '../../domain/shippingMethods';
 import PickupPointSelector from './PickupPointSelector';
-import { trackBeginCheckout } from '../../lib/funnelEvents';
+import { trackAddShippingInfo, trackBeginCheckout, trackGuestCheckoutStart, type FunnelItem } from '../../lib/funnelEvents';
 
 export default function CartSidebar() {
   const [checkoutMessage, setCheckoutMessage] = useState('');
@@ -269,6 +269,36 @@ export default function CartSidebar() {
     }
   };
 
+  const funnelItems = (): FunnelItem[] =>
+    items.map((item) => ({
+      id: item.id,
+      name: item.name,
+      variant: item.variantTitle,
+      price: item.price,
+      quantity: item.quantity,
+    }));
+
+  // 配送方式事件：同一個選擇重複點不重送
+  const lastShippingTierRef = useRef<string | null>(null);
+  const reportShippingTier = (tier: string) => {
+    if (lastShippingTierRef.current === tier) return;
+    lastShippingTierRef.current = tier;
+    trackAddShippingInfo(funnelItems(), tier);
+  };
+  const handleDeliveryMethodChange = (method: DeliveryMethod) => {
+    setDeliveryMethod(method);
+    if (method === 'home') reportShippingTier(`home:${selectedHomeMethod.id}`);
+    else reportShippingTier(pickupPoint ? `pickup:${pickupPoint.carrier}` : 'pickup');
+  };
+  const handleHomeMethodChange = (method: HomeMethodId) => {
+    setHomeMethod(method);
+    reportShippingTier(`home:${method}`);
+  };
+  const handlePickupPointChange = (point: PickupPoint | null) => {
+    setPickupPoint(point);
+    if (point) reportShippingTier(`pickup:${point.carrier}`);
+  };
+
   const submitCheckout = async (guest?: GuestCheckoutDetails) => {
     setIsSubmitting(true);
     try {
@@ -294,16 +324,7 @@ export default function CartSidebar() {
         );
         return;
       }
-      trackBeginCheckout(
-        items.map((item) => ({
-          id: item.id,
-          name: item.name,
-          variant: item.variantTitle,
-          price: item.price,
-          quantity: item.quantity,
-        })),
-        result.checkoutKind,
-      );
+      trackBeginCheckout(funnelItems(), result.checkoutKind);
       window.location.href = result.checkoutUrl;
     } catch (err: any) {
       const msg = err?.message || '建立結帳失敗，請稍後再試。';
@@ -415,6 +436,7 @@ export default function CartSidebar() {
   };
 
   const handleChooseGuestCheckout = () => {
+    trackGuestCheckoutStart(funnelItems());
     setCheckoutMessage('');
     setSelectedCouponCode('');
     setIsCouponSectionOpen(false);
@@ -815,9 +837,9 @@ export default function CartSidebar() {
               shippingMethods={shippingMethods}
               homeMethod={selectedHomeMethod.id}
               isFreeShipping={cartEstimate.isFreeShipping}
-              onMethodChange={setDeliveryMethod}
-              onHomeMethodChange={setHomeMethod}
-              onPickupPointChange={setPickupPoint}
+              onMethodChange={handleDeliveryMethodChange}
+              onHomeMethodChange={handleHomeMethodChange}
+              onPickupPointChange={handlePickupPointChange}
             />
 
             {/* Invoice Form */}
