@@ -1,5 +1,5 @@
-/* Korean Typography - Noto Sans TC */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..900&display=swap')
+/* Korean Typography - Noto Sans TC；首頁主視覺與免運區塊的標題用 Noto Serif TC、英文小標用 Cormorant Garamond 斜體（比照 LUCISSI 母站） */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..900&family=Noto+Serif+TC:wght@400&family=Cormorant+Garamond:ital,wght@1,400&display=swap')
 layer(base);
 
 @import 'tailwindcss';
@@ -10,6 +10,12 @@ layer(base);
 
   --color-brand: #5b3d48;
   --color-brand-ink: #45303a;
+  /* 品牌色塊上的英文小標（比照 LUCISSI 母站 gold；在 brand 底上對比約 5:1） */
+  --color-gold: #d6ba84;
+
+  /* 首頁主視覺與免運區塊的標題字型（比照 LUCISSI 母站） */
+  --font-serif: "Noto Serif TC", "Songti TC", ui-serif, serif;
+  --font-display: "Cormorant Garamond", "Noto Serif TC", Georgia, serif;
 
   /* 2026-10-18 Calm Care 色票：blush／ivory 保留名稱以免大量改 class，值改為中性的 stone／porcelain。 */
   --color-mauve: #8a827d;
