@@ -8,13 +8,20 @@ import {
   injectPageFallback,
   type ArticleSeoRecord,
   type DocumentHead,
+  type ListingProduct,
   type PageLink,
   type ProductSeoRecord,
   type StorefrontOptions,
 } from './api/_lib/document-head.js';
+import { htmlToFallbackBlocks, type FallbackBlock } from './api/_lib/crawler-content.js';
 import { formatTwd } from './src/domain/algorithms.js';
+import { normalizeLegacyStorefrontCopy } from './src/domain/storefrontCopy.js';
+import { resolveShippingMethods } from './src/domain/shippingMethods.js';
+import { buildFaqItems } from './src/content/faq.js';
 import { CARE_PILLARS, belongsToCarePillar, findCarePillarByName } from './src/content/carePillars.js';
 import { publicArticleSet } from './src/content/curatedArticles.js';
+import { pickPillarArticles, pillarArticlesIntro } from './src/domain/pillarArticles.js';
+import { HOME_HERO_PRELOAD_IMAGE } from './src/content/homeHero.js';
 import {
   DEFAULT_SHARE_IMAGE,
   NOINDEX_ROBOTS,
@@ -31,11 +38,14 @@ import {
   breadcrumbJsonLd,
   buildArticleJsonLd,
   buildProductJsonLd,
+  faqPageJsonLd,
   productBreadcrumbs,
+  productCategoryCrumb,
   productMetaDescription,
   productPageTitle,
   siteJsonLd,
   type ArticleSeoSource,
+  type Crumb,
 } from './src/lib/structuredData.js';
 
 /**
@@ -128,9 +138,12 @@ async function productHead(base: RenderedHead, route: RouteSeo, url: URL, option
   if (route.productId && url.pathname !== `/product/${route.productId}`) {
     return { ...base, status: 308, redirectPath: `/product/${route.productId}${url.search}` };
   }
+  const productRequest = fetchProductSeo(route.productId ? { id: route.productId } : { handle: route.productHandle ?? '' }, options);
+  // 同分類商品連結用的清單與商品一起查，不多等一次來回；清單失敗只是少了連結
+  const listing: Promise<ListingProduct[]> = route.productId ? fetchListingProducts(options).catch(() => []) : Promise.resolve([]);
   let product: ProductSeoRecord | null;
   try {
-    product = await fetchProductSeo(route.productId ? { id: route.productId } : { handle: route.productHandle ?? '' }, options);
+    product = await productRequest;
   } catch {
     // Shopify 逾時或失敗不代表商品不存在：回路由預設 head，不回 404
     return base;
@@ -146,15 +159,45 @@ async function productHead(base: RenderedHead, route: RouteSeo, url: URL, option
     description: productMetaDescription(product) || base.description,
     image: product.featuredImage ?? base.image,
     jsonLd: jsonLd ? [jsonLd, breadcrumbJsonLd(breadcrumbs)] : undefined,
-    fallback: { heading: product.name, price: productPrice(product), summary: product.summary, breadcrumbs },
+    fallback: {
+      heading: product.name,
+      price: productPrice(product),
+      summary: product.summary,
+      content: product.details,
+      breadcrumbs,
+      links: relatedProductLinks(product, await listing),
+    },
   };
+}
+
+/** 商品頁爬蟲備援內容的站內連結上限（同分類商品） */
+export const RELATED_PRODUCT_LINKS = 8;
+
+/**
+ * 商品頁的站內連結：同照護分類的其他商品（依暢銷排序，最多 8 個）、所屬分類與全部商品。
+ * 2026-12-01 Search Console：10 個商品頁「已發現－尚未建立索引」且從未檢索；商品頁伺服器 HTML 原本只有麵包屑，
+ * 沒有連到其他商品。沒有分類的商品列暢銷商品。
+ */
+function relatedProductLinks(product: ProductSeoRecord, listing: ListingProduct[]): PageLink[] {
+  const category = productCategoryCrumb(product);
+  const pillar = findCarePillarByName(category?.name);
+  const related = listing
+    .filter((item) => item.numericId !== product.numericId)
+    .filter((item) => !pillar || belongsToCarePillar(item, pillar.id))
+    .slice(0, RELATED_PRODUCT_LINKS)
+    .map(productLink);
+  return [
+    ...related,
+    ...(category?.url ? [{ name: `${category.name}全部商品`, url: category.url }] : []),
+    { name: '全部商品', url: '/products' },
+  ];
 }
 
 async function articleHead(base: RenderedHead, route: RouteSeo, options: StorefrontOptions): Promise<RenderedHead> {
   const handle = route.articleHandle ?? '';
   let shopifyArticles: ArticleSeoRecord[] | null = null;
   try {
-    shopifyArticles = await fetchPublicArticles(options);
+    shopifyArticles = await fetchPublicArticles(options, { withContent: true });
   } catch {
     shopifyArticles = null;
   }
@@ -172,8 +215,16 @@ async function articleHead(base: RenderedHead, route: RouteSeo, options: Storefr
     canonicalUrl: meta.canonicalUrl,
     image: meta.image ?? base.image,
     jsonLd: [buildArticleJsonLd(article), breadcrumbJsonLd(breadcrumbs)],
-    fallback: { heading: meta.heading, summary: meta.description, breadcrumbs },
+    // 文章本文給不執行 JavaScript 的爬蟲（AI 搜尋）讀；站內精選文章（Shopify 讀取失敗時）沒有本文
+    fallback: { heading: meta.heading, summary: meta.description, breadcrumbs, content: articleContent(article) },
   };
+}
+
+function articleContent(article: ArticleSeoSource & { contentHtml?: string }): FallbackBlock[] | undefined {
+  const html = article.contentHtml;
+  if (!html) return undefined;
+  const blocks = htmlToFallbackBlocks(normalizeLegacyStorefrontCopy(html));
+  return blocks.length ? blocks : undefined;
 }
 
 /** 固定頁面的伺服器 HTML 附上常用頁面連結，未執行 JavaScript 的爬蟲也能看到內容與站內連結。 */
@@ -193,6 +244,33 @@ async function listingLinks(route: RouteSeo, options: StorefrontOptions): Promis
   const products = await fetchListingProducts(options).catch(() => []);
   const pillar = findCarePillarByName(route.category);
   return products.filter((product) => !pillar || belongsToCarePillar(product, pillar.id)).map(productLink);
+}
+
+/**
+ * 面向頁商品後的 LUCISSI Talk 相關文章：與頁面 PillarArticles 同樣的標題、引言與文章（標題連到文章、附摘要）。
+ * 2026-12-04 健檢：面向頁伺服器 HTML 只有標題、一句介紹與商品名稱（約 260 字）。
+ * 頁面在商品清單讀取失敗時不顯示文章；伺服器分不出讀取失敗與沒有商品，所以清單為空時都不列。
+ */
+async function pillarArticleBlocks(route: RouteSeo, options: StorefrontOptions, listing: Promise<PageLink[]>): Promise<FallbackBlock[] | undefined> {
+  const pillar = findCarePillarByName(route.category);
+  if (!pillar) return undefined;
+  const [shopify, products] = await Promise.all([fetchPublicArticles(options).catch(() => null), listing]);
+  if (!products.length) return undefined;
+  const articles = pickPillarArticles(publicArticleSet(shopify), pillar);
+  if (!articles.length) return undefined;
+  const { heading, intro } = pillarArticlesIntro(pillar, true);
+  return [
+    { kind: 'h2', inlines: [{ text: heading }] },
+    { kind: 'p', inlines: [{ text: intro }] },
+    ...articles.flatMap((article): FallbackBlock[] => {
+      const excerpt = normalizeLegacyStorefrontCopy(article.excerpt ?? '');
+      return [
+        { kind: 'h3', inlines: [{ text: articleMeta(article).heading, href: `/blog/${article.handle}` }] },
+        ...(excerpt ? [{ kind: 'p' as const, inlines: [{ text: excerpt }] }] : []),
+      ];
+    }),
+    { kind: 'p', inlines: [{ text: '閱讀更多 LUCISSI Talk', href: '/community' }] },
+  ];
 }
 
 async function articleListLinks(options: StorefrontOptions): Promise<PageLink[]> {
@@ -222,6 +300,7 @@ export async function documentHeadFor(url: URL, fetchImpl: typeof fetch = fetch)
     case 'home':
       return {
         ...base,
+        preloadImages: [HOME_HERO_PRELOAD_IMAGE],
         jsonLd: siteJsonLd(),
         fallback: {
           heading: SITE_NAME,
@@ -230,8 +309,11 @@ export async function documentHeadFor(url: URL, fetchImpl: typeof fetch = fetch)
           links: [...pillarLinks(), { name: 'LUCISSI Talk', url: '/community' }, ...await listingLinks(route, options)],
         },
       };
-    case 'products':
-      return { ...base, fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, links: await listingLinks(route, options) } };
+    case 'products': {
+      const links = listingLinks(route, options);
+      const [productLinks, content] = await Promise.all([links, pillarArticleBlocks(route, options, links)]);
+      return { ...base, fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, content, links: productLinks } };
+    }
     case 'articles':
       return { ...base, fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, links: await articleListLinks(options) } };
     case 'product':
@@ -239,10 +321,28 @@ export async function documentHeadFor(url: URL, fetchImpl: typeof fetch = fetch)
     case 'article':
       return articleHead(base, route, options);
     case 'static':
+      if (route.canonicalPath === '/faq') return faqHead(base, route, pageCrumbs);
       return { ...base, fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, links: serviceLinks(route.canonicalPath) } };
     default:
       return base;
   }
+}
+
+/**
+ * 常見問題：問答寫進爬蟲備援內容並加 FAQPage。用程式預設的運費與配送方式，
+ * 與頁面讀到 site_settings 前顯示的文字相同（見 src/content/faq.ts）。
+ */
+function faqHead(base: RenderedHead, route: RouteSeo, breadcrumbs: Crumb[]): RenderedHead {
+  const items = buildFaqItems(resolveShippingMethods({ pickupEnabled: true }));
+  const content: FallbackBlock[] = items.flatMap((item) => [
+    { kind: 'h2' as const, inlines: [{ text: item.question }] },
+    { kind: 'p' as const, inlines: [{ text: item.answer }] },
+  ]);
+  return {
+    ...base,
+    jsonLd: [faqPageJsonLd(items), breadcrumbJsonLd(breadcrumbs)],
+    fallback: { heading: route.heading, summary: route.description, breadcrumbs, content, links: serviceLinks(route.canonicalPath) },
+  };
 }
 
 /** 以路由 head 送出 SPA 殼層；任何失敗都退回原本的殼層。 */

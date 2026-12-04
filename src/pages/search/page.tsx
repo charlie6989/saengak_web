@@ -324,8 +324,8 @@ export default function Search() {
           case '無痕收腹內褲':
           case '舒適純棉內褲': {
             if (pType && pType !== '舒適穿著' && ['每日清潔', '女性護理', '深層修護'].includes(pType)) return false;
-            const wearTypes = ['舒適穿著', '內褲', '生理褲', '純棉內褲', '無痕內褲', '收腹內褲', '內著'];
-            const wearKeywords = ['內褲', '生理褲', '防漏褲', '安全褲', '純棉內褲', '無痕內褲', '收腹內褲', '生理內褲', '平口褲', '三角褲', 'underwear', 'panties'];
+            const wearTypes = ['舒適穿著', '內褲', '生理褲', '棉質內褲', '無痕內褲', '收腹內褲', '內著'];
+            const wearKeywords = ['內褲', '生理褲', '防漏褲', '安全褲', '棉質內褲', '無痕內褲', '收腹內褲', '生理內褲', '平口褲', '三角褲', 'underwear', 'panties'];
             if (wearTypes.some(wt => pType.includes(wt.toLowerCase()))) return true;
             if (pTags.some(tag => wearKeywords.some(kw => tag.includes(kw)))) return true;
             if (wearKeywords.some(kw => pName.includes(kw))) return true;
@@ -528,12 +528,13 @@ export default function Search() {
     }
   };
 
-  // 商品不足的面向：以 LUCISSI Talk 文章陪伴。以「套用篩選前」的面向商品數判斷，
+  // 面向頁一律在商品後列出 LUCISSI Talk 相關文章（爬蟲備援內容列同樣的文章，見 middleware）。
+  // 沒有商品的面向只顯示文章；以「套用篩選前」的面向商品數判斷，
   // 尺寸、顏色、價格等篩選把結果篩到 0 時，仍顯示一般的「找不到符合條件的商品」。
   const pillarInventoryCount = activePillar
     ? products.filter((product) => belongsToCarePillar(product, activePillar.id)).length
     : 0;
-  const showPillarArticles = Boolean(activePillar) && !loading && !loadFailed && pillarInventoryCount < 4;
+  const showPillarArticles = Boolean(activePillar) && !loading && !loadFailed;
   const showPillarPlaceholderOnly = showPillarArticles && pillarInventoryCount === 0;
 
   const handlePageChange = (newPage: number) => {

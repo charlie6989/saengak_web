@@ -2,6 +2,9 @@ import { hasTestProductMarker } from '../../src/domain/testProducts.js';
 import { hasPublicArticleTag } from '../../src/domain/storefrontCopy.js';
 import { summarizeText, type RobotsDirective } from '../../src/lib/seo.js';
 import type { ArticleSeoSource, Crumb, JsonLd, ProductSeoSource } from '../../src/lib/structuredData.js';
+import { resolveDisplayVendor } from '../../src/lib/brandOwnership.js';
+import { careInstructionsTitle, productSpecSection, type SpecProduct } from '../../src/domain/productSpecs.js';
+import { productFallbackBlocks, type FallbackBlock, type ProductDetails } from './crawler-content.js';
 
 /**
  * 伺服器產生的 document head（middleware.ts 使用）。單頁應用的第一份 HTML 原本每頁都一樣；
@@ -24,6 +27,8 @@ export interface PageFallback {
   summary?: string;
   /** 首頁在前，最後一層是頁面本身（不加連結）。 */
   breadcrumbs: Crumb[];
+  /** 頁面本文（文章內文、常見問題問答），與頁面實際顯示的內容相同；見 crawler-content.ts。 */
+  content?: FallbackBlock[];
   links?: PageLink[];
 }
 
@@ -43,6 +48,8 @@ export interface DocumentHead {
   image?: HeadImage;
   jsonLd?: JsonLd[];
   fallback?: PageFallback;
+  /** 本站圖片路徑（/images/...），預先載入；用於頁面的 LCP 圖，不等主程式載完才開始下載。 */
+  preloadImages?: string[];
 }
 
 const MANAGED_HEAD_TAGS = [
@@ -51,6 +58,7 @@ const MANAGED_HEAD_TAGS = [
   /<meta\s+property="og:(?:title|description|type|url|image|image:width|image:height|image:alt)"[^>]*>\s*/gi,
   /<link\s+rel="canonical"[^>]*>\s*/gi,
   /<script\s+type="application\/ld\+json"\s+data-seo-jsonld[^>]*>[\s\S]*?<\/script>\s*/gi,
+  /<link\s+rel="preload"\s+as="image"[^>]*data-route-preload[^>]*>\s*/gi,
 ];
 
 export function escapeHtml(value: string): string {
@@ -92,6 +100,9 @@ export function renderHeadTags(head: DocumentHead): string {
     meta('name', 'twitter:title', head.title),
     meta('name', 'twitter:description', head.description),
     meta('name', 'twitter:image', head.image?.url),
+    // 不加 fetchpriority="high"：Vercel 走 HTTP/2 單一連線，高優先的圖會與主程式分頻寬，
+    // 正式部署實測反而讓 LCP 變慢（圖要等程式渲染才顯示）。預設優先度仍會提早開始下載（2026-12-01）。
+    ...(head.preloadImages ?? []).map((src) => `<link rel="preload" as="image" href="${escapeHtml(src)}" data-route-preload />`),
     ...(head.jsonLd ?? []).map((item) => `<script type="application/ld+json" data-seo-jsonld>${scriptSafeJson(item)}</script>`),
   ].filter(Boolean).join('\n    ');
 }
@@ -111,6 +122,28 @@ const EMPTY_ROOT = '<div id="root"></div>';
 // 視覺上隱藏：React 掛載時就會取代，顧客不會看到沒有樣式的閃爍，不執行 JavaScript 的爬蟲仍讀得到
 const FALLBACK_STYLE = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
 
+function renderInlines(block: FallbackBlock): string {
+  return block.inlines
+    .map((inline) => inline.href
+      ? `<a href="${escapeHtml(inline.href)}">${escapeHtml(inline.text)}</a>`
+      : escapeHtml(inline.text))
+    .join('');
+}
+
+/** 連續的清單項目合成一個 <ul>；標題用 h2／h3，其餘為段落。 */
+export function renderFallbackContent(blocks: FallbackBlock[]): string {
+  const parts: string[] = [];
+  let inList = false;
+  for (const block of blocks) {
+    if (block.kind === 'li' && !inList) { parts.push('<ul>'); inList = true; }
+    if (block.kind !== 'li' && inList) { parts.push('</ul>'); inList = false; }
+    const tag = block.kind === 'li' ? 'li' : block.kind;
+    parts.push(`<${tag}>${renderInlines(block)}</${tag}>`);
+  }
+  if (inList) parts.push('</ul>');
+  return `<section>${parts.join('')}</section>`;
+}
+
 export function renderPageFallback(fallback: PageFallback): string {
   const link = (item: { name: string; url?: string }) =>
     item.url ? `<a href="${escapeHtml(item.url)}">${escapeHtml(item.name)}</a>` : `<span>${escapeHtml(item.name)}</span>`;
@@ -120,6 +153,7 @@ export function renderPageFallback(fallback: PageFallback): string {
     `<h1>${escapeHtml(fallback.heading)}</h1>`,
     fallback.price ? `<p>${escapeHtml(fallback.price)}</p>` : '',
     fallback.summary ? `<p>${escapeHtml(fallback.summary)}</p>` : '',
+    fallback.content?.length ? renderFallbackContent(fallback.content) : '',
     fallback.links?.length ? `<ul>${fallback.links.map((item) => `<li>${link(item)}</li>`).join('')}</ul>` : '',
     '</div>',
   ].join('');
@@ -174,7 +208,13 @@ const PRODUCT_FIELDS = `id title handle description vendor productType tags avai
   featuredImage { url width height altText }
   images(first: 5) { nodes { url } }
   priceRange { minVariantPrice { amount } }
-  variants(first: 50) { nodes { sku availableForSale price { amount } } }`;
+  variants(first: 50) { nodes { sku availableForSale price { amount } } }
+  subtitle: metafield(namespace: "custom", key: "subtitle") { value }
+  highlights: metafield(namespace: "custom", key: "highlights") { value }
+  lifestyleShowcase: metafield(namespace: "custom", key: "lifestyle_showcase") { value }
+  craftDetails: metafield(namespace: "custom", key: "craft_details") { value }
+  careInstructions: metafield(namespace: "custom", key: "care_instructions") { value }
+  careSpecs: metafield(namespace: "custom", key: "care_specs") { value }`;
 
 export interface ProductSeoRecord extends ProductSeoSource {
   numericId: string;
@@ -182,6 +222,78 @@ export interface ProductSeoRecord extends ProductSeoSource {
   featuredImage?: HeadImage;
   /** 給爬蟲備援內容的較長摘要。 */
   summary: string;
+  /** 商品詳情頁籤的文字（副標、特點、特色、細節、說明），給爬蟲備援內容；沒有填寫時為空陣列。 */
+  details: FallbackBlock[];
+  /** 只有 Merchant Center 商品資料（fetchFeedProducts）會帶：副標、產品特點、使用／洗滌說明。 */
+  feedInfo?: Pick<ProductDetails, 'subtitle' | 'highlights' | 'careInstructions'>;
+  /** 只有 Merchant Center 商品資料會帶：care_specs（規格、質地、用途、產地、成分、保存），沒有填寫時為空物件。 */
+  careSpecs?: CareSpecFields;
+}
+
+export interface CareSpecFields {
+  volume?: string;
+  texture?: string;
+  application?: string;
+  origin?: string;
+  ingredients?: string;
+  shelf_life?: string;
+}
+
+/** 每個欄位最多取的項目數與單項字數，避免異常內容讓 HTML 過大 */
+const MAX_DETAIL_ITEMS = 12;
+const MAX_DETAIL_CHARS = 400;
+const clip = (value: unknown): string => text(value).replace(/\s+/g, ' ').trim().slice(0, MAX_DETAIL_CHARS);
+const metafieldValue = (value: unknown): string => text(record(value).value);
+const parseJson = (value: string): unknown => {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return undefined;
+  }
+};
+
+/** list 型 metafield（JSON 字串陣列）；與網站 parseProductHighlights 相同，不是 JSON 時以換行或「|」分隔。 */
+function textList(raw: string): string[] {
+  if (!raw) return [];
+  const parsed = parseJson(raw);
+  const items = Array.isArray(parsed) ? parsed : parsed === undefined ? raw.split(/[\n\r|]+/) : [];
+  return items.map(clip).filter(Boolean).slice(0, MAX_DETAIL_ITEMS);
+}
+
+function cardList(raw: string): Array<{ kind?: unknown; title: string; description: string }> {
+  const parsed = raw ? parseJson(raw) : undefined;
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .map((item) => ({ kind: record(item).kind, title: clip(record(item).title), description: clip(record(item).description) }))
+    .filter((item) => item.title || item.description)
+    .slice(0, MAX_DETAIL_ITEMS);
+}
+
+/** 與網站商品頁（formatShopifyProduct、ShopifyDescriptionViewer）讀同一組 metafield。 */
+export function productDetails(node: GraphRecord): ProductDetails {
+  return {
+    subtitle: clip(metafieldValue(node.subtitle)) || undefined,
+    highlights: textList(metafieldValue(node.highlights)),
+    sections: cardList(metafieldValue(node.lifestyleShowcase))
+      .map(({ kind, title, description }) => ({ kind: kind === 'feature' ? 'feature' as const : 'usage' as const, title, description })),
+    crafts: cardList(metafieldValue(node.craftDetails)).map(({ title, description }) => ({ title, description })),
+    careInstructions: textList(metafieldValue(node.careInstructions)),
+    careInstructionsTitle: careInstructionsTitle(specProduct(node)),
+    specs: productSpecSection(specProduct(node), careSpecFields(node)),
+  };
+}
+
+/** 與商品頁傳給 ShopifyDescriptionViewer 的類別、標籤與品牌相同。 */
+function specProduct(node: GraphRecord): SpecProduct {
+  const productName = text(node.title);
+  const productType = text(node.productType);
+  const tags = strings(node.tags);
+  return {
+    productName,
+    category: productType || tags[0] || '女性護理',
+    tags,
+    vendor: resolveDisplayVendor({ productType, name: productName, vendor: text(node.vendor) }),
+  };
 }
 
 /** 與網站商品頁的 formatShopifyProduct 相同欄位對應，讓伺服器與瀏覽器算出相同的 head。 */
@@ -226,6 +338,7 @@ export function toProductSeoRecord(node: GraphRecord): ProductSeoRecord | null {
         }
       : undefined,
     summary: summarizeText(description, 300),
+    details: productFallbackBlocks(productDetails(node)),
   };
 }
 
@@ -249,13 +362,22 @@ export async function fetchProductSeo(
 
 export interface ArticleSeoRecord extends ArticleSeoSource {
   tags: string[];
+  /** 只有 `withContent` 時才有：文章本文 HTML（給爬蟲備援內容用） */
+  contentHtml?: string;
 }
 
-/** 帶公開標籤的 Shopify 文章（與文章頁相同，取前 50 篇）。Shopify 失敗時 throw。 */
-export async function fetchPublicArticles(options: StorefrontOptions): Promise<ArticleSeoRecord[]> {
+/**
+ * 帶公開標籤的 Shopify 文章（與文章頁相同，取前 50 篇）。Shopify 失敗時 throw。
+ * `withContent`：一併取本文。Storefront 的 articles 查詢不支援以 handle 篩選，所以文章頁一次取全部本文
+ * （2026-12-01 實測 14 篇 gzip 約 32 KB、0.4 秒，與原本不取本文的查詢同一次來回）。
+ */
+export async function fetchPublicArticles(
+  options: StorefrontOptions,
+  { withContent = false }: { withContent?: boolean } = {},
+): Promise<ArticleSeoRecord[]> {
   const data = await storefrontQuery(
     options,
-    'query SeoArticles($first: Int!) { articles(first: $first) { nodes { title handle excerpt publishedAt seo { title description } image { url altText } tags } } }',
+    `query SeoArticles($first: Int!) { articles(first: $first) { nodes { title handle excerpt publishedAt seo { title description } image { url altText } tags${withContent ? ' contentHtml' : ''} } } }`,
     { first: 50 },
   );
   if (!('articles' in data)) throw new Error('Storefront lookup failed.');
@@ -275,8 +397,68 @@ export async function fetchPublicArticles(options: StorefrontOptions): Promise<A
       seoDescription: text(seo.description).trim() || undefined,
       image: text(image.url) ? { url: text(image.url), altText: text(image.altText) } : null,
       tags,
+      ...(withContent ? { contentHtml: text(node.contentHtml) } : {}),
     }];
   });
+}
+
+/**
+ * Merchant Center 商品資料用：圖片與規格比商品頁 head 多取；商品詳情只取副標、特點、規格與使用／洗滌說明
+ * （特色與細節卡的文字是配合圖片寫的，例如「可由細節圖查看」，不適合放進只有文字的商品說明）。
+ */
+const FEED_PRODUCT_FIELDS = `id title handle description vendor productType tags availableForSale
+  featuredImage { url width height altText }
+  images(first: 10) { nodes { url } }
+  priceRange { minVariantPrice { amount } }
+  variants(first: 100) { nodes { sku availableForSale price { amount } } }
+  subtitle: metafield(namespace: "custom", key: "subtitle") { value }
+  highlights: metafield(namespace: "custom", key: "highlights") { value }
+  careInstructions: metafield(namespace: "custom", key: "care_instructions") { value }
+  careSpecs: metafield(namespace: "custom", key: "care_specs") { value }`;
+/** 成分表可能比一般詳情長，單項上限放寬。 */
+const MAX_SPEC_CHARS = 1500;
+const CARE_SPEC_KEYS = ['volume', 'texture', 'application', 'origin', 'ingredients', 'shelf_life'] as const;
+
+/** care_specs（JSON 物件）；不是物件或沒有填寫時回傳空物件。 */
+export function careSpecFields(node: GraphRecord): CareSpecFields {
+  const raw = metafieldValue(node.careSpecs);
+  const parsed = record(raw ? parseJson(raw) : undefined);
+  const specs: CareSpecFields = {};
+  for (const key of CARE_SPEC_KEYS) {
+    const value = text(parsed[key]).replace(/\s+/g, ' ').trim().slice(0, MAX_SPEC_CHARS);
+    if (value) specs[key] = value;
+  }
+  return specs;
+}
+const FEED_PAGE_SIZE = 100;
+const FEED_MAX_PAGES = 4;
+
+/**
+ * 全部公開商品（排除內部驗收商品），依 Shopify 預設順序分頁讀取。
+ * 任何一頁失敗、或超過分頁上限仍有下一頁時 throw，不回傳不完整的清單（呼叫端回 503，Merchant Center 保留上一版）。
+ */
+export async function fetchFeedProducts(options: StorefrontOptions): Promise<ProductSeoRecord[]> {
+  const products: ProductSeoRecord[] = [];
+  let after: string | null = null;
+  for (let page = 0; ; page += 1) {
+    if (page >= FEED_MAX_PAGES) throw new Error('Product feed exceeds the page limit.');
+    const data = await storefrontQuery(
+      options,
+      `query FeedProducts($first: Int!, $after: String) { products(first: $first, after: $after) { nodes { ${FEED_PRODUCT_FIELDS} } pageInfo { hasNextPage endCursor } } }`,
+      { first: FEED_PAGE_SIZE, after },
+    );
+    if (!('products' in data)) throw new Error('Storefront lookup failed.');
+    for (const node of nodes(data.products)) {
+      const product = toProductSeoRecord(node);
+      if (!product) continue;
+      const { subtitle, highlights, careInstructions } = productDetails(node);
+      products.push({ ...product, feedInfo: { subtitle, highlights, careInstructions }, careSpecs: careSpecFields(node) });
+    }
+    const pageInfo = record(record(data.products).pageInfo);
+    if (pageInfo.hasNextPage !== true) return products;
+    if (!text(pageInfo.endCursor)) throw new Error('Storefront lookup failed.');
+    after = text(pageInfo.endCursor);
+  }
 }
 
 export interface ListingProduct {

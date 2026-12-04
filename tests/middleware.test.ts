@@ -6,14 +6,18 @@ import middleware, {
   config,
   documentHeadFor,
   handleRequest,
+  RELATED_PRODUCT_LINKS,
   renderDocument,
 } from '../middleware';
-import { injectHeadTags, injectPageFallback, toProductSeoRecord, type DocumentHead } from '../api/_lib/document-head';
+import { escapeHtml, injectHeadTags, injectPageFallback, toProductSeoRecord, type DocumentHead } from '../api/_lib/document-head';
 import { seoForLocation } from '../src/lib/seo';
 import { buildProductJsonLd } from '../src/lib/structuredData';
 import { formatShopifyProduct } from '../src/lib/shopify';
 import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../src/domain/shipping';
 import { structuredDataShippingRate } from '../src/domain/structuredDataShipping';
+import { HOME_HERO_PRELOAD_IMAGE, heroImageSrc, homeHero } from '../src/content/homeHero';
+import { buildFaqItems } from '../src/content/faq';
+import { resolveShippingMethods } from '../src/domain/shippingMethods';
 
 const SHELL = readFileSync('index.html', 'utf8');
 const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36';
@@ -186,8 +190,8 @@ describe('route table', () => {
     const category = seoForLocation('/products', '?category=私密保養&utm_source=line');
     expect(category.canonicalPath).toBe(`/products?category=${encodeURIComponent('私密保養')}`);
     expect(category.title).toBe('私密處清潔與保養｜慕斯、凝膠、噴霧、濕巾｜LUCISSI CARE');
-    expect(seoForLocation('/products', '?category=舒適內搭').title).toBe('女生內褲｜無痕內褲、純棉內褲、安全褲｜LUCISSI CARE');
-    expect(seoForLocation('/products', '?category=貼身穿著').title).toBe('女生內褲｜無痕內褲、純棉內褲、安全褲｜LUCISSI CARE');
+    expect(seoForLocation('/products', '?category=舒適內搭').title).toBe('女生內褲｜無痕內褲、棉質內褲、安全褲｜LUCISSI CARE');
+    expect(seoForLocation('/products', '?category=貼身穿著').title).toBe('女生內褲｜無痕內褲、棉質內褲、安全褲｜LUCISSI CARE');
     expect(seoForLocation('/products').title).toBe('全部商品｜私密處清潔保養、女生內褲與生理褲｜LUCISSI CARE');
     expect(seoForLocation('/products', '?q=凝膠').title).toBe('搜尋: 凝膠｜LUCISSI CARE');
     expect(seoForLocation('/community').title).toBe('LUCISSI Talk｜私密處保養與女性健康知識｜LUCISSI CARE');
@@ -260,6 +264,9 @@ describe('canonical redirects', () => {
     const spa = new RegExp(`^${vercel.rewrites.at(-1)?.source}$`);
     for (const path of ['/', '/product/1', '/blog/a']) expect(spa.test(path)).toBe(true);
     for (const path of ['/assets/x.js', '/api/share/product']) expect(spa.test(path)).toBe(false);
+    // 不存在的檔案（有副檔名）回 404，不再拿到 SPA 殼層的 200（2026-12-01：/llms.txt、/random-file.txt 原本都回 200 HTML）
+    for (const path of ['/missing.txt', '/llms.txt', '/old-page.html', '/feed.xml']) expect(spa.test(path)).toBe(false);
+    for (const path of ['/products', '/blog/period-underwear-guide', '/product/7828435107907']) expect(spa.test(path)).toBe(true);
   });
 });
 
@@ -280,6 +287,23 @@ describe('server-rendered documents', () => {
     expect(html).toContain('<meta property="og:url" content="https://lucissicare.com/faq" />');
     expect(html).toContain('<meta name="robots" content="index,follow" />');
     expect(html).toContain('<h1>常見問題</h1>');
+  });
+
+  it('preloads the home hero image (the LCP element) on the home page only, once', async () => {
+    const tag = `<link rel="preload" as="image" href="${HOME_HERO_PRELOAD_IMAGE}" data-route-preload />`;
+    const home = await render('/');
+    expect(home.html.split(tag)).toHaveLength(2);
+    expect(home.html.indexOf(tag)).toBeLessThan(home.html.indexOf('</head>'));
+    // 主視覺照片與預載的是同一張
+    expect(HOME_HERO_PRELOAD_IMAGE).toBe(heroImageSrc(homeHero.image));
+    expect(readFileSync(`public${HOME_HERO_PRELOAD_IMAGE}`).length).toBeGreaterThan(0);
+
+    // 高優先會與主程式搶 HTTP/2 頻寬，正式部署實測反而變慢
+    expect(home.html).not.toMatch(/data-route-preload[^>]*fetchpriority|fetchpriority[^>]*data-route-preload/);
+    for (const path of ['/products', '/faq']) {
+      const { html } = await render(path);
+      expect(html).not.toContain('data-route-preload');
+    }
   });
 
   it('gives every user agent the same HTML; only link-preview bots go to the share function', async () => {
@@ -364,6 +388,111 @@ describe('product pages', () => {
     expect(breadcrumbs.itemListElement[1].item).toBe(`https://lucissicare.com/products?category=${encodeURIComponent('舒適內搭')}`);
   });
 
+  it('links to other products in the same care category, so Google and AI crawlers can find every product page', async () => {
+    const wear = (id: number, title: string) => ({ id: `gid://shopify/Product/${id}`, title, handle: `h${id}`, vendor: 'LUCISSI', productType: '舒適內搭', tags: [] });
+    const listing = {
+      nodes: [
+        wear(7819900551235, '冰絲無痕中腰三角褲'), // 自己不列
+        { id: 'gid://shopify/Product/2', title: '私密清潔慕斯', handle: 'mousse', vendor: 'Saengak', productType: '私密保養', tags: [] }, // 其他分類不列
+        ...Array.from({ length: 10 }, (_, index) => wear(100 + index, `純棉內褲 ${index + 1}`)),
+      ],
+    };
+    const { html, queries } = await render('/product/7819900551235', { product: productNode(), listing });
+    expect(queries.map((query) => query.name)).toEqual(['ProductSeo', 'SeoListing']);
+    const fallback = html.match(/<div data-seo-fallback[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    const links = [...fallback.matchAll(/<li><a href="([^"]+)">([^<]+)<\/a><\/li>/g)].map((match) => [match[1], match[2]]);
+    const category = `/products?${new URLSearchParams({ category: '舒適內搭' })}`;
+    expect(links).toEqual([
+      ...Array.from({ length: RELATED_PRODUCT_LINKS }, (_, index) => [`/product/${100 + index}`, `純棉內褲 ${index + 1}`]),
+      [category, '舒適內搭全部商品'],
+      ['/products', '全部商品'],
+    ]);
+
+    // 商品清單讀取失敗：商品頁照常，只剩分類與全部商品連結
+    const offline = await render('/product/7819900551235', { product: productNode(), listing: new Error('offline') });
+    expect(offline.response.status).toBe(200);
+    expect(offline.html).toContain('<li><a href="/products">全部商品</a></li>');
+    expect(offline.html).not.toContain('/product/100"');
+  });
+
+  it('puts the product details tab text into the crawler fallback, in the same order as the product page', async () => {
+    const metafield = (value: unknown) => ({ value: typeof value === 'string' ? value : JSON.stringify(value) });
+    const product = productNode({
+      subtitle: metafield('立體袋身｜拉鍊保護套'),
+      highlights: metafield(['立體袋身：分開放置內衣。', '拉鍊保護套：<收進>保護套。']),
+      lifestyleShowcase: metafield([
+        { kind: 'usage', title: '貼身衣物，分袋清洗', description: '依衣物洗標選擇洗程。', image: 'https://cdn.shopify.com/u.jpg' },
+        { kind: 'feature', title: '拉鍊封口', description: '以網布袋身容納衣物。' },
+        { title: '洗後通風晾乾', description: '' }, // 沒有 kind 的列在使用情境（與商品頁相同）
+      ]),
+      craftDetails: metafield([{ title: '拉鍊與網布接合處', description: '使用前請確認已妥善閉合。' }, { image: 'x.jpg' }]),
+      careInstructions: metafield(['拉上拉鍊。', '懸掛晾乾。']),
+    });
+    const { html } = await render('/product/7819900551235', { product });
+    const fallback = html.match(/<div data-seo-fallback[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    const section = fallback.match(/<section>([\s\S]*?)<\/section>/)?.[1];
+    expect(section).toBe([
+      '<p>立體袋身｜拉鍊保護套</p>',
+      '<h2>產品特點</h2><ul><li>立體袋身：分開放置內衣。</li><li>拉鍊保護套：&lt;收進&gt;保護套。</li></ul>',
+      '<h2>產品特色</h2><h3>拉鍊封口</h3><p>以網布袋身容納衣物。</p>',
+      '<h3>拉鍊與網布接合處</h3><p>使用前請確認已妥善閉合。</p>',
+      '<h2>使用情境</h2><h3>貼身衣物，分袋清洗</h3><p>依衣物洗標選擇洗程。</p><h3>洗後通風晾乾</h3>',
+      '<h2>使用方式與保存注意事項 (Usage &amp; Storage)</h2><ul><li>拉上拉鍊。</li><li>懸掛晾乾。</li></ul>',
+    ].join(''));
+    // 商品描述仍在前面，站內連結在後面
+    expect(fallback.indexOf('涼感冰絲布料')).toBeLessThan(fallback.indexOf('<section>'));
+    expect(fallback.indexOf('</section>')).toBeLessThan(fallback.indexOf('<li><a href="/products">全部商品</a></li>'));
+
+    // 舊格式的特點（以「|」分隔的文字）與壞掉的 JSON 欄位
+    const legacy = toProductSeoRecord(productNode({ highlights: { value: '透氣 | 無痕' }, lifestyleShowcase: { value: '{broken' }, careInstructions: null }))!;
+    expect(legacy.details).toEqual([
+      { kind: 'h2', inlines: [{ text: '產品特點' }] },
+      { kind: 'li', inlines: [{ text: '透氣' }] },
+      { kind: 'li', inlines: [{ text: '無痕' }] },
+    ]);
+
+    // 沒有填寫任何詳情：不放空的區塊
+    const bare = await render('/product/7819900551235', { product: productNode() });
+    expect(bare.html).not.toContain('<section>');
+  });
+
+  it('puts the care_specs rows the product page shows into the crawler fallback', async () => {
+    const specs = (value: Record<string, string>) => ({ careSpecs: { value: JSON.stringify(value) } });
+    const sectionOf = async (overrides: Record<string, unknown>) => {
+      const { html } = await render('/product/7819900551235', { product: productNode(overrides) });
+      return html.match(/<div data-seo-fallback[^>]*>[\s\S]*?<section>([\s\S]*?)<\/section>/)?.[1] ?? '';
+    };
+
+    // 服飾：商品頁不顯示規格卡，材質與製造國別列在「基本商品資訊」；其他欄位不列
+    expect(await sectionOf({ title: '雲朵純棉中腰內褲', ...specs({ texture: '棉 95%、彈性纖維 5%', origin: '中國', volume: '1 件' }) })).toBe(
+      '<h2>基本商品資訊 (Product Details)</h2><ul><li>材質 (Material)：棉 95%、彈性纖維 5%</li><li>製造國別 (Origin)：中國</li></ul>',
+    );
+
+    // 保養品：規格卡，順序與商品頁相同
+    expect(await sectionOf({
+      title: 'Saengak 平衡調理私密潔淨慕斯', productType: '女性護理', vendor: 'SAENGAK', tags: [],
+      ...specs({ ingredients: 'Water, Glycerin', volume: '150ml', origin: '韓國' }),
+    })).toBe(
+      '<h2>護理規格與成分參數卡 (Specifications)</h2><ul><li>規格容量／單位 (Volume)：150ml</li><li>製造產地 (Origin)：韓國</li><li>主要成分 (Ingredients)：Water, Glycerin</li></ul>',
+    );
+
+    // 配件：通用商品規格卡，包含商品頁顯示的品牌
+    expect(await sectionOf({ title: '內衣洗衣袋', productType: '生活配件', tags: [], ...specs({ texture: '聚酯纖維網布' }) })).toBe(
+      '<h2>商品規格卡 (Product Specifications)</h2><ul><li>材質／款式 (Material)：聚酯纖維網布</li><li>品牌／來源 (Brand)：LUCISSI</li></ul>',
+    );
+
+    // 規格之後的洗滌說明有自己的標題，不會接在規格清單裡
+    expect(await sectionOf({
+      title: '雲朵純棉中腰內褲', ...specs({ texture: '棉 95%' }),
+      careInstructions: { value: JSON.stringify(['冷水手洗。']) },
+    })).toBe(
+      '<h2>基本商品資訊 (Product Details)</h2><ul><li>材質 (Material)：棉 95%</li></ul><h2>洗滌與保養說明 (Care Instructions)</h2><ul><li>冷水手洗。</li></ul>',
+    );
+
+    // care_specs 沒填或不是 JSON：不輸出規格
+    expect(await sectionOf({ careSpecs: { value: '{broken' } })).toBe('');
+  });
+
   it('prefers the Shopify SEO title and description, like the product page', async () => {
     const { html } = await render('/product/7819900551235', { product: productNode({ seo: { title: '冰絲三角褲 涼感', description: '中腰冰絲女三角褲。' } }) });
     expect(html).toContain('<title>冰絲三角褲 涼感｜LUCISSI CARE</title>');
@@ -439,19 +568,20 @@ describe('product structured data', () => {
     expect(time.businessDays.dayOfWeek).toEqual(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map((day) => `https://schema.org/${day}`));
   });
 
-  it('claims the 7-day free return only for items that are not sealed personal-care goods', () => {
-    const apparel = buildProductJsonLd(base)!.offers as Offers;
-    expect(apparel.hasMerchantReturnPolicy).toEqual({
+  it('states the 7-day free return; sealed personal-care goods only while still new (unopened)', () => {
+    const policy = {
       '@type': 'MerchantReturnPolicy',
       applicableCountry: 'TW',
       returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
       merchantReturnDays: 7,
       returnFees: 'https://schema.org/FreeReturn',
       returnMethod: 'https://schema.org/ReturnByMail',
-    });
+    };
+    const apparel = buildProductJsonLd(base)!.offers as Offers;
+    expect(apparel.hasMerchantReturnPolicy).toEqual(policy);
     for (const name of ['Saengak 益生菌私密養膚濕巾', 'Saengak 私密舒緩凝膠', '平衡調理私密潔淨慕斯']) {
       const sealed = buildProductJsonLd({ ...base, name, productType: '女性護理' })!;
-      expect((sealed.offers as Offers).hasMerchantReturnPolicy, name).toBeUndefined();
+      expect((sealed.offers as Offers).hasMerchantReturnPolicy, name).toEqual({ ...policy, itemCondition: 'https://schema.org/NewCondition' });
     }
   });
 
@@ -500,6 +630,40 @@ describe('home, listing and article pages', () => {
     expect(offline.html).toContain('<h1>全部商品</h1>');
   });
 
+  it('lists the same related articles as the category page, after its products', async () => {
+    const listing = { nodes: [{ id: 'gid://shopify/Product/2', title: '純棉內褲', productType: '舒適內搭', tags: [] }] };
+    const article = (handle: string, title: string, tags: string[]) => ({ handle, title, excerpt: `${title}的摘要`, tags: ['公開', ...tags] });
+    const articles = { nodes: [
+      article('vaginal-discharge-normal-changes', '白帶變化', ['健康知識', '私密護理']),
+      article('seamless-underwear-pros-cons', '無痕內褲優缺點', ['生活美學', '選購指南']),
+      article('safety-shorts-underwear', '安全褲怎麼選', ['生活美學', '選購指南']),
+      article('cotton-vs-ice-silk-underwear', '純棉與冰絲', ['生活美學', '選購指南']),
+      { handle: 'private-draft', title: '未公開', excerpt: '未公開的摘要', tags: [] },
+    ] };
+    const comfort = `/products?category=${encodeURIComponent('舒適內搭')}`;
+    const { html } = await render(comfort, { listing, articles });
+    const section = html.slice(html.indexOf('<section>'), html.indexOf('</section>'));
+    expect(section).toContain('<h2>更多舒適內搭的日常</h2><p>挑選之前，先從這幾篇文章認識怎麼選、怎麼照顧。</p>');
+    // 依 carePillars 指定順序，不是 Shopify 回傳順序
+    expect(section).toContain([
+      '<h3><a href="/blog/cotton-vs-ice-silk-underwear">純棉與冰絲</a></h3><p>純棉與冰絲的摘要</p>',
+      '<h3><a href="/blog/seamless-underwear-pros-cons">無痕內褲優缺點</a></h3><p>無痕內褲優缺點的摘要</p>',
+      '<h3><a href="/blog/safety-shorts-underwear">安全褲怎麼選</a></h3><p>安全褲怎麼選的摘要</p>',
+    ].join(''));
+    expect(section).toContain('<p><a href="/community">閱讀更多 LUCISSI Talk</a></p>');
+    expect(section).not.toContain('vaginal-discharge');
+    expect(html).not.toContain('private-draft');
+    expect(html.indexOf('<section>')).toBeLessThan(html.indexOf('<a href="/product/2">'));
+
+    // 文章讀取失敗：與頁面相同改用站內精選文章；商品讀不到：頁面不顯示文章，這裡也不列
+    const curated = await render(comfort, { listing, articles: new Error('offline') });
+    expect(curated.html).toContain('<a href="/blog/how-to-choose-seamless-underwear">');
+    const noProducts = await render(comfort, { listing: new Error('timeout'), articles });
+    expect(noProducts.html).not.toContain('<section>');
+    const all = await render('/products', { listing, articles });
+    expect(all.html).not.toContain('<section>');
+  });
+
   it('renders curated articles with BlogPosting data when Shopify has no public article', async () => {
     for (const articles of [{ nodes: [] }, new Error('offline')]) {
       const { response, html } = await render('/blog/daily-feminine-care-guide', { articles });
@@ -521,6 +685,43 @@ describe('home, listing and article pages', () => {
       expect(posting.image).toEqual(['https://lucissicare.com/images/lucissi-v5/share-care.jpg']);
       expect(breadcrumbs.itemListElement.map((item: { name: string }) => item.name)).toEqual(['首頁', 'LUCISSI Talk', '日常私密護理：先理解身體，再選擇產品']);
     }
+  });
+
+  it('serves every FAQ question and answer as crawler text and FAQPage data, the same text the page shows first', async () => {
+    const items = buildFaqItems(resolveShippingMethods({ pickupEnabled: true }));
+    expect(items.length).toBeGreaterThanOrEqual(10);
+    const { html } = await render('/faq');
+    const fallback = html.match(/<div data-seo-fallback[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    const faq = jsonLdBlocks(html).find((block) => block['@type'] === 'FAQPage');
+    expect(faq?.mainEntity).toHaveLength(items.length);
+    for (const [index, item] of items.entries()) {
+      expect(fallback).toContain(`<h2>${escapeHtml(item.question)}</h2><p>${escapeHtml(item.answer)}</p>`);
+      expect(faq?.mainEntity[index]).toEqual({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } });
+    }
+    expect(jsonLdBlocks(html).map((block) => block['@type'])).toContain('BreadcrumbList');
+    // 頁面用同一個函式產生問答，伺服器 HTML 與畫面文字才會一致
+    const page = readFileSync('src/pages/faq/page.tsx', 'utf8');
+    expect(page).toContain('buildFaqItems(shipping)');
+    expect(page).toContain('useShippingMethods(true)');
+    // 其他固定頁不帶 FAQ
+    expect(jsonLdBlocks((await render('/about')).html).map((block) => block['@type'])).not.toContain('FAQPage');
+  });
+
+  it('puts the Shopify article body into the crawler text, so AI crawlers that do not run JavaScript can read it', async () => {
+    const shopifyArticle = {
+      title: '生理褲怎麼選', handle: 'period-underwear-guide', excerpt: '摘要', publishedAt: '2026-11-22T00:00:00Z',
+      seo: { title: null, description: null }, image: null, tags: ['公開'],
+      contentHtml: '<p>兩種說法都對。</p><h2>同樣叫生理褲</h2><ul><li>防漏<a href="#source-1">[1]</a></li></ul><h2>查核來源</h2><ul><li><a href="https://health.clevelandclinic.org/x">Cleveland Clinic</a></li></ul><script>bad()</script>',
+    };
+    const { html, queries } = await render('/blog/period-underwear-guide', { articles: { nodes: [shopifyArticle] } });
+    expect(queries.find((query) => query.name === 'SeoArticles')).toBeDefined();
+    const fallback = html.match(/<div data-seo-fallback[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    expect(fallback).toContain('<section><p>兩種說法都對。</p><h2>同樣叫生理褲</h2><ul><li>防漏<a href="#source-1">[1]</a></li></ul><h2>查核來源</h2><ul><li><a href="https://health.clevelandclinic.org/x">Cleveland Clinic</a></li></ul></section>');
+    expect(fallback).not.toContain('bad()');
+
+    // 列表頁與其他頁不需要本文，不多取
+    const list = await render('/community', { articles: { nodes: [shopifyArticle] } });
+    expect(list.html).not.toContain('兩種說法都對');
   });
 
   it('prefers a public Shopify article and answers unknown articles with 404', async () => {

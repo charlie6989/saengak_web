@@ -3,8 +3,9 @@ import react from '@vitejs/plugin-react-swc'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
 import { SHOPIFY_API_VERSION, SHOPIFY_STOREFRONT_PUBLIC_TOKEN, SHOPIFY_STORE_DOMAIN } from './api/_lib/shopify-config'
 import { fetchSitemapArticles, fetchSitemapProducts, renderSitemap, sitemapArticles } from './src/domain/sitemap'
+import { llmsArticles, renderLlmsTxt } from './src/domain/llmsTxt'
 
-/** 建置時產生 sitemap.xml。讀不到 Shopify 時只列固定頁面並警告，不讓部署失敗。 */
+/** 建置時產生 sitemap.xml 與 llms.txt。讀不到 Shopify 時只列固定頁面並警告，不讓部署失敗。 */
 function sitemapPlugin(): Plugin {
   return {
     name: 'product-sitemap',
@@ -26,6 +27,8 @@ function sitemapPlugin(): Plugin {
         }),
       ]);
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: renderSitemap(products, sitemapArticles(shopifyArticles)) });
+      // AI 搜尋用的網站導覽，與 sitemap 同一份商品與文章資料（src/domain/llmsTxt.ts）
+      this.emitFile({ type: 'asset', fileName: 'llms.txt', source: renderLlmsTxt(products, llmsArticles(shopifyArticles)) });
     },
   };
 }

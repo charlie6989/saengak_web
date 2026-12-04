@@ -2,10 +2,11 @@ import EditorialHero from '../../../components/feature/EditorialHero';
 
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { getShopifyProducts } from '../../../lib/shopify';
+import { loadHomeProducts } from '../../../lib/homeProducts';
 import { deriveCatalogSignals } from '../../../domain/algorithms';
-import { isBundleProduct, selectSolutionView, type SolutionTab } from '../../../domain/solutionSection';
+import { compareAtPriceLabel, isBundleProduct, selectSolutionView, type SolutionTab } from '../../../domain/solutionSection';
 import { captureExceptionSafe } from '../../../lib/sentry';
+import { shopifyImageUrl } from '../../../lib/shopifyImage';
 import { isNonSaengakOwnBrandProduct, resolveDisplayVendor } from '../../../lib/brandOwnership';
 
 interface Product {
@@ -34,10 +35,20 @@ interface Product {
   }>;
 }
 
+const hasHoverImage = (product: { image: string; hoverImage?: string }) =>
+  Boolean(product.hoverImage) && product.hoverImage !== product.image;
+
 export default function SolutionSection() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<SolutionTab>('bundles');
+  // 第二張圖（滑鼠移入時顯示）等真的移入或聚焦才載入；手機沒有滑鼠移入，不必下載（2026-12-01）
+  const [hoverRequested, setHoverRequested] = useState<Set<string>>(() => new Set());
+  const requestHoverImage = (id: string) => {
+    setHoverRequested((current) => (current.has(id) ? current : new Set(current).add(id)));
+  };
+  // 第二張圖載好前主圖不淡出，避免移入瞬間空白
+  const [hoverReady, setHoverReady] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     fetchShopifyProducts();
@@ -67,7 +78,7 @@ export default function SolutionSection() {
     setLoading(true);
     try {
       // 取得商品池並嚴格篩選僅限 SAENGAK 護理商品
-      const items = await getShopifyProducts({ first: 50 });
+      const items = await loadHomeProducts();
       const saengakItems = (items || []).filter(isSaengakCareProduct);
 
       const displayList: Product[] = saengakItems.map((p) => ({
@@ -115,7 +126,7 @@ export default function SolutionSection() {
       eyebrow="舒適內搭 · EVERYDAY COMFORT"
       headingLevel="h2"
       title="貼身的，更要舒服"
-      description="無痕、純棉與生理期內搭，每天貼近肌膚的選擇，回到自己的舒適感受。"
+      description="無痕、棉質與生理期內搭，每天貼近肌膚的選擇，回到自己的舒適感受。"
     >
       <div className="mt-7 flex flex-wrap gap-4">
         <Link to="/products?category=舒適內搭" className="bg-brand px-6 py-3 text-sm font-semibold text-white">探索舒適內搭</Link>
@@ -233,20 +244,28 @@ export default function SolutionSection() {
                       <Link
                         key={product.id}
                         to={productPath(product)}
+                        onMouseEnter={() => requestHoverImage(product.id)}
+                        onFocus={() => requestHoverImage(product.id)}
                         className="group cursor-pointer bg-white rounded-xl overflow-hidden border border-gray-100/80 flex flex-col h-full hover:shadow-md transition-shadow"
                         data-product-shop
                       >
                         {/* Product Image - Standardized square (1:1) ratio */}
                         <div className="aspect-square bg-gray-50 overflow-hidden mb-3 relative flex items-center justify-center">
+                          {/* Shopify 原圖可達數千像素，卡片只需約 300px 寬，取 600px 給高解析度螢幕（同 ProductCard） */}
                           <img
-                            src={product.image}
+                            src={shopifyImageUrl(product.image, 600)}
                             alt={product.name}
-                            className={`w-full h-full object-cover object-center group-hover:opacity-0 transition-opacity duration-300`}
+                            loading="lazy"
+                            decoding="async"
+                            className={`w-full h-full object-cover object-center ${hoverReady.has(product.id) ? 'group-hover:opacity-0' : ''} transition-opacity duration-300`}
                           />
-                          {product.hoverImage && (
+                          {hasHoverImage(product) && hoverRequested.has(product.id) && (
                             <img
-                              src={product.hoverImage}
-                              alt={product.name}
+                              src={shopifyImageUrl(product.hoverImage, 600)}
+                              alt=""
+                              aria-hidden="true"
+                              decoding="async"
+                              onLoad={() => setHoverReady((current) => new Set(current).add(product.id))}
                               className={`w-full h-full object-cover object-center absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
                             />
                           )}
@@ -325,8 +344,8 @@ export default function SolutionSection() {
                             <div className="flex items-center justify-between">
                               <div className="flex flex-col gap-1">
                                 {product.originalPrice && product.originalPrice > product.price ? (
-                                  <span className="text-sm text-gray-500 line-through" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                                    NT${product.originalPrice.toLocaleString()}
+                                  <span className={`text-sm text-gray-500 ${compareAtPriceLabel(product).struck ? 'line-through' : ''}`} style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
+                                    {compareAtPriceLabel(product).prefix}NT${product.originalPrice.toLocaleString()}
                                   </span>
                                 ) : (
                                   <div className="h-5"></div>

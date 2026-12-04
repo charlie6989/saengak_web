@@ -26,7 +26,7 @@ import { shopifyImageUrl } from '../../lib/shopifyImage';
 import { fetchShippingSettings } from '../../lib/promotions';
 import { fetchStorePickupSettings, type StorePickupSettings } from '../../lib/pickupPoints';
 import { computeFreeShippingGap, DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../../domain/shipping';
-import { cheapestHomeFee, resolveShippingMethods } from '../../domain/shippingMethods';
+import { cheapestHomeFee, hasPickupFreeTier, resolveShippingMethods } from '../../domain/shippingMethods';
 import SizeChartTable from '../../components/feature/SizeChartTable';
 import type { SizeChart } from '../../domain/sizeChart';
 import { siteContent } from '../../content/site';
@@ -34,6 +34,7 @@ import { NOINDEX_ROBOTS } from '../../lib/pageTitle';
 import { lookupPageState, servedDocumentFor } from '../../lib/servedDocument';
 import { isSealedCareProduct, SEALED_CARE_NOTICE } from '../../domain/returnPolicy';
 import { trackViewItem } from '../../lib/funnelEvents';
+import { compareAtPriceLabel } from '../../domain/solutionSection';
 
 interface Product {
   id: string;
@@ -156,11 +157,17 @@ export default function ProductPage() {
     };
   }, []);
 
-  // 宅配最低運費（黑貓宅配、順豐宅配取低者，比照 LUCISSI 的配送方式）
-  const lowestHomeFee = cheapestHomeFee(resolveShippingMethods({
+  // 配送方式與免運門檻（比照 LUCISSI：超商取貨滿 NT$699、宅配滿 NT$1,500 免運）
+  const shippingMethods = resolveShippingMethods({
+    freeShippingThreshold: shippingSettings.freeShippingThreshold,
+    pickupFreeShippingThreshold: storePickup?.pickupFreeShippingThreshold,
     defaultShippingFee: shippingSettings.defaultShippingFee,
     sfHomeShippingFee: storePickup?.sfHomeShippingFee,
-  }));
+    pickupShippingFee: storePickup?.shippingFee,
+    pickupEnabled: storePickup?.enabled,
+  });
+  // 宅配最低運費（黑貓宅配、順豐宅配取低者）
+  const lowestHomeFee = cheapestHomeFee(shippingMethods);
 
   // 尺寸指南彈窗：Esc 關閉
   useEffect(() => {
@@ -519,6 +526,7 @@ export default function ProductPage() {
 
   const currentPrice = selectedVariant ? selectedVariant.price : (product?.price ?? 0);
   const currentCompareAtPrice = selectedVariant?.compareAtPrice ?? product?.originalPrice;
+  const mainCompareAt = compareAtPriceLabel({ name: product?.name, tags: product?.tags });
   const isAvailableForSale = selectedVariant ? selectedVariant.availableForSale : (product?.availableForSale ?? true);
   const isAllSoldOut =
     product?.availableForSale === false ||
@@ -538,11 +546,12 @@ export default function ProductPage() {
     : [];
   const activeImage = productImages[selectedImage] ?? product?.image ?? '';
 
-  const freeShippingGap = computeFreeShippingGap(
-    getTotalPrice(),
-    isAvailableForSale ? currentPrice * quantity : 0,
-    shippingSettings.freeShippingThreshold,
-  );
+  const addAmount = isAvailableForSale ? currentPrice * quantity : 0;
+  const freeShippingGap = computeFreeShippingGap(getTotalPrice(), addAmount, shippingMethods.freeShippingThreshold);
+  // 超商門檻較低時另算超商差額；未達超商門檻時先提示超商的差額
+  const pickupFreeShippingGap = hasPickupFreeTier(shippingMethods)
+    ? computeFreeShippingGap(getTotalPrice(), addAmount, shippingMethods.pickupFreeShippingThreshold)
+    : null;
   const hasSizeChart = (product?.sizeChart?.rows.length ?? 0) > 0;
 
   const discountPercentage = currentCompareAtPrice && currentCompareAtPrice > currentPrice
@@ -708,7 +717,7 @@ export default function ProductPage() {
 
       // 關鍵品類詞比對加權 (內褲、胸罩、除毛、護衣袋、慕斯、濕巾等)
       const keywords = [
-        '內褲', '三角褲', '平口褲', '生理褲', '丁字褲', '無痕', '純棉',
+        '內褲', '三角褲', '平口褲', '生理褲', '丁字褲', '無痕', '棉質',
         '內衣', '胸罩', '睡衣',
         '除毛', '刮毛', '修整',
         '護衣袋', '洗衣袋', '清洗袋',
@@ -1273,8 +1282,8 @@ export default function ProductPage() {
             {/* 3. 原價與折扣價 */}
             <div className="space-y-1 border-t border-gray-200/60 pt-4">
               {currentCompareAtPrice && currentCompareAtPrice > currentPrice && (
-                <div className="text-sm text-gray-500 line-through">
-                  原價 {formatTwd(currentCompareAtPrice)}
+                <div className={`text-sm text-gray-500 ${mainCompareAt.struck ? 'line-through' : ''}`}>
+                  {mainCompareAt.struck ? '原價 ' : mainCompareAt.prefix}{formatTwd(currentCompareAtPrice)}
                 </div>
               )}
               <div className="flex items-baseline gap-3">
@@ -1310,15 +1319,25 @@ export default function ProductPage() {
                 <i className="ri-truck-line text-eucalyptus mt-0.5" aria-hidden="true"></i>
                 <span>
                   {freeShippingGap.status === 'already-free' ? (
-                    <>購物車已達 {formatTwd(shippingSettings.freeShippingThreshold)}，這筆訂單免運</>
+                    <>購物車已達 {formatTwd(shippingMethods.freeShippingThreshold)}，這筆訂單免運</>
                   ) : freeShippingGap.status === 'free-after-add' ? (
-                    <>加入後即達 {formatTwd(shippingSettings.freeShippingThreshold)} 免運</>
+                    <>加入後即達 {formatTwd(shippingMethods.freeShippingThreshold)} 免運</>
+                  ) : pickupFreeShippingGap && storePickup ? (
+                    <>
+                      宅配運費 {formatTwd(lowestHomeFee)} 起（超商取貨 {formatTwd(storePickup.shippingFee)}），超商取貨滿{' '}
+                      {formatTwd(shippingMethods.pickupFreeShippingThreshold)}、宅配滿 {formatTwd(shippingMethods.freeShippingThreshold)} 免運；
+                      {pickupFreeShippingGap.status === 'short' ? (
+                        <>加入後超商取貨還差 <strong className="font-semibold text-brand">{formatTwd(pickupFreeShippingGap.remaining)}</strong></>
+                      ) : (
+                        <>加入後超商取貨免運，宅配還差 <strong className="font-semibold text-brand">{formatTwd(freeShippingGap.remaining)}</strong></>
+                      )}
+                    </>
                   ) : (
                     <>
                       {storePickup?.enabled
                         ? <>宅配運費 {formatTwd(lowestHomeFee)} 起（超商取貨 {formatTwd(storePickup.shippingFee)}）</>
                         : <>宅配運費 {formatTwd(lowestHomeFee)} 起</>}
-                      ，滿 {formatTwd(shippingSettings.freeShippingThreshold)} 免運；加入後還差{' '}
+                      ，滿 {formatTwd(shippingMethods.freeShippingThreshold)} 免運；加入後還差{' '}
                       <strong className="font-semibold text-brand">{formatTwd(freeShippingGap.remaining)}</strong>
                     </>
                   )}
@@ -1845,8 +1864,8 @@ export default function ProductPage() {
 
                             <div className="pt-2 border-t border-gray-100 space-y-0.5">
                               {item.originalPrice && item.originalPrice > item.price && (
-                                <div className="text-xs text-gray-500 line-through">
-                                  {formatTwd(item.originalPrice)}
+                                <div className={`text-xs text-gray-500 ${compareAtPriceLabel(item).struck ? 'line-through' : ''}`}>
+                                  {compareAtPriceLabel(item).prefix}{formatTwd(item.originalPrice)}
                                 </div>
                               )}
                               <div className="flex items-baseline gap-2">

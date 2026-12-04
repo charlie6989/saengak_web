@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react';
 import ProductCard from '../../../components/feature/ProductCard';
 import {
-  getShopifyProducts,
   getShopifyProductsByIds,
   isFeaturedShopifyProduct,
   type ShopifyProduct,
@@ -10,6 +9,7 @@ import {
 import { deriveCatalogSignals, sortAvailableFirst } from '../../../domain/algorithms';
 import { selectFeaturedProducts } from '../../../domain/featuredProducts';
 import { captureExceptionSafe } from '../../../lib/sentry';
+import { loadHomeProducts } from '../../../lib/homeProducts';
 
 interface Product {
   id: string;
@@ -57,7 +57,7 @@ export default function ProductSection({ title, subtitle, shopifyProductIds }: P
       }
       
       if (!items || items.length === 0) {
-        items = await getShopifyProducts({ first: 50 });
+        items = await loadHomeProducts();
       }
 
       // 首頁精選產品：優先放有貨的 featured / 精選 標籤商品，並結合 SAENGAK 核心保養品

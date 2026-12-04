@@ -2,7 +2,7 @@
 // shippingDisplay，2026-11-13 回讀）。2026-11-17 店主決定 CARE 的物流與金流全部比照 LUCISSI：
 // - 宅配：黑貓宅配 NT$146、順豐宅配 NT$130；
 // - 超商取貨：7-11取貨、全家取貨、萊爾富取貨，各 NT$69，由 SiteGiant 開綠界 C2C 店到店運單；
-// - 單筆滿 NT$1,500 免運，任何配送方式皆適用；
+// - 免運：宅配單筆滿 NT$1,500；超商取貨單筆滿 NT$699（2026-12-05 店主決定比照 lucissi.com，原本全部 NT$1,500）；
 // - 付款：信用卡（Visa、Mastercard、JCB）、LINE Pay（2026-11-18 起）與貨到付款；貨到付款累計 2 次拒收或逾期未取件，停止購買。
 //   例外：CARE 保留 TapPay ATM 轉帳（2026-11-17 店主決定，LUCISSI 沒有）。
 //
@@ -11,7 +11,7 @@
 // 金額是結帳頁運費的副本，實際收費仍以結帳頁為準；正式值可由 site_settings 覆寫（見 resolveShippingMethods）。
 
 import { DEFAULT_PICKUP_SHIPPING_FEE, type PickupCarrier } from './pickupPoints.js';
-import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from './shipping.js';
+import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from './shipping.js';
 
 export type HomeMethodId = 'standard' | 'sf-home';
 
@@ -57,7 +57,10 @@ export const PICKUP_SIZE_SUMMARY = `${PICKUP_SIZE_NOTE}；7-11、全家 10 公�
 export const PICKUP_RATE_LABELS: readonly string[] = PICKUP_METHOD_DEFINITIONS.map((method) => method.label);
 
 export interface ShippingMethods {
+  /** 宅配的免運門檻 */
   freeShippingThreshold: number;
+  /** 超商取貨的免運門檻（不高於宅配門檻） */
+  pickupFreeShippingThreshold: number;
   /** 黑貓宅配在前，與 LUCISSI 的 standard 相同 */
   homeMethods: HomeShippingMethod[];
   /** 只有超商取貨開啟時才有內容 */
@@ -66,6 +69,7 @@ export interface ShippingMethods {
 
 export interface ShippingMethodSettings {
   freeShippingThreshold?: number;
+  pickupFreeShippingThreshold?: number;
   defaultShippingFee?: number;
   sfHomeShippingFee?: number;
   pickupShippingFee?: number;
@@ -78,8 +82,12 @@ const validFee = (value: unknown, fallback: number): number =>
 /** 依 site_settings 的正式值組出目前可用的配送方式；缺值或不合法時用程式預設值。 */
 export function resolveShippingMethods(settings: ShippingMethodSettings = {}): ShippingMethods {
   const pickupFee = validFee(settings.pickupShippingFee, DEFAULT_PICKUP_SHIPPING_FEE);
+  const freeShippingThreshold = validFee(settings.freeShippingThreshold, DEFAULT_FREE_SHIPPING_THRESHOLD) || DEFAULT_FREE_SHIPPING_THRESHOLD;
+  // 超商門檻不可高於宅配門檻（與 LUCISSI 相同）；缺值或不合法時用預設值，同樣不超過宅配門檻。
+  const pickupThreshold = validFee(settings.pickupFreeShippingThreshold, DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD) || DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD;
   return {
-    freeShippingThreshold: validFee(settings.freeShippingThreshold, DEFAULT_FREE_SHIPPING_THRESHOLD) || DEFAULT_FREE_SHIPPING_THRESHOLD,
+    freeShippingThreshold,
+    pickupFreeShippingThreshold: Math.min(pickupThreshold, freeShippingThreshold),
     homeMethods: [
       { id: 'standard', label: STANDARD_HOME_LABEL, fee: validFee(settings.defaultShippingFee, DEFAULT_SHIPPING_FEE) },
       { id: 'sf-home', label: SF_HOME_LABEL, fee: validFee(settings.sfHomeShippingFee, DEFAULT_SF_HOME_SHIPPING_FEE) },
@@ -117,10 +125,56 @@ export function shippingFeeSummary(methods: ShippingMethods): string {
   return [...methods.homeMethods, ...methods.pickupMethods].map((method) => `${method.label} ${formatTwd(method.fee)}`).join('、');
 }
 
-/** 公告列與商品頁共用的一句話，例如「台灣宅配・超商取貨，單筆滿 NT$1,500 免運」。 */
+/** 超商取貨開放、且超商門檻低於宅配門檻時為 true。 */
+export function hasPickupFreeTier(methods: ShippingMethods): boolean {
+  return methods.pickupMethods.length > 0 && methods.pickupFreeShippingThreshold < methods.freeShippingThreshold;
+}
+
+/** 這種配送方式從多少金額起免運：超商取貨用超商門檻，其餘用宅配門檻。 */
+export function freeShippingThresholdFor(methods: ShippingMethods, pickup: boolean): number {
+  return pickup && methods.pickupMethods.length > 0 ? methods.pickupFreeShippingThreshold : methods.freeShippingThreshold;
+}
+
+/** 「超商取貨單筆滿 NT$699、宅配單筆滿 NT$1,500 免運」；門檻相同時為「單筆滿 NT$1,500 免運」。 */
+export function freeShippingRule(methods: ShippingMethods): string {
+  return hasPickupFreeTier(methods)
+    ? `超商取貨單筆滿 ${formatTwd(methods.pickupFreeShippingThreshold)}、宅配單筆滿 ${formatTwd(methods.freeShippingThreshold)} 免運`
+    : `單筆滿 ${formatTwd(methods.freeShippingThreshold)} 免運`;
+}
+
+/**
+ * 首頁主視覺與商品頁共用的一句話，比照 LUCISSI：
+ * 「台灣超商取貨滿 NT$699、宅配滿 NT$1,500 免運」；超商未開放時「台灣宅配單筆滿 NT$1,500 免運」。
+ */
 export function shippingHeadline(methods: ShippingMethods): string {
+  if (hasPickupFreeTier(methods)) {
+    return `台灣超商取貨滿 ${formatTwd(methods.pickupFreeShippingThreshold)}、宅配滿 ${formatTwd(methods.freeShippingThreshold)} 免運`;
+  }
   const kinds = methods.pickupMethods.length ? '宅配・超商取貨，' : '宅配';
   return `台灣${kinds}單筆滿 ${formatTwd(methods.freeShippingThreshold)} 免運`;
+}
+
+/**
+ * 購物車的下一個免運目標（比照 LUCISSI nextFreeShippingStep）：先超商門檻、再宅配門檻。
+ * tier 為 'pickup' 表示還沒到超商門檻，'home' 表示超商已免運、宅配還沒，'all' 表示全部免運。
+ */
+export function nextFreeShippingStep(subtotal: number, methods: ShippingMethods): {
+  tier: 'pickup' | 'home' | 'all';
+  threshold: number;
+  remaining: number;
+  /** 0–100 */
+  percent: number;
+} {
+  const amount = Number.isFinite(subtotal) && subtotal > 0 ? subtotal : 0;
+  const step = (tier: 'pickup' | 'home' | 'all', threshold: number) => ({
+    tier,
+    threshold,
+    remaining: Math.max(0, Math.ceil(threshold - amount)),
+    percent: Math.min(100, Math.round((amount / threshold) * 100)),
+  });
+  if (amount >= methods.freeShippingThreshold) return step('all', methods.freeShippingThreshold);
+  if (hasPickupFreeTier(methods) && amount < methods.pickupFreeShippingThreshold) return step('pickup', methods.pickupFreeShippingThreshold);
+  return step('home', methods.freeShippingThreshold);
 }
 
 // 出貨時效（比照 LUCISSI 的配送說明）。

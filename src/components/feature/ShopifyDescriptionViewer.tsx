@@ -8,6 +8,7 @@ import type {
 import { isNonSaengakOwnBrandProduct, resolveDisplayVendor } from '../../lib/brandOwnership';
 import { shopifyImageUrl } from '../../lib/shopifyImage';
 import SizeChartTable from './SizeChartTable';
+import { careInstructionsTitle, isApparelProduct, isGenericAccessoryProduct, specCardRows, specCardTitle } from '../../domain/productSpecs';
 import type { SizeChart } from '../../domain/sizeChart';
 
 export interface ContentSection {
@@ -66,39 +67,9 @@ export default function ShopifyDescriptionViewer({
     });
   };
 
-  // 判斷是否為服飾／內著類商品（若為是，才展示版型與尺寸對照）
-  const isApparel = (() => {
-    const combined = `${category} ${tags.join(' ')} ${productName}`.toLowerCase();
-    // 排除除毛刀、護衣袋/洗衣袋、凝膠、噴霧、清潔露、濕巾等用品
-    if (
-      combined.includes('收納') ||
-      combined.includes('剃毛') ||
-      combined.includes('護衣') ||
-      combined.includes('洗衣') ||
-      combined.includes('清洗袋') ||
-      combined.includes('除毛') ||
-      combined.includes('刮毛') ||
-      combined.includes('凝膠') ||
-      combined.includes('噴霧') ||
-      combined.includes('濕巾') ||
-      combined.includes('清潔露') ||
-      combined.includes('慕斯')
-    ) {
-      return false;
-    }
-    return (
-      combined.includes('內褲') ||
-      combined.includes('生理褲') ||
-      combined.includes('內著') ||
-      combined.includes('睡衣') ||
-      combined.includes('內衣') ||
-      combined.includes('服飾') ||
-      combined.includes('衣服') ||
-      combined.includes('衣物') ||
-      combined.includes('underwear') ||
-      combined.includes('apparel')
-    );
-  })();
+  // 判斷是否為服飾／內著類商品（若為是，才展示版型與尺寸對照）；與爬蟲備援內容共用 src/domain/productSpecs.ts
+  const specProduct = { productName, category, tags, vendor };
+  const isApparel = isApparelProduct(specProduct);
 
   // 品牌歸屬判斷（是否為「非 SAENGAK 自有品牌」之內著／周邊商品）—— 統一呼叫
   // src/lib/brandOwnership.ts 共用模組，不得再自行複製關鍵字正則。
@@ -117,7 +88,7 @@ export default function ShopifyDescriptionViewer({
   // 是否應套用「萬用通用商品模板」：非服飾類、且非 SAENGAK 自有保養品類的第三方配件/工具
   // （例如除毛刀、護衣袋、洗衣袋等）。這類商品既不適用服飾版型卡，也不該套用保養品專屬的
   // 「主要成分」「韓國原裝進口」等預設文案（此為 BRAND-2 修復後續發現的內容模板缺口）。
-  const isGenericAccessory = !isApparel && (isNonOwnBrand || /收納|剃毛器/.test(`${category} ${productName}`));
+  const isGenericAccessory = isGenericAccessoryProduct(specProduct);
 
   // SAENGAK 品牌故事只放在品牌確實是 SAENGAK（或未填 vendor）的保養品；
   // 同為保養品類但來自其他品牌的商品（例如 MEDION）不掛 SAENGAK 品牌敘事
@@ -299,28 +270,8 @@ export default function ShopifyDescriptionViewer({
   const elasticityValue = fitGuide?.elasticity || '高彈力';
   const breathabilityValue = fitGuide?.breathability || '極佳';
 
-  // 容量或包裝單位：只採用品名括號內標示（例如「(150ml)」），不再依品類猜測
-  const unitFromName = productName.match(/\(([^)]+)\)/)?.[1] ?? '';
-
   // 規格卡只列出有實際資料的欄位；一欄都沒有時整張卡不顯示
-  const specRows = (isGenericAccessory
-    ? [
-      { label: '規格／包裝 (Specification)', value: careSpecs?.volume || unitFromName },
-      { label: '材質／款式 (Material)', value: careSpecs?.texture },
-      { label: '適用對象／用途 (Application)', value: careSpecs?.application },
-      { label: '品牌／來源 (Brand)', value: legitVendor },
-      { label: '產地 (Origin)', value: careSpecs?.origin },
-      { label: '保存／保固注意事項', value: careSpecs?.shelf_life },
-    ]
-    : [
-      { label: '規格容量／單位 (Volume)', value: careSpecs?.volume || unitFromName },
-      { label: '主要劑型 (Texture)', value: careSpecs?.texture },
-      { label: '適用對象／部位 (Application)', value: careSpecs?.application },
-      { label: '製造產地 (Origin)', value: careSpecs?.origin },
-      { label: '主要成分 (Ingredients)', value: careSpecs?.ingredients },
-      { label: '保存期限 (Shelf Life)', value: careSpecs?.shelf_life },
-    ]
-  ).filter((row): row is { label: string; value: string } => Boolean(row.value));
+  const specRows = specCardRows(specProduct, careSpecs);
 
   // 品牌欄：SAENGAK 商品顯示 SAENGAK；其他商品只在有合法 vendor 時顯示
   const brandLabel = isNonOwnBrand ? legitVendor : (legitVendor || 'SAENGAK');
@@ -534,7 +485,7 @@ export default function ShopifyDescriptionViewer({
           <div className="flex items-center gap-2.5 border-b border-gray-100 pb-4">
             <i className={`${isGenericAccessory ? 'ri-price-tag-3-line' : 'ri-flask-line'} text-xl text-brand`}></i>
             <h3 className="text-lg font-bold text-gray-900" style={{ fontFamily: 'Noto Sans TC, sans-serif' }}>
-              {isGenericAccessory ? '商品規格卡 (Product Specifications)' : '護理規格與成分參數卡 (Specifications)'}
+              {specCardTitle(specProduct)}
             </h3>
           </div>
 
@@ -570,6 +521,13 @@ export default function ShopifyDescriptionViewer({
                 <dd className="font-semibold text-gray-900">{brandLabel}</dd>
               </div>
             )}
+            {/* 服飾不顯示規格卡，材質改列在這裡；只採用 Shopify care_specs.texture 的實際標示 */}
+            {isApparel && careSpecs?.texture && (
+              <div className="flex justify-between gap-4 border-b border-gray-100 pb-2.5">
+                <dt className="shrink-0 text-gray-500">材質 (Material)</dt>
+                <dd className="font-semibold text-gray-900 text-right">{careSpecs.texture}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt className="text-gray-500">製造國別 (Origin)</dt>
               {/* 產地只採用 Shopify 填寫的資料；未填寫時請顧客以包裝標示為準，不自行推定 */}
@@ -580,7 +538,7 @@ export default function ShopifyDescriptionViewer({
 
         <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 space-y-4">
           <h4 className="text-base font-bold text-gray-900 border-b border-gray-100 pb-3" style={{ fontFamily: 'Noto Sans TC, sans-serif' }}>
-            {isApparel ? '洗滌與保養說明 (Care Instructions)' : '使用方式與保存注意事項 (Usage & Storage)'}
+            {careInstructionsTitle(specProduct)}
           </h4>
           <div className="space-y-3 text-xs sm:text-sm text-gray-600">
             {careInstructions && careInstructions.length > 0 ? (

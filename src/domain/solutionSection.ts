@@ -20,6 +20,14 @@ export function isBundleProduct(product: SolutionCandidate): boolean {
 }
 
 /**
+ * 劃線價的標示（2026-12-04）：組合包的劃線價是組合內各單品售價加總，組合從未以這個價格販售，
+ * 所以標「單買合計」且不加刪除線；單品若有劃線價才標「原價」並加刪除線。
+ */
+export function compareAtPriceLabel(product: Pick<SolutionCandidate, 'name' | 'tags'>): { prefix: string; struck: boolean } {
+  return isBundleProduct(product) ? { prefix: '單買合計 ', struck: false } : { prefix: '', struck: true };
+}
+
+/**
  * 首頁「超值組合」區塊只放買得到的商品，補貨後自動恢復。
  * 組合全部售完時改以單品呈現，不再標示「超值組合」；兩類都有貨才需要分頁。
  */

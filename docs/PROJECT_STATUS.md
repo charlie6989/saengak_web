@@ -1,5 +1,257 @@
 # 項目狀態
 
+## 免運比照 lucissi.com：超商取貨滿 NT$699、首頁改會員首單免運（2026-12-05，店主說「免運請參考 lucissi.com」）
+
+- 參考：lucissi.com 正式站首頁（同日讀取）——主視覺下方信任列「台灣超商取貨滿 NT$699、宅配滿 NT$1,500 免運」，接著「Member Perk 首單免運」區塊；母站 `LUCISSI_website` 設定 `pickupFreeShippingThreshold: 699`、`freeShippingThreshold: 1500`。店主選擇比照「超商取貨 NT$699 門檻」與「首頁改首單免運區塊」，沒有選信任列。
+- 程式（本 PR，分支 `claude/pickup-free-shipping-699`）：
+  - `src/domain/shipping.ts` 新增 `DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD = 699`；`ShippingMethods` 新增 `pickupFreeShippingThreshold`（不高於宅配門檻）與 `hasPickupFreeTier`、`freeShippingThresholdFor`、`freeShippingRule`、`nextFreeShippingStep`（移植母站 `shipping-display.ts`）。超商門檻可由公開 `site_settings.pickup_free_shipping_threshold` 覆寫。
+  - 主視覺底線連結（`shippingHeadline`）改「台灣超商取貨滿 NT$699、宅配滿 NT$1,500 免運」（超商關閉時維持「台灣宅配單筆滿…」）。頂部公告列改「超商取貨滿 NT$699、宅配滿 NT$1,500 免運」，手機只放「超商取貨滿 NT$699 免運」（公告列不打 API，用程式預設值；超商關閉時要一起改）。原本「全館滿」與「單筆滿」不一致的問題一併解決。
+  - 購物車：預估運費依所選配送方式用對應門檻；進度條先算超商門檻（「再消費 X 即可享超商取貨免運」），達到後改算宅配（「超商取貨已免運；宅配再消費 X 也免運」）；說明列改 `freeShippingRule`。商品頁價格下方運費說明加上超商差額。FAQ 運費答案與 llms.txt 改為兩個門檻。
+  - 首頁免運區塊（`FreeShippingBanner.tsx`）改為「Member Perk／首單免運／LUCISSI 官網會員即可領取」，說明條件（不限金額、限本人首次購物一次、60 天內有效，與 `LucissiMemberPerkCard` 相同），連到 `/promotion` 領取；版型不變。`VITE_PUBLIC_LUCISSI_MEMBER_PERK_ENABLED` 關閉時改顯示滿額免運（兩個門檻）。說明只在「，」「、」後換行。
+  - Migration `supabase/migrations/20261205120000_pickup_free_shipping_threshold.sql`：新增公開設定 `pickup_free_shipping_threshold` = 699，更新 `pickup_shipping_fee` 說明（正式站已由店主執行 insert，見下方）。
+- 驗證（本機）：Vitest 947 項、build、`verify:content` 通過，typecheck 改動檔案沒有新錯誤。本機 1440、390 截圖：公告列、首單免運區塊（手機說明不再單字一行）、關閉權益時的滿額免運區塊正確、無水平捲動。本機讀到的超商取貨開關為關閉，所以本機主視覺連結仍是宅配單一門檻；超商開啟時的文字由單元測試確認。
+- 上線（同日店主說「好」）：Supabase MCP 與 Chrome MCP 在本工作階段一直逾時（hook 未回應），改由店主自己操作：正式 Supabase `tmqzkagkrzhioftvwbqo` SQL Editor 執行 migration 的 insert（同檔更新 `pickup_shipping_fee` 說明的 update 沒有執行，只影響後台說明文字）；Shopify `gh2xgs-zf` 一般設定檔 Domestic 的「7-11取貨」「全家取貨」「萊爾富取貨」免運條件 1,500 → 699（黑貓宅配、順豐宅配維持 1,500）。正式 migration 紀錄未經 `apply_migration` 寫入，`supabase db push` 時可能需補記錄。
+- 驗證：以網站公開金鑰讀正式 `site_settings` 回讀 `pickup_free_shipping_threshold` = 699、`free_shipping_threshold` = 1500、`store_pickup_enabled` = true、`pickup_shipping_fee` = 69。PR #252 合併為 `4a2161a`，Vercel 部署成功後，正式站無頭 Chrome 1440、390 截圖：公告列（桌機兩個門檻、手機只有超商）、主視覺連結「台灣超商取貨滿 NT$699、宅配滿 NT$1,500 免運」、首單免運區塊正確、無水平捲動；`/llms.txt` 運費列為兩個門檻。Shopify 運費條件是店主回報已改，Claude 未從後台或結帳頁回讀。
+- 未驗證：Shopify 結帳頁 NT$699–1,499 選超商取貨是否運費 0；購物車進度條在正式站的實際顯示（只有單元測試）。
+- 待辦：Shopify 運送政策頁「運費」段仍寫「單筆商品金額滿 NT$1,500 免運，任何配送方式皆適用」，建議改為「黑貓宅配 NT$146、順豐宅配 NT$130，7-11取貨、全家取貨、萊爾富取貨各 NT$69。超商取貨單筆商品金額滿 NT$699 免運，宅配單筆商品金額滿 NT$1,500 免運；使用折扣碼時，免運資格與實際運費以結帳頁計算結果為準。」（須店主在 Shopify 後台更新，或 MCP 恢復後經同意更新）。
+- 上一節 PR #250（免運區塊放進頁面寬度、照片改右）已於同日合併為 `9ff829f`，Vercel 部署成功後正式站 1440、820、390 截圖確認版型、照片已載入、無水平捲動。
+
+## 首頁主視覺改版與免運區塊（2026-12-04，店主說「也加上免運 banner」、「home page banner 請參考 lucissi 現在的 banner 重新設計」）
+
+- 參考：LUCISSI 母站正式站首頁（同日開啟確認）與 LUCISSI_website `origin/main` 的 `HomeHero.tsx`、`MemberPerkBanner.tsx`（12/02 改為參考 victoriassecret.com/tw 的版型）。
+- 程式（本 PR）：
+  - 主視覺（`src/pages/home/components/HeroSection.tsx`、`src/content/homeHero.ts`）：拿掉三張輪播，改為單張。桌機左半照片、右半品牌色塊（`bg-brand`），上面有英文斜體小標、大字標題 h1「貼近身體的日常照護」、一句說明、6 個白色按鈕（三個照護分類、全部商品、精選商品、優惠活動），最後一行免運底線連結（`shippingHeadline`，連到 `/faq`）。手機照片在上、色塊在下。
+  - 照片：新增 `public/images/lucissi-v5/home-welcome-split.webp`，取原 `home-welcome` 右側 930px（原圖左半是留白，半寬放不下整張）；middleware 首頁預載跟著改成這張。
+  - 免運區塊（`src/pages/home/components/FreeShippingBanner.tsx`，放在主視覺之後）：比照母站會員首單免運區塊，桌機 2/3 照片（`promotion-shipping`）、1/3 品牌色塊，大字「滿額免運」，下方寫「單筆滿 NT$… 即享免運」、適用的配送方式，以及「使用折扣碼時，免運資格以結帳頁計算為準」，連到 `/products`。門檻與配送方式讀 site_settings（`useShippingMethods`），讀到前用程式預設值 1,500。
+  - 字型與色票（`src/index.css`）：Google Fonts 加 Noto Serif TC 400 與 Cormorant Garamond 斜體 400（同母站），新增 `--font-serif`、`--font-display`、`--color-gold`（#d6ba84，在 brand 底上對比約 5:1；ivory 字約 8.8:1）。
+- 文案只用既有門檻與配送規則，沒有新增優惠。頂部公告列仍寫「全館滿」，新區塊寫「單筆滿」（與 FAQ、購物車一致），未改公告列。
+- 驗證（本機）：`tests/home-free-shipping-banner.test.tsx` 4 項（主視覺只有一個 h1、按鈕連結、不再輪播；免運區塊預設門檻、site_settings 門檻與超商取貨文字），`tests/middleware.test.ts` 改用新的主視覺設定；Vitest 943 項、build 通過，typecheck 改動檔案沒有新錯誤。本機 dev server 以 1440、820、390（行動裝置模擬）寬度截圖：標題不斷行、無水平捲動。正式站未驗證；首頁 LCP 改為新裁切的照片，未量測。
+- 正式站（PR #247 合併為 `9fb44d3`，Vercel 部署成功後，同日檢查 lucissicare.com）：首頁 HTML 預載 `/images/lucissi-v5/home-welcome-split.webp`，圖片回應 200、webp、39 KB；無頭 Chrome 以 1440 與 390（行動裝置模擬）寬度截圖，主視覺與免運區塊版型正確、無水平捲動。正式站設定已開啟超商取貨，所以主視覺底線連結顯示「台灣宅配・超商取貨，單筆滿 NT$1,500 免運」，免運區塊顯示「宅配與超商取貨皆適用」。首頁 LCP 仍未量測。
+- 正式站發現：1440 寬度主視覺說明最後的「天。」單獨一行。後續 PR 把說明拆成「LUCISSI 的日常照護系列：」「私密保養、舒適內搭，」「與生理期的每一天。」三段，各段不拆開，只在「：」「，」後換行；本機 1440、820、390 截圖都是兩行、詞語不被拆開。
+- 色塊改色（同日店主說「這個 banner 顏色需要完全融合到網頁，不要看起來很突兀」）：主視覺色塊由酒紅 `bg-brand` 改為頁面底色 `bg-ivory`（照片右緣取樣約 #f9f9f6，與 #f7f6f3 幾乎相同，桌機照片與色塊接成一片）；免運區塊色塊改為 `bg-blush`（#ece8e2，與桌機頁首同色）。標題改酒紅 `text-brand`、英文小標改 `text-mauve`（金色在淺底對比不足；mauve 在 ivory 約 3.6:1，屬大字）、說明改 `text-gray-500`、按鈕改白底細框、底線連結改酒紅。頂部公告列與手機底部搜尋鈕仍是酒紅，未改。本機 1440、820、390 截圖確認。PR #248 合併為 `ffa7a59`、Vercel 部署成功後，正式站 1440、390 截圖確認新配色與兩行說明已生效、無水平捲動。
+- 兩區分開（同日店主問「為什麼看起來兩個 banner 黏在一起」：兩區都滿版、中間沒有留白，桌機兩張照片都在左邊上下相接，改色後兩個淺色塊也只差一點色差）：免運區塊改放在頁面寬度內（`max-w-7xl px-6`，與下方 PillarSection 對齊），上下留白（手機 40px、桌機 64px），桌機高度改 `min(60vh,480px)`；桌機與平板照片改到右邊（`md:order-last`），與主視覺左右相反；手機仍是照片在上、色塊在下，左右各留 24px。主視覺未改。本機 1440、820、390 截圖確認；PR #250 合併為 `9ff829f` 後正式站同樣確認。
+- 未處理：手機主視覺標題「貼近身體的日常照護」與下一區（PillarSection）標題「貼近身體的，日常照護」幾乎重複；頂部公告列「全館滿」與新區塊「單筆滿」用語不一致。
+
+## 內褲「純棉」改「棉質」、860／861 改中腰（2026-12-04，店主確認清單後說「好，寫入」）
+
+- 原因：供應商成分資料主布棉約 95～96.6%（非 100%），「純棉」標示過度；雲朵主布棉 46.7%、底襠嫘縈；3 件沒有成分資料；F-HWP-860、861 實為中腰。店主選「改成棉質」與「改成中腰」。
+- Shopify（已寫入並回讀）：11 件商品用 Admin API（`productUpdate`、`metafieldsSet`）寫入，寫入前回讀現值與清單一致（差異 0），寫入後 Admin 回讀與清單一致（差異 0）。寫入前後值見 `docs/shopify/cotton-waist-2026-12-04.json`。
+  - 主布含棉 95% 以上、底襠 100% 棉（品名「純棉」→「棉質」，「純棉雙層底襠」保留）：螺紋低腰棉質比基尼褲、法式蕾絲滾邊棉質三角褲、棉質高腰舒適內褲（副標「棉質無縫」）、棉質高腰防漏生理褲、蕾絲邊中腰棉質三角褲（860）。
+  - 雲朵棉混紡中腰三角褲：底襠說法改「雙層底襠」，標籤「棉混紡內褲」。
+  - 無成分資料、移除棉字樣：側邊細帶三角褲、雙細帶高衩三角褲、舒適透氣內褲。
+  - 中腰蕾絲無痕內褲（861）；860、861 的副標、特點、情境卡、描述、SEO、標籤都改中腰，移除「腹部包覆」；861 圖片 alt「高腰無痕收腹內褲」改「中腰蕾絲無痕內褲」。
+  - 冰絲無痕中腰三角褲移除標籤「純棉檔」（底襠嫘縈）。
+  - handle 未改（網址用數字 ID），860 與冰絲的 handle 仍含「高腰」「純棉檔」字樣。
+  - Storefront 回讀（`products-snapshot.json` 重新產生）：新標題、副標、標籤已生效。
+- 程式（本 PR）：舒適內搭子分類「純棉內褲」改「棉質內褲」（比對品名含「棉質」或「棉混紡」、排除生理褲，目前 5 件）；舊分類網址 `純棉內褲`、`舒適純棉內褲` 導到舒適內搭並預選棉質內褲；分類頁 SEO 標題改「女生內褲｜無痕內褲、棉質內褲、安全褲」，分類描述、首頁輪播、首頁分類卡、網站描述、全部商品頁描述的「純棉」改「棉質」；搜尋與相關商品關鍵字同步。
+- 取捨：分類頁標題拿掉「純棉內褲」搜尋字，曝光可能略減，換取標示正確。
+- 驗證（本機）：Vitest 939 項通過（care-pillars 加棉質子分類與舊網址測試）；typecheck 改動檔案沒有新錯誤。正式站、Merchant Center 新名稱待合併部署後確認。
+- 正式站已確認（2026-12-04，#246 合併部署後，GPTBot UA）：舒適內搭分類頁標題「女生內褲｜無痕內褲、棉質內褲、安全褲」、描述「無痕、棉質…」，商品清單為新名稱，「收腹」0 處；剩下的「純棉」只在 LUCISSI Talk 文章〈純棉內褲和冰絲內褲哪個好？〉的標題與摘要。860、861 商品頁標題為新名稱；首頁 meta description 為「棉質內褲」。`/merchant-feed.xml` 27 項，11 件為新名稱，商品名稱除「純棉雙層底襠」外沒有「純棉」。Merchant Center 下次擷取後才會換名稱，未確認。
+- 商品圖片替代文字（店主說「好，改圖片」）：#246 部署後商品頁 `og:image:alt` 仍是舊名稱（來自 Shopify 商品圖片 alt），另行確認後以 `fileUpdate` 改 109 張：舊品名換新品名、860／861「高腰版型／高腰剪裁」改中腰、供應商檔名式 alt（例如「高腰無痕收腹內褲 - 主圖_01_164636.jpg」）改「新品名｜商品圖」（含冰絲 2 張）。寫入前現值與計畫差異 0、寫入後回讀差異 0；前後值見 `docs/shopify/cotton-waist-image-alts-2026-12-04.json`。正式站 861、860、雲朵、舒適透氣內褲的 `og:image:alt` 已是新名稱，頁面沒有「收腹」；860 頁面的「純棉」都是「純棉雙層底襠」，861 頁面的「高腰」只在相關商品「棉質高腰防漏生理褲」。
+- Merchant Center 重新擷取（2026-12-05，店主說「好，重新擷取」）：資料來源上次自動擷取是 12/4 00:00 PST（台灣 12/4 16:00），早於改名，列表仍是舊名稱。按「Update」後最後更新變成 12/4 12:01 PST（台灣 12/5 04:01）、27 項；約兩分鐘後商品列表 10 件改名商品都是新名稱（例如「中腰蕾絲無痕內褲 蕾絲邊 雙層底襠」「雲朵棉混紡中腰三角褲 雙層底襠 蝴蝶結腰頭」）。27 件仍全部審查中（核准 0、受限 0、未核准 0）。Search Console 商家資訊同日：無效 0、有效 13，兩項警告驗證仍為「Started」。
+- Merchant Center 帳戶設定（2026-12-05，店主說「好，設定」；在 Merchant Center 實際設定，**不是程式設定**）：
+  - 自動改善圖片：總覽建議按「Turn on now」開啟；「自動化」頁顯示 Image improvements 已啟用（Google 移除會擋住商品顯示的促銷疊字，套用需要時間）。價格、庫存、商品狀況更新沿用主帳戶設定（已啟用）；「運費自動更新」未開啟。
+  - 客服聯絡方式：網址 `https://lucissicare.com/customer-service`、Email `service@lucissi.com`（原本為系統預填）、偏好聯絡方式 Email；未填電話、未勾即時客服與聊天機器人。重新開啟表單確認已儲存。總覽的「Build trust with your customer service」卡片當下仍顯示。
+  - 同日其他：27 件仍審查中；資料來源提示「Google 在線上商店找到其他商品」未下載清單，網站地圖、Shopify 與商品資料都是 27 件，未確認 Google 多找到的是什麼；Google 顧客評論、Google Pay 未設定。
+
+## Search Console 驗證修正與 Merchant Center 現況（2026-12-04，店主說「協助我處理」）
+
+- Search Console「商家資訊」（店主 Chrome，最後更新 12/3）：無效 0、有效 13。兩項警告都按了「驗證修正」，狀態為「Validation started」（04/12/2026）：缺少 `hasMerchantReturnPolicy` 4 項（PR #242 已改）、缺少 `deliveryTime` 3 項（現行頁面已有）。結果要等 Google 重新檢索，未確認。
+- Merchant Center（company@lucissi.com，LUCISSI CARE `5923769575`）：商品 27 項全部「審查中」，核准 0、受限 0、未核准 0；「需要處理」沒有商品問題；帳戶問題只有「沒有已連結的 Google Ads 帳戶」（只影響廣告）。商店品質尚無資料。
+- 資料來源「PRODUCTS SOURCE 2」（`/merchant-feed.xml`）上次自動擷取是 12/3 11:31 PST（台灣 12/4 03:31），早於 PR #235 的新商品名稱與說明，所以 Merchant Center 列表仍是舊名稱。已按「Update」立即擷取，最後更新變成 12/3 23:54 PST（台灣 12/4 15:54）、27 項；正式站資料已是新名稱（例如「雲朵純棉中腰三角褲 純棉雙層底襠 蝴蝶結腰頭」）。幾分鐘後回讀 Merchant Center 列表，商品名稱已是新版（例如「Saengak 益生菌私密養膚濕巾 韓國製造 弱酸性 pH 5.5 可沖散濕巾」、「冰絲無痕平口安全褲 裙裝內搭」），最後更新 Dec 3, 2026 11:54:14 PM（PST），仍全部審查中。
+- 未處理：資料來源頁提示「Google 在線上商店找到其他商品」，提供下載清單，未下載；首頁建議（自動改善圖片、客服資訊驗證、Google 顧客評論、Google Pay）未設定。
+- 操作備註：company@lucissi.com 登入在店主另一個 Chrome 設定檔（Merchant Center 網址帶 `authuser=4`），charlie.liu6989@gmail.com 那個設定檔沒有這個 Merchant Center 的權限。
+
+## 分類頁一律列相關文章（2026-12-04，店主說「好，做分類頁」）
+
+- 原因：同日健檢，三個照護分類頁的伺服器 HTML 只有標題、一句介紹與商品名稱（舒適內搭約 260 字）；分類頁原本只在商品少於 4 件時才顯示 LUCISSI Talk 文章，三頁都沒有顯示。
+- 程式（本 PR）：
+  - 分類頁（`src/pages/search/page.tsx`）商品之後一律顯示 3 篇相關文章；有商品時的引言改為「挑選之前，先從這幾篇文章認識怎麼選、怎麼照顧。」（原本是「選品陸續增加中」）。
+  - 文章改為每個分類指定（`CARE_PILLARS[].articleHandles`）：私密保養＝清潔產品怎麼挑、越洗越不舒服、除毛；舒適內搭＝純棉與冰絲、無痕內褲缺點、安全褲；生理期照護＝生理褲、生理期清潔、清潔產品怎麼挑。原本依標籤挑選，舒適內搭會選到前 12 篇以外拿不到的文章。挑選與文字放在 `src/domain/pillarArticles.ts`，頁面與 middleware 共用。
+  - 頁面讀文章改取 50 篇且不取本文（`getShopifyArticles(50, { withContent: false })`）；目前 14 篇，除毛與生理期清潔排在第 13、14 篇。
+  - 爬蟲備援（`middleware.ts`）：分類頁加同樣的標題、引言、3 篇文章（標題連到文章、附摘要）與「閱讀更多 LUCISSI Talk」；商品清單讀不到時不列（頁面那時也不顯示文章）。
+- 判斷：沿用已上線文章的標題與摘要，沒有新文案或功效宣稱。商品頁 meta description（30～60 個中文字）不影響排名、只影響點擊率，健檢時說「對排名吃虧」不正確，不改。
+- 驗證（本機）：`tests/middleware.test.ts` 加分類頁文章測試（指定順序、未公開文章不列、文章讀取失敗用站內精選、商品讀取失敗不列、全部商品頁不列），`src/domain/pillarArticles.test.ts` 4 項；Vitest 939 項、build 通過，typecheck 改動檔案沒有新錯誤。本機 dev server 三個分類頁都顯示指定的 3 篇文章，無 console 錯誤。
+- 正式站已確認（2026-12-04，#244 合併部署後）：GPTBot UA 抓三個分類頁，商品清單前都有「更多○○的日常」與指定的 3 篇文章（含連結與摘要），伺服器 HTML 文字約 470～600 字（舒適內搭原本 260 字）；店主 Chrome 開生理期照護頁，5 件商品下方顯示生理褲、生理期清潔、清潔產品怎麼挑三篇。
+
+## 爬蟲備援的使用／洗滌說明加標題（2026-12-04，店主說「好，修」）
+
+- 原因：#242 部署後以 GPTBot 抓正式站，規格清單後面直接接使用或洗滌說明，中間沒有標題，爬蟲會把「使用前先洗淨雙手」這類步驟讀成規格。
+- 程式（本 PR）：`src/domain/productSpecs.ts` 新增 `careInstructionsTitle`（服飾「洗滌與保養說明 (Care Instructions)」，其他「使用方式與保存注意事項 (Usage & Storage)」），商品頁與 `productFallbackBlocks` 共用；有說明時才加標題。
+- 驗證（本機）：`tests/middleware.test.ts` 更新順序測試並加服飾案例；Vitest、build 通過。
+- 正式站已確認（2026-12-04，#243 合併部署後，GPTBot UA）：MEDION 凝膠與內衣洗衣袋在規格卡之後有「使用方式與保存注意事項 (Usage & Storage)」，純棉高腰內褲在「基本商品資訊」之後有「洗滌與保養說明 (Care Instructions)」。
+- #242 正式站已確認（2026-12-04，GPTBot／Googlebot UA）：純棉高腰內褲有材質（未填產地故無製造國別），MEDION 凝膠有完整規格卡與成分，內衣洗衣袋有通用規格卡；凝膠的 `hasMerchantReturnPolicy` 帶 `itemCondition: NewCondition`，內褲與洗衣袋為一般 7 日政策。
+
+## AI 爬蟲規格與密封護理品退貨結構化資料（2026-12-04，店主說「好，一起修」）
+
+- 來源：同日 SEO／GEO／Merchant 健檢。AI 爬蟲（GPTBot 等）讀到的商品頁 HTML 沒有 `care_specs`：服飾缺材質、製造國別，保養品缺規格卡（容量、成分）。Search Console 商家資訊有 4 項「缺少 hasMerchantReturnPolicy」，是程式刻意對密封護理品不標退貨政策。
+- 程式（本 PR）：
+  - 新增 `src/domain/productSpecs.ts`，把 `ShopifyDescriptionViewer` 判斷服飾、配件與規格卡欄位的邏輯搬出來共用；商品頁畫面不變。
+  - 伺服器商品查詢加取 `custom.care_specs`，`productFallbackBlocks` 在使用情境之後輸出商品頁同樣的規格區塊（標題與欄位同頁面，只列實際填寫的值）。
+  - 結構化資料：密封護理品改標同一份 7 日免運費退貨政策，加 `itemCondition: NewCondition`。店主 11/07 決定是「拆除衛生密封後不適用 7 日解除權」，未拆封仍可退，所以不標「不接受退貨」。
+- 驗證（本機）：`tests/middleware.test.ts` 加規格備援測試（服飾、保養品、配件、未填）並改退貨政策測試；Vitest 934 項、build 通過。正式站已確認（見上一節）；Search Console 警告要等 Google 重新檢索，可在「商家資訊」按驗證修正。
+- 健檢其他結果（未改）：sitemap 55 個網址正常；2 篇 404 文章（`how-to-choose-seamless-underwear`、`how-we-review-products-and-content`）是 Shopify 讀取失敗時才用的站內備用文章，現行頁面已不連結；4 個商品頁「Google 選了別的標準網址」是收錄報表的舊資料：12/3 網址檢查這 4 頁都已收錄、Google 選的標準網址是自己（見下方「數據回查與 Merchant Center 現況」），健檢當下網址檢查沒打開才誤列為原因未確認；Merchant Center 後台未查（Chrome 未登入 company@lucissi.com）。
+
+## 組合包劃線價改標「單買合計」（2026-12-04，店主說「好，改標」）
+
+- 原因：組合包劃線價是組合內單品售價加總（109／129、650／734、769／883），組合從沒以這個價格販售，標「原價」加刪除線不準確。
+- 程式（本 PR）：`src/domain/solutionSection.ts` 新增 `compareAtPriceLabel`（沿用 `isBundleProduct` 判斷）：組合包顯示「單買合計 NT$…」、不加刪除線；單品維持刪除線（商品頁主價格區仍標「原價」）。套用到商品頁主價格區與相關商品、商品卡、首頁組合區、文章側欄、購物車共 6 處。「現省」與折扣百分比不變。開發用的 `/product-preview` 未改。
+- 驗證（本機）：`src/domain/solutionSection.test.ts` 加 2 項；typecheck、Vitest 933 項通過。本機 dev server：全效組商品頁顯示「單買合計 NT$883」無刪除線，首頁三個組合、購物車（養膚組「單買合計 NT$129」）同樣；無新錯誤（`/api/shopify/discounts` 500 為本機原有）。正式站（#240、#241 合併部署後）已確認：全效組商品頁顯示「單買合計」、無刪除線；單品仍為刪除線。
+
+## 單品劃線價移除（2026-12-04，店主說「好，拿掉」）
+
+- 商品內容盤點第 4 項（原價依據）。13 件單品有劃線價（例如運動內衣 199／399、波浪邊三角褲 38／76、舒緩凝膠 89／109），找不到曾以劃線價實際販售的紀錄：本站 2026-11 上線即以折扣價販售；LUCISSI 母站同 SKU 多數標相同劃線價但也以折扣價販售，母站 22 筆訂單不含這些 SKU；本機 Shopee 資料（stock-forecast）只有數量沒有價格，NAS 資料庫密碼被拒。公平會一般要求「原價」為該店近期實際售價，無法佐證就有不實價格標示風險（一般規則判讀，非法律意見）。
+- Shopify：清除 15 件商品、177 個規格的 `compareAtPrice`（13 件單品，另加雲朵、側邊細帶兩件等於售價、前台本來不顯示的劃線價）；售價不變。寫入前的售價與劃線價全部記在 `docs/shopify/compare-at-removed-2026-12-04.json`，可據此還原。方法同組合包（專案 Shopify App client credentials，`productVariantsBulkUpdate`），無錯誤。
+- 保留：3 個組合包劃線價（109／129、650／734、769／883＝單品售價加總，描述已說明）。
+- 回讀：Storefront API 只剩 3 個組合包有劃線價；正式站運動內衣頁只顯示 NT$199、無劃線與「現省」；全效組仍顯示「原價 NT$883」與「現省」；首頁劃線價只剩 3 個組合。
+- 影響：`src/domain/algorithms.ts` 推薦分數有折扣加分（最多 30 分），現在只有組合包得分，推薦排序可能小幅改變（未驗證實際排序）。
+- 未處理：組合包劃線價前台標示為「原價」，但組合從沒以 883 等價格販售，標示改為「單買合計」較準確（要改程式）。母站與本站同商品售價不同（例如冰絲無痕中腰三角褲母站 27、本站 54），未處理。
+
+## 組合包與收納包內容補齊（2026-12-04，店主說「請繼續第 3 項」、「好，寫入」）
+
+- 商品內容盤點第 3 項。3 個組合包描述只有約 150 字、沒有規格與使用方式；絨面收納包沒有產品特點與規格。
+- 寫入 Shopify（全部內容與寫入前後值：`docs/shopify/bundles-pouch-2026-12-04.json`）：
+  - 3 個組合（益生菌舒緩養膚組、潔淨調理舒緩組、全效微生態修護組）：描述改為搭配說明、組合內容、「劃線價為組合內各單品售價的加總」、使用順序與注意事項（440～540 字）；新增 `care_specs`（組合內容、各單品質地、部位、產地韓國、各單品全成分）與 `care_instructions`。文字只取自三個單品頁已填的欄位，不加功效宣稱；描述不寫金額。
+  - 劃線價核對：109／129、650／734、769／883，劃線價都等於單品售價加總（慕斯 645、凝膠 89、濕巾 20）。
+  - 絨面收納包：新增 `highlights` 4 項與 `care_specs`（尺寸、絨面布料與拉鍊、用途）；描述不改。布料纖維與產地沒有資料，不寫。
+  - 修正 4 張組合圖片替代文字誤寫為「全效微生態修護組」。
+- 方法：Shopify MCP 需重新登入，改用專案 Shopify App client credentials 呼叫 Admin API；寫入前備份（本機暫存），新欄位原本都不存在。
+- 回讀：Storefront API 全部與寫入值相同；正式站 3 個組合頁與收納包頁顯示新內容與規格卡；`/merchant-feed.xml` 全效組說明 1,163 字。
+- 未做：組合描述沒有連到單品頁（描述區的連結目前沒有樣式，看起來和一般文字一樣，要另改程式）。
+
+## 內著材質與產地補上 11 件（2026-12-04，店主說「請繼續 若是需要產地材質 可以透過 NAS 1688 API」、「好，寫入 11 件」）
+
+- 取代 2026-11-19「內著材質與產地維持現狀」的決定。
+- 來源：NAS File Station 供應商資料夾（1688 商品頁切圖、尺碼表、吊牌、洗標照片），唯讀。1688 API（OneBound）本機沒有金鑰、未使用；NAS MySQL `Shopee` 用 stock-forecast `.env` 的密碼被拒（1045），未使用。逐件來源與原文引述在本機暫存，未進 repo。我親自核對 3 張原圖（雲朵吊牌、生理褲尺碼表、網紗尺碼表），內容相符。
+- Shopify（`custom.care_specs`，JSON）：11 件寫入 `texture`（材質，台灣慣用纖維名稱：棉、嫘縈、彈性纖維、尼龍、蠶絲），雲朵純棉中腰三角褲另寫 `origin`「中國」（吊牌 Made in China）。寫入前 11 件都沒有 `care_specs`（備份確認），所以只新增、沒有覆蓋。Shopify MCP 需重新登入，改用專案 Shopify App 的 client credentials（`write_products`）呼叫 Admin API `metafieldsSet`，無錯誤。
+- 回讀：公開 Storefront API 11 件 `texture` 與寫入值完全相同；正式站 `/merchant-feed.xml` 27 筆中 17 筆有「質地／材質」（原本 6 筆保養品），雲朵說明含「產地：中國」。正式商品頁「製造國別」已顯示「中國」。
+- 程式（本 PR）：服飾商品頁不顯示規格卡，所以 `texture` 原本不會出現。`ShopifyDescriptionViewer` 在服飾的「基本商品資訊」加「材質 (Material)」一列，只在有 `texture` 時顯示。`tests/shopify-description-viewer.test.tsx` 加 1 項、原有服飾測試加 1 個斷言；typecheck 與該測試檔通過。本機 dev server 雲朵頁桌機與手機寬度都正常換行，無新錯誤（`/api/shopify/discounts` 500 是本機原有）。程式在 PR #237，合併前 CI 與 Codex 審查通過、無發現。
+- 正式站驗證（同日，PR #237 合併部署後）：`https://lucissicare.com/product/<id>` 的「基本商品資訊」：雲朵純棉中腰三角褲顯示材質與「製造國別：中國」；網紗冰絲中腰三角褲、純棉高腰防漏生理褲顯示材質，製造國別仍為「請見商品包裝標示」。只抽查這 3 件，其餘 8 件的資料已由 Storefront API 回讀確認，頁面未逐一開啟。
+- 未補（供應商資料沒有材質）：側邊細帶純棉三角褲、雙細帶高衩純棉三角褲、舒適純棉透氣內褲、冰絲無痕平口安全褲、乾爽透氣運動內衣。其餘 10 件沒有產地文件，商品頁仍顯示「請見商品包裝標示」。
+- 待店主決定（未處理）：
+  - 「純棉」字樣：雲朵主布只有棉 46.7%，副標「純棉雙層底襠」實際是嫘縈 100%；其他「純棉」商品是棉 95～96.6% 加彈性纖維。網紗冰絲中腰三角褲只有底襠是棉。
+  - 供應商寫中腰，網站寫高腰：蕾絲邊高腰純棉三角褲（F-HWP-860）、高腰蕾絲無痕內褲（F-HWP-861）。
+  - LUCISSI 母站把冰絲無痕波浪邊三角褲標為丁字褲，供應商圖是三角褲。
+  - 供應商頁有抗菌／抑菌、HPV、石墨烯等宣稱，網站沒有也不應引用。
+
+## Merchant Center 商品名稱與說明加長（2026-12-04，店主說「好，改第 2 項」）
+
+- 原因：商品內容盤點發現 `/merchant-feed.xml` 的名稱只有商品名稱、說明只有 Shopify 商品說明（55～123 字），網站上已有的副標、產品特點、規格與成分都沒進 Google 購物。
+- 程式（本 PR）：`fetchFeedProducts` 多取 `subtitle`、`highlights`、`care_instructions`、`care_specs` 四個 metafield（`api/_lib/document-head.ts` 的 `careSpecFields` 解析規格）；`api/_lib/merchant-feed.ts` 的 `feedTitle`、`feedDescription` 組合，規則見 PROJECT_MEMORY。不新增文案、不改 Shopify 資料。
+- 驗證（本機）：`tests/merchant-feed.test.ts` 加 4 項；typecheck、Vitest 930 項、build 通過。用正式 Storefront 資料在本機產生商品資料：27 筆都在，名稱 14～53 字（上限 150），說明 176～658 字（原本 55～123 字，上限 5000）。
+- 正式站驗證（同日，PR #235 合併、部署後約 1 分鐘）：`https://lucissicare.com/merchant-feed.xml` 27 筆，第一筆名稱「雲朵純棉中腰三角褲 純棉雙層底襠 蝴蝶結腰頭」，說明 176～662 字（XML 跳脫字元如 `&amp;` 比本機多幾字，內容相同）。合併前 CI 與 Codex 審查通過、無發現。
+- 未完成：Merchant Center 依排程重新抓取（未確認時間），之後要看商品是否仍無問題、是否出現「名稱與到達網頁不符」之類警告。16 件服飾仍沒有材質與產地（盤點第 1 項，等店主提供），所以服飾說明沒有規格段落。（同日稍後補上 11 件材質，見「內著材質與產地補上 11 件」。）
+
+## 購買流程事件回查（2026-12-04，店主說「到 GA4 或 PostHog 查加入購物車、結帳這些購買流程事件」）
+
+- 範圍：事件 2026-12-01 上線，資料到 12/4。PostHog 專案 774518 以 `$host = lucissicare.com` 篩選（SQL 查詢）；GA4 資源「LUCISSI CARE 網站」565124221（注意 563238706 是母站「LUCISSI 網站」，不要看錯）；Supabase `shopify_checkout_links`。
+- PostHog（12/1 起）：`view_item` 4 次／3 位訪客，`add_to_cart` 2 次／1 位，`begin_checkout` 0，`sign_up` 1（Google 登入，從 lucissi.com 來），`login` 0。11/28–12/3 每日瀏覽 5～32 次、1～8 位訪客；12/3 08:36（UTC）之後本站沒有新事件（母站同專案仍有）。
+- GA4（11/27–12/4，已排除內部流量）：20 位使用者、page_view 114；`view_item` 2、`add_to_cart` 2（1 人）、`sign_up` 1、`begin_checkout` 0；營收 0。GA4 的 `view_item` 比 PostHog 少 2 筆（可能被擋或資料延遲，未查）。
+- Supabase：11/20 起 `shopify_checkout_links` 0 筆，與沒有 `begin_checkout` 相符。
+- 唯一加入購物車的訪客（12/3 16:15 台北時間，桌機，GeoIP 馬來西亞）：從 `/order-status` 進站 → 全部商品 → 益生菌私密養膚濕巾 → 選單片包裝加入購物車（共 2 次，小計 NT$40）→ 點「訪客結帳」→ 選超商取貨、7-11（運費 NT$69）→ 搜尋並選好門市 → 停在訪客結帳的 Email 欄位約 18 分鐘，沒有填 Email、沒按「以訪客身分前往結帳」就離開。PostHog 錄影確認畫面正常、沒有錯誤訊息。可能原因（推測）：運費高於商品金額（滿 NT$1,500 免運）、還要填 Email 與安全驗證才到 Shopify 結帳頁。
+- 結論：樣本只有 1 位加入購物車，無法算轉換率，也看不出程式錯誤。事件送達 GA4 與 PostHog 都正常（`begin_checkout` 仍沒有真實資料可驗證）。
+- GA4 重要事件（同日，店主同意兩項建議）：「LUCISSI CARE 網站」已把 `add_to_cart`、`sign_up` 標為重要事件（管理 → 事件 → 星號）。`begin_checkout` GA4 還沒收到過，無法先標記，第一次出現後要回來補標（未完成）。
+- 新增事件（程式，本 PR）：`src/lib/funnelEvents.ts` 加 `trackAddShippingInfo`（GA4 建議事件 `add_shipping_info`，帶 `shipping_tier`、`delivery_method`、金額與商品）與 `trackGuestCheckoutStart`（自訂事件 `guest_checkout_start`），同樣送 GA4 與 PostHog。`CartSidebar` 在點「宅配到府／超商取貨」、選宅配方式、選好超商門市時送 `add_shipping_info`（`home:standard`、`home:sf-home`、`pickup`＝剛選超商還沒選門市、`pickup:<超商>`；同一選擇重複點不重送；不送門市名稱或地址），按「訪客結帳」時送 `guest_checkout_start`；`begin_checkout` 改用同一個商品清單函式。
+- 驗證（本機）：`tests/funnelEvents.test.ts` 加 2 項；typecheck、Vitest 926 項、build 通過。本機 dev server 購物車切換宅配方式正常、無新錯誤（`/api/shopify/discounts` 500 是本機沒有 API，原本就有）。本機沒開超商取貨與訪客結帳，且分析工具只在正式網域載入，所以事件實際送達要上線後在正式站確認（未驗證）。
+
+## 異味文章改寫（2026-12-04，店主說「好」改寫、說「確認」上線）
+
+- 原因：Search Console 2026-11-05～12-01，`/blog/intimate-odor-without-shame` 曝光 51、排名 37.4、0 點擊；查詢「私密部位異味」排名 96.6、「私密處有味道」41.5。SEO 標題 11/20 已含「私密處異味」，但內文只出現一次「異味」，沒有回答原因與就醫時機。
+- 草稿：`docs/shopify/articles/2026-12-04-intimate-odor-without-shame-revision.html`。改文章標題、SEO 標題與說明、摘要；內文保留原有語氣與段落，新增「私密處異味常見的原因」（細菌性陰道炎、滴蟲、念珠菌通常無味）、「這些情況，建議看婦產科」、看診前 3 天不用陰道用藥，並連到白帶、私密處癢、清潔三篇文章。網址與封面圖不變。不寫藥名、用藥建議或商品。
+- 來源（2026-12-04 以原文核對）：NHS〈Vaginal discharge〉（2024-02-15 審閱）、NHS〈Bacterial vaginosis〉（2026-06-19 審閱）、ACOG FAQ028〈Vaginitis〉（2025-12 更新）、OWH〈Douching〉（2025-02-27 更新）。Cleveland Clinic〈vaginal odor〉與 NHS〈trichomonas infection〉原網址 404，未引用。
+- **已上線（2026-12-04，店主說「確認」）**：Shopify MCP 需重新登入，改在 Shopify 後台更新既有文章 635246149699 的標題、內文 HTML、摘要、SEO 標題與 Meta 描述並儲存；網址 `intimate-odor-without-shame`、封面圖、標籤不變。
+- 回讀：Storefront API 的標題、摘要、SEO 標題、SEO 說明與草稿完全相同；內文只多了 Shopify 自動在 `<li>` 內加的換行，文字相同。正式站以 Googlebot UA 抓 `/blog/intimate-odor-without-shame`：`<title>` 為「私密部位異味是什麼原因？魚腥味、分泌物變化與就醫時機｜LUCISSI CARE」，H1、meta description、6 個小標與查核來源都是新版，canonical 不變。
+- Search Console 網址檢查：「網址已在 Google 上」，已按「要求建立索引」，回覆「已加入優先檢索佇列」。排名與點擊變化要等 Google 重新檢索後 1～3 週再回查（未確認）。
+
+## 數據回查與 Merchant Center 現況（2026-12-04，店主問「這幾天數據、優化點、開始 Google Merchant 了嗎」）
+
+- Vercel Analytics（正式站，11/27–12/3）：桌機 107、手機 23 次瀏覽；12/3 4 人 8 次。最近兩天來源：直接進站 5 人、`gh2xgs-zf.myshopify.com` 1 人、lucissi.com 1 人，沒有 google.com。瀏覽頁含 `/login`、`/welcome`、`/profile`、`/order-status`，與 12/3（台北）那位新會員時間相符。Vercel 7 天 0 個伺服器錯誤。
+- Supabase：近 7 天 0 訂單、0 結帳連結（最後都是 11/9），1 位新會員（12/3 台北），評論、問答 0。Shopify 後台（店主 Chrome）：最後一筆訂單 #1019（11/9，已作廢測試單）；未完成結帳最後一筆 11/9。Shopify 連接器要重新登入（/mcp）。
+- Search Console（成效資料仍到 12/1）：近 7 天點擊 2、曝光 143、CTR 1.4%、平均排名 16.6。收錄報表已更新：已收錄 43、未收錄 19。12/1 要求建立索引的 9 個商品頁都在 12/1 被檢索但沒收錄：已檢索未建立索引 5（`7811931373635`、`7811151855683`、`7811020030019`、`15432470888515`、`7829163966531`），重複網頁／Google 選了不同標準網址 4（`7811216998467`、`7811152674883`、`7811021570115`、`7811049881667`）。都早於 PR #228（12/3 上線，商品頁伺服器 HTML 加商品詳情文字）。
+- 網址檢查（同日，店主說「先要求建立索引」，店主 Chrome）：這 9 頁全部是「網址已在 Google／已建立索引」，Google 選擇的標準網址都是自己；收錄報表落後於網址檢查（12/3 記的「8 個已在 Google」是對的）。洗衣袋 `7811152674883` 12/3 17:03 重新檢索（PR #228 之後），已從「重複網頁」改為已收錄、標準網址為自己；參照網頁出現 `7811216998467`（同分類商品連結有被讀到）。最後檢索：`7811151855683` 12/3、`7811049881667` 12/2，其餘 12/1。
+- 要求建立索引：`7811931373635`、`7811151855683`、`7811020030019`、`15432470888515`、`7829163966531` 都回覆「已將網址加入優先檢索佇列」。第 6 個 `7811216998467` 回「已超過配額」（當天第 6 次就到上限），`7811021570115`、`7811049881667` 沒送。目的是讓 Google 抓到有商品詳情的新版頁面。
+- Search Console 商家資訊（Merchant listings）：有效 12、無效 0；警告「缺少 hasMerchantReturnPolicy」4 項（密封護理品刻意不標，`src/lib/structuredData.ts` `buildOffers`）、「缺少 deliveryTime」3 項（程式 11/23 `b4cf421` 已補，推測是舊檢索）。
+- Merchant Center：尚未開始。店主 Chrome 的 Google 帳號只有一個 Merchant Center 帳號「shopee.tw」（5354500679，設定 0/6，與本站無關，未改動）。Shopify 沒有安裝 Google & YouTube 管道；Shopify 線上商店有密碼保護，且 `lucissicare.com/products/<handle>` 回 404，所以那個 app 產生的商品網址不能直接用在本站。
+- Merchant Center 開戶（同日，店主說「開始建立」，指定用 `company@lucissi.com`）：該帳號已有母站 Merchant Center「Lucissi」（5922250660；lucissi.com 已驗證並聲明所有權；536 個商品已核准；近 28 天 34 次點擊）。一個 Google 帳號只能建立一個 Merchant Center，lucissicare.com 是另一個網域，不能放進 Lucissi。店主選擇官方做法「轉為進階帳戶」，再開 LUCISSI CARE 子帳戶。已送出申請：業務類型「商家」、業務範圍「多個品牌」，勾選確認後送出；頁面顯示「目前正在審核，申請審查完畢後，你會收到電子郵件通知」。轉換無法復原；依 Google 說明，核准後會產生新的多客戶帳戶，原 Lucissi 帳戶成為其子帳戶。
+- 核准後（同日，店主說「核准了」）：Lucissi 帳戶設定顯示「你的進階帳戶設定已完成」；進階帳戶 ID `5924311793`，底下子帳戶 Lucissi `5922250660` 仍是 536 個商品已核准、近 28 天 34 次點擊。新增子帳戶 **Lucissi Care `5923769575`**，網站 `https://lucissicare.com`，未勾成人內容。商家名稱用「Lucissi Care」：「LUCISSI CARE」被 Google 拒絕（大寫字母過多），比照母站「Lucissi」。設定流程填公司登記地址（長興街1段14號、汐止區、新北市、221；國家欄位顯示「—」，不能在此修改）。網站驗證選「寄驗證碼到商家電子郵件」，已寄到 service@lucissi.com（效期 24 小時），等店主輸入。設定流程預覽已出現本站商品（MEDION 凝膠 $99、Saengak 噴霧 $689），Google 已讀到網站商品資料。
+- 核准後待辦（原計畫）：在進階帳戶建立 LUCISSI CARE 子帳戶（名稱 LUCISSI CARE，網站 lucissicare.com，商家資料照網站公開資料：拜悠衣品有限公司、新北市汐止區長興街1段14號、service@lucissi.com，店主 2026-12-04 同意）；聲明 lucissicare.com 所有權（Search Console 網域資源在 charlie.liu6989 帳號，要把該帳號加為子帳戶使用者或在 Search Console 加 company@lucissi.com）；運費設定順豐宅配 NT$130、超商 NT$69、滿 NT$1,500 免運（`site_settings` 正式值），出貨 1 個工作天、運送 1–2 個工作天；退貨 7 天；商品來源先用網站自動擷取（Search Console 商家資訊有效 12 項）。
+- 設定進度（同日，店主說「已經驗證了」）：Lucissi Care `5923769575` 總覽顯示「已完成 5 項工作 (共 6 項)」。已在 Merchant Center 實際設定，**不是程式設定**：
+  - 網站：店主輸入 service@lucissi.com 收到的驗證碼，lucissicare.com 驗證完成。
+  - 目標國家：台灣，語言中文。
+  - 運費：台灣；截單 14:00（台北時間）；處理 0–1 天、運送 1–2 天，都是週一到週五；滿 NT$1,500 免運，未滿一律 NT$130（順豐宅配價）。超商 NT$69 和一般宅配 NT$146 沒有分別設定。
+  - 退貨：政策網址 `https://lucissicare.com/return-policy`；接受退貨（不論是否瑕疵）、不接受換貨；限全新品、7 天；郵寄退回；退貨單「客戶自行送回」；不收重新進貨費；退款處理 15 天。Merchant Center 這個流程沒有「退貨運費」欄位，所以「本店負擔退貨運費」沒有填進去。已勾選「資訊與網站相符」並儲存；Google 表示審查最多 10 天，**審查結果尚未確認**。
+  - 待完成第 6 項「新增產品」：選項有「用 AI 新增產品」（單次擷取，不會自動更新）、「連結至 Shopify」（不適用：Shopify 線上商店有密碼保護，商品網址 `/products/<handle>` 在本站回 404）、「透過檔案新增產品」（可設網址自動更新）。尚未選擇，等店主決定。
+- 商品來源（同日，店主說「Do both」：先用 AI 擷取，同時做商品資料網址）：
+  - AI 擷取：已在 Merchant Center 執行，預覽找到 7 項 Saengak 商品；畫面曾出現「我們目前無法完成你的要求」紅色提示，但之後進入「設定完成」頁。幾分鐘後總覽顯示「產品總數 7、審查中 7」，已核准 0；**審查結果尚未確認**。網站其他 20 項商品（內著、收納包等）AI 擷取沒有抓到。
+  - 商品資料網址 `/merchant-feed.xml`（PR #230）：單元測試 922 項與型別檢查通過；預覽部署 `saengak-web-d2ux-8zyap6i2s` 回 200、XML 可解析、27 項商品（含售完的「舒適純棉透氣內褲」標 out_of_stock），價格為商品頁預設規格（例：慕斯 645、濕巾 20、凝膠 89）。Codex 審查兩項（超過分頁上限時回傳截斷清單、篩選後沒有商品仍回 200）已修正並加測試（924 項通過）。
+  - 正式站（同日，店主說「merge」）：PR #230 合併（`b0eb763`）。`https://lucissicare.com/merchant-feed.xml` GET 回 200、`application/xml`、27 項商品、`x-robots-tag: noindex`。HEAD 請求回 405（函式只定義 GET；Google 抓取用 GET，不影響）。
+  - Merchant Center：新增主要資料來源「PRODUCTS SOURCE 2」（ID `10803302767`，檔案（網址）`https://lucissicare.com/merchant-feed.xml`，台灣、中文，免費產品資訊與購物廣告，每天上午 12:00 自動抓取）。手動「立即更新」後顯示「已更新的產品總數 27、已辨識所有屬性、未發現任何問題」；來源列表當下顯示 14 項（Google 仍在處理）。
+  - AI 擷取來源已刪除（2026-12-04，店主說「好，刪除」）：刪除前總覽為 34 項（資料網址 27 + AI 擷取 7，Saengak 商品重複），全部審查中、已核准 0。刪除後資料來源只剩「PRODUCTS SOURCE 2」27 項。「需要處理」沒有商品問題；帳戶只有「沒有已連結的 Google Ads 帳戶」（只影響付費廣告）。**商品審查結果尚未確認。**
+- 數據回查（2026-12-04，店主說「請看一下數據有沒有什麼需要改善的」）：Vercel 11/27–12/4 約 37 位訪客、159 次瀏覽（來源：無來源 31、google.com 5、lucissi.com 1），伺服器錯誤 0；Vercel 沒有自訂事件（加入購物車等送到 GA4／PostHog，這次未查）。Supabase 同期訂單 0、結帳連結 0、新會員 1（累計 27），評論與提問 0，最後一筆訂單 11/9。Search Console 近 28 天（資料到 12/1）曝光 227、點擊 2（MEDION 凝膠、Saengak 凝膠商品頁）；首頁曝光 69、排名 5.5、0 點擊，主要是「lucissi」查詢；`/blog/intimate-odor-without-shame` 曝光 51、排名 37.4，查詢「私密部位異味」排名 96.6。建議（未執行）：依「私密部位異味／私密處有味道」改寫該文標題與小標；母站 lucissi.com 加連結到本站。
+
+## 數據回查與商品頁爬蟲內容補上商品詳情（2026-12-03，店主說「檢視目前數據」→「讀 Search Console」→「做 A」）
+
+- 數據（2026-12-03）：
+  - Vercel Analytics（正式站，11/24–12/3 台北時間；11/28 起才有資料）：31 位訪客、128 次瀏覽（桌機 23 人 106 次、手機 8 人 22 次）；12/2 1 人 12 次、12/3 2 人 6 次，都是桌機。來源：直接進站 27 人、google.com 5 人（首頁 2、〈生理期內褲指南〉1、商品頁 7811130785859 與 7828435107907 各 1）、lucissi.com 1 人。11/28、12/1 的瀏覽高峰與安裝驗證和優化工作日重疊，真實訪客少於表上數字。
+  - Supabase：近 7 天 0 訂單、0 結帳連結；最後訂單 11/9；全部 6 筆訂單狀態都是已取消（測試單）。12/3（台北）1 位新會員（Google 登入），是 11/14 以來第一位，無法判斷是否為測試帳號。評論、商品問答 0。Vercel 7 天 0 個伺服器錯誤。
+  - 讀不到：Shopify（連接器讀不到 Mac 鑰匙圈中的登入資料）、GA4、PostHog（沒有讀取用的連接器）。
+- Search Console（`lucissicare.com`，成效資料到 12/1，店主 Chrome）：
+  - 近 28 天：點擊 2、曝光 227、CTR 0.9%、平均排名 16.6（12/1 讀到的近 28 天：1／185／0.5%／17.9）。兩次點擊都是商品頁（7811130785859 排 17、7828435107907 排 4.3）。查詢：「lucissi」46 次排 6.7；「私密部位異味」16 次排 96.6；「私密處保濕」7 次排 5.7；「冰絲內褲缺點」4 次排 5.8；都沒有點擊。
+  - 收錄報表仍是已收錄 42、未收錄 19（報表還沒更新）。網址檢查：12/1 要求建立索引的 9 個商品頁有 8 個「網址已在 Google」。內衣洗衣袋 `7811152674883` 未收錄：「重複網頁，Google 選擇的標準網址與使用者不同」，Google 選的是除毛刀 `7811151855683`（12/1 檢索）。`/faq` 已收錄，加強功能只有導覽標記，還沒有常見問題項目。
+- 判斷：兩個商品的伺服器 HTML 文字各只有約 250～300 字，其中商品自己的只有名稱、價格與約 80～90 字描述，其餘是共用的分類與商品連結。商品頁「商品詳情」頁籤的副標、特點、特色、細節卡與使用說明都只在 JavaScript 執行後出現。
+- 修正：商品頁伺服器 HTML 的爬蟲備援區塊加上這些 metafield 文字（規則見項目記憶 GEO 段）。商品查詢多取 5 個 metafield，仍是同一次查詢。
+- 正式商店資料試算（27 件商品，以新程式讀正式 Storefront）：每頁多出 237～523 字商品自己的文字（中位數 433），原本的描述摘要為 55～123 字；洗衣袋 89 → 多 400 字。
+- 驗證（本機）：worktree 先 `npm ci`（原本沒有自己的 node_modules，會用到主 checkout 較舊的套件而 build 失敗）。typecheck、Vitest 915 項（新增商品詳情備援內容測試：順序、跳脫、kind 分組、舊格式特點、壞 JSON、沒有詳情時不放區塊）、build、`verify:content`（202 個檔案）、`verify:supabase` 通過。`npm audit` 有 1 項既有的高風險公告：`ws` 8.21.1（記憶體耗盡 DoS，GHSA-37g9-w4hg-h9qr），由 `@supabase/realtime-js` 與 `@vercel/functions` 帶入，main 也一樣；CI 的正式依賴稽核因此失敗。本 PR 另一個 commit 以 `npm audit fix --omit=dev` 把 lockfile 的 `ws` 升到 8.23.1（同一大版本，只改 lockfile），之後 `npm audit` 0 項，Vitest 與 build 照常通過。
+- 預覽部署驗證（`dpl_9YZd8ZEZSCMMyf5BPb6HxpfTYNQC`，分享連結 2026-12-04 07:47 UTC 到期），Googlebot UA：洗衣袋、除毛刀、波浪邊三角褲、絨面收納包、益生菌舒緩養膚組 5 個商品頁都回 200、index,follow；備援區塊文字 473～672 字，其中商品詳情 247～454 字（洗衣袋 643／419 字，原本約 255 字），順序與內容同正式商店資料。Chrome 開洗衣袋頁：顯示正常，備援區塊掛載後已被取代，「產品特點」「產品特色」「設計與操作細節」「使用情境」都在，無主控台錯誤。
+- PR #228 已合併（`79d87b5`，含 `ws` lockfile 修補），正式部署 `dpl_EvRCwwWFTJ9RWqxKrr2mjyL2KfEn`，合併後約 30 秒上線。正式站 Googlebot UA：洗衣袋、除毛刀、波浪邊三角褲、絨面收納包、兩個 Saengak 商品頁都回 200、index,follow、canonical 為自己；商品詳情 247～454 字，與預覽部署相同；商品頁伺服器回應 0.56～0.89 秒，首頁、`/products`、`/faq`、文章頁 0.34～0.44 秒。Vercel 合併後 1 小時無伺服器錯誤。
+- Search Console 要求建立索引（2026-12-03，合併後，店主 Chrome）：洗衣袋 `7811152674883` 網址檢查仍是「重複網頁，Google 選擇的標準網址與使用者不同」（上次檢索 12/1，Sitemap 欄顯示「Temporary processing error」），即時測試後按「要求建立索引」，回覆「已將網址加入優先檢索佇列」。
+- 之後檢查：約一週後（12/10 前後）看洗衣袋網址檢查的 Google 選擇的標準網址是否改為自己、收錄報表的商品頁數。
+
+## 流量：Search Console 現況、商品頁站內連結、商品頁要求建立索引（2026-12-01，店主問「還有其他可以優化 提高流量的嗎」→「Yes, do both」）
+
+- Search Console（`lucissicare.com`，資料到 11/29，在店主 Chrome 讀取）：
+  - 成效：曝光 185、點擊 1、平均 CTR 0.5%、平均排名 17.9。查詢：「lucissi」38 次曝光排 6.4；「私密部位異味」16 次排 96.6；「私密處保濕」7 次排 5.7 但 0 點擊；「安全褲還要穿內褲嗎」排 9.7；「冰絲內褲缺點」排 7.5。頁面：首頁 54 次曝光排 5.2；〈私密處異味〉50 次排 37.3；〈私密處用品用途〉21 次排 8.1；〈純棉 vs 冰絲〉15 次排 6.9；〈安全褲〉12 次排 11.6；唯一的點擊是益生菌舒緩凝膠商品頁（排 3.3）。
+  - 收錄：已收錄 42 頁（11/25 為 34 頁）。未收錄 19 頁：已發現－尚未建立索引 12（9 個商品頁、`/best-rated`、`/customer-service`、`/promotion`，都從未檢索）、已檢索－尚未建立索引 1、轉址 5、404 1。商品頁網址檢查的「參照網頁」只有 sitemap 或「未偵測到」，Google 沒有從站內頁面找到連結。
+  - Search Console 首頁建議：「Display your 10 products on the Shopping tab」（Merchant Center 免費商品資訊），店主決定是否設定。
+  - 關鍵字研究（`docs/seo/2026-11-keyword-research.md`）第 7 節排名 1～8 的文章題目都已上架；9（運動內衣）、10（內衣洗衣袋）需求或商品不足。
+- 修正（PR #227）：商品頁伺服器 HTML 的爬蟲備援內容加同照護分類的其他商品（暢銷排序、最多 8 個）、所屬分類與全部商品連結。清單用既有的 `SeoListing` 查詢，與商品查詢同時發出；清單失敗時頁面照常。
+- 驗證：Vitest 914 項、typecheck、build、`verify:content`、`npm audit` 通過。預覽部署（`dpl_BamTaVXfbSHhpSk45XDxiemZGFsE`，分享連結 2026-12-02 09:53 UTC 到期）：私密保養與舒適內搭商品頁各 8 個同分類連結、生理期照護 4 個，最後是分類與全部商品；瀏覽器顯示正常、無錯誤。回應時間：預覽比正式站慢約 0.2 秒，但未改動的 `/faq` 也一樣（+0.26 秒），商品頁的差距（+0.20／+0.22 秒）相同，多查清單沒有增加可量到的延遲。
+- Search Console 要求建立索引（同日，店主 Chrome）：9 個從未檢索的商品頁 `7829163966531`、`15432470888515`、`7811020030019`、`7811021570115`、`7811049881667`、`7811151855683`、`7811152674883`、`7811216998467`、`7811931373635` 都回覆「已將網址加入優先檢索佇列」。其中 3 個網址檢查顯示「Google 不認識這個網址」（未偵測到 sitemap），但正式 sitemap 有列、回 200 與 index,follow。當天共送出 14 次，沒有遇到每日上限。`/best-rated`、`/customer-service`、`/promotion` 沒有送。
+- 之後檢查：約一週後看商品頁收錄數；12/16 前後依關鍵字研究第 8 節回測查詢報表。
+
+## SEO／GEO：AI 爬蟲讀得到文章與常見問題（2026-12-01，店主問「SEO GEO 呢」→「Yes, do it」）
+
+- 檢查（正式站）：robots.txt 不擋任何爬蟲；sitemap 55 個網址；首頁、商品、文章有結構化資料。Search Console 最新紀錄（11/25）已收錄 34 頁、曝光 104、點擊 0、平均排名 16.2；本工作階段沒有 Search Console 連線，沒有更新數字。
+- 問題：以 GPTBot UA 抓伺服器 HTML，文章與常見問題每頁只有約 150 字（標題與一句摘要）；常見問題沒有結構化資料；沒有 llms.txt，且 `/llms.txt`、`/random-file.txt` 等不存在的檔案回 200 加 SPA 殼層。
+- 修正（PR #224）：文章本文與常見問題問答寫進伺服器 HTML 的爬蟲備援區塊；常見問題加 FAQPage；建置時產生 `/llms.txt`；`vercel.json` 讓不存在的檔案回 404。做法與規則見項目記憶。
+- 驗證（本機）：typecheck、Vitest 913 項（新增轉換器、llms.txt、文章本文、FAQ、改寫規則測試）、build、`verify:content`（202 個檔案，含 llms.txt）、`verify:supabase`、`npm audit` 通過。轉換器套用在正式商店 14 篇文章，每篇 900～3,200 字。
+- 預覽部署驗證（`dpl_EauLYLCz24z4atvDnVZpyzvmcKSe`，分享連結 2026-12-02 09:07 UTC 到期）：頁面都回 200，不存在的頁面 404；`/missing.txt`、`/random-file.txt`、`/old.html` 回 404，`/llms.txt`（純文字、53 個連結）、sitemap、robots.txt、favicon、IndexNow 金鑰檔、圖片回 200。GPTBot 看到的 14 篇文章各 1,025～3,444 字，13 篇含「查核來源」（〈私密處反覆不適〉的 Shopify 本文沒有這個標題）；常見問題 1,516 字、12 題、FAQPage 12 題。瀏覽器中備援區塊會被頁面取代，常見問題與文章正常顯示，robots 為 index,follow。主控台只有預覽部署才有的 vercel.live 工具列被 CSP 擋下的訊息。
+- PR #224 已合併（`cb901a2`），約 45 秒上線（主程式 `index-BoFiEgj4.js`）。正式站檢查結果與預覽部署相同：頁面 200、不存在的頁面與檔案 404、`/llms.txt` 純文字 53 個連結；GPTBot 看到 14 篇文章各 1,025～3,444 字、常見問題 12 題與 FAQPage；瀏覽器顯示正常、無主控台錯誤；Vercel 近 1 小時無伺服器錯誤。文章頁伺服器回應約 0.39～0.48 秒，與首頁相同，多取本文沒有拖慢。
+- IndexNow（2026-12-01 10:15 UTC，店主同意）：`npm run submit:indexnow` 送出 sitemap 55 個網址，Bing 回 200。Google 不支援 IndexNow，要在 Search Console 處理。
+- Search Console 要求建立索引（2026-12-01 約 10:20–10:30 UTC，店主說「協助」，在店主 Chrome 的 `lucissicare.com` 網域資源操作；開啟時預設是母站 `lucissi.com`，要先切換）：`/faq`、`/blog/cotton-vs-ice-silk-underwear`、`/blog/safety-shorts-underwear`、`/blog/period-underwear-guide`、`/blog/period-cleansing-pad-change` 五頁網址檢查都是「網址已在 Google」（舊的檢索；`/faq` 還沒有 FAQ 項目，四篇文章導覽標記各 1 項有效），即時測試後按「要求建立索引」，都回覆「已將網址加入優先檢索佇列」。選這四篇：冰絲、安全褲兩篇已有非品牌查詢在前 10 名，兩篇生理期文章本文最長。總覽圖表約 11/17～11/29 只有 1 次搜尋點擊。
+- 之後檢查：約一週後看 `/faq` 的網址檢查是否出現 FAQ 項目、加強功能有沒有錯誤；Bing 與 AI 搜尋何時重新檢索無法控制。
+- 尚未驗證：AI 搜尋實際引用與否、Google 對 FAQPage 的處理，要等之後觀察。
+
+## 首頁：主視覺預先載入、商品圖縮圖、合併重複請求（2026-12-01，店主再次說「繼續修正」）
+
+- 依據：首頁是訪客最多的頁面（11/24–12/1 有 12 位）。正式站手機量測（模擬 4G、CPU 4 倍降速）：
+  - LCP 元素是主視覺 `home-welcome.webp`（45 KB），但要等主程式與首頁分塊載完，第 3.3 秒才開始下載。
+  - 「私密保養」區（`SolutionSection`）的商品卡直接用 Shopify 原圖，沒加 `width`、沒延遲載入，滑鼠移入用的第二張圖也一開始就下載：6 張共約 540 KB。
+  - 「精選商品」（`ProductSection`）與「私密保養」各發一次相同的 `getShopifyProducts({ first: 50 })`。
+- 修正：
+  - 主視覺輪播資料移到 `src/content/homeHero.ts`（伺服器也能讀）。`api/_lib/document-head.ts` 新增 `preloadImages`，輸出 `<link rel="preload" as="image" fetchpriority="high" data-route-preload>`；`middleware.ts` 只在首頁加主視覺第一張圖。本機 `vite preview` 不跑 middleware，預載只在 Vercel 部署上生效。
+  - `SolutionSection` 商品圖改用 `shopifyImageUrl(…, 600)`、`loading="lazy"`；第二張圖等滑鼠移入或聚焦才載入，載好前主圖不淡出，第二張圖 `alt=""`、`aria-hidden`（同 `ProductCard`）。
+  - 新增 `src/lib/homeProducts.ts`（`loadHomeProducts`），兩個區塊共用進行中的同一個請求，結束就清掉；仍是完整欄位（`SolutionSection` 要 subtitle、promotionBadge）。
+- 驗證（本機）：typecheck、Vitest 900 項（新增首頁預載的 middleware 測試、`tests/home-products.test.ts`）、build、`verify:content`、`npm audit` 通過。本機預覽與現行版（PR #220）比對，首頁捲到底：
+  - 手機 390px：GetProducts 2 → 1 個；Shopify 圖 10 張 572 KB → 7 張 83 KB；沒有未縮圖的圖。
+  - 桌機 1280px：Shopify 圖 11 張 597 KB → 8 張 108 KB；商品卡數量相同（7），滑鼠移入後第二張圖出現；無主控台錯誤。
+- 預覽部署量測（PR #222 預覽 vs 正式部署 `dpl_3Liwjz41Qhui6ep3sJmK8WrKbZom`，首頁，手機、模擬 4G、CPU 4 倍降速，交替 10 對；Vercel 分享連結 2026-12-02 約 08:00 UTC 到期）：
+  - 第一版預載加 `fetchpriority="high"`：主視覺提早到 0.5～0.7 秒開始下載，但 LCP 反而變慢（2.36 → 2.54、2.32 → 2.54 秒，新版只快 1／10、2／10 對），主程式載完延後約 0.2～0.4 秒。判斷：Vercel 走 HTTP/2 單一連線，高優先的圖與主程式分頻寬，而圖要等程式渲染才會顯示。本機 `vite preview`（HTTP/1.1 多連線）重現不出來：本機三種版本 LCP 為不預載 1.53、高優先 1.35、預設優先 1.34 秒。
+  - 改為預設優先度（commit `b26f9c6`）後兩輪：LCP 中位 2.91 → 2.95 秒（5／10）、3.10 → 2.47 秒（6／10）；最慢一次 6.33 → 3.76、8.43 → 4.31 秒。一般情況差不多，網路卡住時明顯改善（圖在程式渲染前已下載好）。主視覺開始下載 2.5～2.6 → 0.67～0.84 秒；首屏 Shopify 圖 540 → 7 KB。量測期間量測端網路不穩，數字波動大。
+- PR #222 已合併（`41186e5`），正式部署 `dpl_4VMDQZj3d6fyfww6YSfyce9ZMEsm`，主程式 `index-D5TEEmW9.js`，約 45 秒上線。正式站首頁 HTML 有一個 `data-route-preload`（主視覺 `home-welcome.webp`，無 fetchpriority），`/products`、`/faq` 沒有。
+- 正式站功能確認（標記內部流量）：首頁 GetProducts 1 個；Shopify 圖手機 7 張 83 KB、桌機 8 張 108 KB，沒有未縮圖的圖；商品卡 7 張；桌機滑鼠移入後第二張圖出現；無主控台錯誤。
+- 正式站量測：與前一個正式部署（`dpl_8kvDtq7BLQVkSVXyVYNwqkAmuccf`，PR #221 文件合併後重建，主程式 `index-vkhXkPB4.js`）交替 10 對，首頁，條件同上（分享連結 2026-12-02 08:21 UTC 到期）：LCP 中位 2.49 → 2.59 秒，每對差中位新版快 0.12 秒，5／10 對新版較快，最慢一次 3.98 → 3.44 秒；主視覺開始下載 1.96 → 0.39 秒；首屏 Shopify 圖 540 → 7 KB。結論：一般情況 LCP 持平，最慢的情況變短，下載量大幅減少。
+
 ## 主程式瘦身：移除 i18next、購物車側欄按需載入（2026-12-01，店主說「繼續修正」）
 
 - 主程式組成（PR #219 後，解壓 590 KB）：react-dom 177 KB、Supabase 約 120 KB、i18next 約 56 KB、站內元件 48 KB（其中 `CartSidebar` 25 KB）、react-router 37 KB 等。
@@ -12,6 +264,12 @@
 - 驗證（本機）：typecheck、Vitest 896 項（新增 `tests/lazy-cart-sidebar.test.tsx`）、build、`verify:content`、`verify:supabase`、`npm audit` 通過。本機預覽與現行版（PR #219）比對：首頁、商品列表、關於、社群、FAQ 正常；商品頁加入購物車 → 側欄顯示商品、關閉再從頁首打開仍有商品、側欄內「登入會員後結帳」開啟登入視窗；無主控台錯誤；沒打開購物車前不載入側欄分塊。
 - 速度（本機交替 10 對，手機、模擬 4G、CPU 4 倍降速）：`/products` LCP 中位 1.72 → 1.68 秒（7／10 對較快），首頁 1.61 → 1.58 秒（5／10，等於沒差，首頁 LCP 是主視覺圖）。`/products` 執行 JS 中位 254 → 239 毫秒、主執行緒工作 818 → 790 毫秒。效果主要是每位訪客少下載 41 KB（gzip）。
 - 更正：前面「主程式在慢 CPU 上執行約 1 秒才發出商品請求」是依單次偏慢的量測推估；同條件交替量測時主程式載完到發出商品請求約 0.2～0.3 秒，降速 CPU 下整頁 JS 執行約 0.25 秒。
+- PR #220 已合併（`b7d2dac`），正式部署 `dpl_3Liwjz41Qhui6ep3sJmK8WrKbZom`，主程式 `index-uj25BQ_G.js`（正式站 gzip 傳輸 148 KB），合併後約 30 秒上線。
+- 正式站量測（2026-12-01 合併後）：與前一個正式部署（PR #218 文件合併後重建，`dpl_9gBrMPHXuix4nRMptYU3mnsoRiwZ`，主程式 `index-nTrrZFuC.js`）同時段交替 10 對，條件同上（Vercel 分享連結 2026-12-02 07:38 UTC 到期）：
+  - `/products`：LCP 中位 2.45 → 2.44 秒（4／10 對新版較快），執行 JS 304 → 269 毫秒，主程式載完 0.63 → 0.60 秒。
+  - 首頁：LCP 中位 2.63 → 2.54 秒（6／10），執行 JS 267 → 248 毫秒，主程式載完 0.84 → 0.72 秒。
+  - 結論：LCP 沒有可量到的差別（在誤差內）；執行 JS 與下載時間略減。兩版都沒有在打開購物車前載入側欄分塊。
+- 正式站功能確認（同日，標記內部流量的測試瀏覽器）：首頁、商品列表、關於正常；打開購物車前不載入 `CartSidebar-CxxduTzH.js`，打開後才載入；商品頁加入購物車 → 側欄顯示 1 件商品，關閉後從頁首再開仍在；側欄內登入按鈕開啟登入視窗；無主控台錯誤；localStorage 不再有 `i18nextLng`。測試購物車已清除。GA4 會收到一筆帶 `traffic_type=internal` 的 `add_to_cart`。
 
 ## 商品列表改用精簡查詢（2026-12-01，店主說「Yes, slim the query」）
 
@@ -560,7 +818,7 @@
 
 ## 內著材質與產地維持現狀（2026-11-19）
 
-店主要求「補 16 件內著材質產地」。查無可用來源，店主決定「依照現在顯示即可」，不補資料。
+店主要求「補 16 件內著材質產地」。查無可用來源，店主決定「依照現在顯示即可」，不補資料。（2026-12-04 已改為從 NAS 補上 11 件材質，見最上方「內著材質與產地補上 11 件」。）
 
 - 查過的來源：16 件（`productType` 舒適穿著）的商品說明與 `custom.care_specs` 都沒有成分或產地；247 張商品圖與說明圖以 macOS Vision 文字辨識掃過，只有「24小时不离身」「COLOR」「LUCISSI」等字，沒有成分表、吊牌或產地；LUCISSI 母站 repo 也沒有材質或產地欄位（其內容提案註明不沿用來源材質宣稱）；Shopify 後台抽查雲朵純棉中腰三角褲一個規格，「原產地國家/地區」與「HS 代碼」未填，其餘未逐件看。
 - 目前正式站顯示（以內建瀏覽器開 `/product/7810527723587` 確認）：規格卡沒有材質欄（空值不顯示），「製造國別 (Origin)」顯示「請見商品包裝標示」。沒有依品名推測成分或產地。
@@ -693,7 +951,7 @@ TapPay ATM：店主同日決定保留（不比照 LUCISSI），網站付款文�
 4. Facebook 登入：2026-11-19 審查已核准、App 已發布、正式站已開啟並重新部署（見最上方「Facebook 登入上線、GA4、Vercel 預覽變數」）；尚未以真實顧客帳號完成整個登入流程。
 5. 寄件網域（已完成）：2026-11-19 晚間經 Shopify 支援在 Shopify 端修正，後台顯示「已驗證」，公開 DNS 第二組目標已可解析（見最上方「寄件網域驗證完成」）。DMARC（`p=reject`）未改。同日測試通知信回讀標頭：寄件者 `service@lucissi.com`，DKIM／SPF／DMARC 都通過。
 6. 庫存（2026-11-19 Storefront 回讀）：6 件 SAENGAK 保養品都可購買；整件售完只剩「舒適純棉透氣內褲」（4 個規格皆 0），另有 13 件內著共 20 個規格為 0。售完商品不能下單，不阻擋上線。
-7. 商品內容：16 件內著缺材質與產地（`care_specs` 空白；2026-11-19 查無來源，店主決定維持現在的顯示，見最上方「內著材質與產地維持現狀」）、（SEO 標題、收納包副標已於 2026-11-19 處理，見「商品 SEO 標題補上」；文章標題重複後綴同日改由程式去除，見「文章標題重複品牌後綴」）；「抗菌內褲」標籤沒有檢驗報告，2026-11-19 店主決定先不拿掉。SAENGAK、MEDION 化粧品登錄／PIF 紀錄不在 repo。
+7. 商品內容：內著材質 2026-12-04 從 NAS 補上 11 件、產地只補 1 件，仍缺 5 件材質與 15 件產地（見最上方「內著材質與產地補上 11 件」）、（SEO 標題、收納包副標已於 2026-11-19 處理，見「商品 SEO 標題補上」；文章標題重複後綴同日改由程式去除，見「文章標題重複品牌後綴」）；「抗菌內褲」標籤沒有檢驗報告，2026-11-19 店主決定先不拿掉。SAENGAK、MEDION 化粧品登錄／PIF 紀錄不在 repo。
 8. 法律文字：店主 2026-11-19 決定不送律師審閱。條款頁 4 句與商品頁「結帳由 Shopify 安全處理」已改成不提服務商（PR #134，見最上方「上線前待辦逐項處理」）。仍待：網站隱私權已新增 SiteGiant、綠界，Shopify 隱私權政策需在 SiteGiant 上線時同步。
 9. 服務帳務：ShipAny 餘額（11/08 為 NT$500）、物流服務點列表 11/21 續約（當月有 ShipAny 出貨即免費）、API Pro 11/30 續約（NT$398／月，母站標籤頁與自動出貨需要）；2026-11-19 建議兩個都保留（見最上方「ShipAny 訂閱是否保留」）；Shipy 11/16 起 US$7.99／月；光貿服務到期日未知、2027 年 1–2 月字軌尚未配發、後台店主無法登入。服務點列表因正式站超商選店依賴它，建議保留。LINE Pay 手續費（2.8%）店主決定先不申請調降。
 10. 監控：Sentry 建議保留（免費錯誤監控，結帳出錯時才會知道），店主表示帳號應該在公司信箱底下（未回讀確認）；伺服器事件未實際驗證。Supabase 外洩密碼保護需付費方案。SAENGAK Order Sync 已於 2026-11-19 發布 v4 移除運送權限，Shopify 不相容警告仍在，待自動偵測或店主提交相容聲明表單（2027-07-01 前）。
@@ -760,7 +1018,7 @@ TapPay ATM：店主同日決定保留（不比照 LUCISSI），網站付款文�
 ## 上線前第二輪全面檢查（2026-11-08 下午：會員、資料庫、商品頁、搜尋、價格）
 
 - 價格：Storefront 27 件商品逐一比對，商品頁顯示的售價、劃線原價、「現省」金額都與 Shopify 預設規格一致；切換規格（冰絲無痕中腰 薄荷綠／M）價格正確改為 NT$75；購物車兩件商品小計 NT$274、預估運費 NT$146、「再消費 NT$1,226 免運」計算正確；售完商品按鈕為「此規格已售完」且不能加入購物車。
-- 規格價格（店主同意「改成一致」後已在 Shopify 修改並回讀）：冰絲無痕中腰三角褲 薄荷綠／M、薄荷綠／XL、雪霧藍／M、雪霧藍／XL 由 NT$75 改 NT$54；純棉高腰舒適內褲 雪紗白／L、藍白花／XL 由 NT$86 改 NT$66；純棉高腰防漏生理褲 極雅黑／L 由 NT$73 改 NT$69。Storefront 回讀三件商品各規格同價，正式站商品頁顯示 54／66／69 與劃線原價 100／120／120。只有慕斯兩種容量（160 ml NT$645、30 ml NT$321）維持不同價。另外，雲朵純棉中腰三角褲、側邊細帶純棉三角褲的原價等於售價（NT$109），網站不顯示劃線價，但 Shopify 資料可清掉原價。
+- 規格價格（店主同意「改成一致」後已在 Shopify 修改並回讀）：冰絲無痕中腰三角褲 薄荷綠／M、薄荷綠／XL、雪霧藍／M、雪霧藍／XL 由 NT$75 改 NT$54；純棉高腰舒適內褲 雪紗白／L、藍白花／XL 由 NT$86 改 NT$66；純棉高腰防漏生理褲 極雅黑／L 由 NT$73 改 NT$69。Storefront 回讀三件商品各規格同價，正式站商品頁顯示 54／66／69 與劃線原價 100／120／120。只有慕斯兩種容量（160 ml NT$645、30 ml NT$321）維持不同價。另外，雲朵純棉中腰三角褲、側邊細帶純棉三角褲的原價等於售價（NT$109），網站不顯示劃線價，但 Shopify 資料可清掉原價。（2026-12-04 已清掉，見「單品劃線價移除」。）
 - 搜尋與分類：濕巾 4、內褲 14、凝膠 5、MEDION 1、saengak 7、亂碼 0（顯示空狀態）；私密保養 9、舒適內搭 17、生理期照護 5；排序程式為價格升降並把售完排最後；整輪無 JavaScript 錯誤。
 - 優惠：`/api/shopify/discounts` 回 WELCOME100、FREESHIP（皆 active、滿 1,500、每人一次），與 `/promotion` 文字一致。Supabase `promotions` 的 SAVE15、SPECIAL30（Shopify 已停用且過期）原仍為 `is_active=true` 可被公開讀取，已以 migration `20261108073443_deactivate_retired_promotions` 改為 false 並回讀。
 - 資料庫安全：public 15 張表全開 RLS；以公開金鑰讀 profiles、orders、order_items、order_invoices、order_fulfillments、user_coupons、user_favorites、shopify_checkout_links、partner_member_perks 皆 permission denied，user_social_accounts 0 筆；`get_admin_profiles`、`claim_guest_orders` 對 anon 皆 permission denied。

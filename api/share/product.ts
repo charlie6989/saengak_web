@@ -1,4 +1,6 @@
 import { SHOPIFY_API_VERSION, SHOPIFY_STOREFRONT_PUBLIC_TOKEN, SHOPIFY_STORE_DOMAIN } from '../_lib/shopify-config.js';
+import { fetchFeedProducts } from '../_lib/document-head.js';
+import { merchantFeedItems, renderMerchantFeed } from '../_lib/merchant-feed.js';
 import { editorialImageAlt, editorialShareImage } from '../../src/content/editorialImages.js';
 import { hasPublicArticleTag, normalizeLegacyStorefrontCopy } from '../../src/domain/storefrontCopy.js';
 import { publicArticleSet, type CuratedArticle } from '../../src/content/curatedArticles.js';
@@ -10,6 +12,7 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, formatPageTitle } fr
  * 回傳含名稱、說明與主圖的精簡 HTML。一般訪客不會經過這個函式。
  * （Vercel Hobby 方案的函式數量已滿，所以文章與商品共用這一個函式。）
  * 搜尋引擎不會被送到這裡（回應帶 X-Robots-Tag: noindex）；它們讀 middleware 產生的完整頁面。
+ * 同一個函式也提供 Google Merchant Center 商品資料：vercel.json 把 /merchant-feed.xml 改寫到 ?feed=merchant。
  */
 
 // 站名、首頁標題與說明與網站共用 src/lib/seo.ts
@@ -158,8 +161,43 @@ function curatedShareArticle(article: CuratedArticle): StorefrontArticle {
   return { title: article.title, handle: article.handle, excerpt: article.excerpt, image: { url: article.image.url, altText: article.image.altText }, tags: article.tags };
 }
 
+const FEED_STOREFRONT_TIMEOUT_MS = 10_000;
+
+/**
+ * Merchant Center 每次抓取都讀 Shopify 現況（CDN 快取 1 小時）。
+ * Shopify 失敗時回 503，不回空清單：空的商品資料會讓 Merchant Center 下架全部商品。
+ */
+export async function merchantFeedResponse(fetchImpl: typeof fetch = fetch): Promise<Response> {
+  try {
+    const products = await fetchFeedProducts({
+      domain: SHOPIFY_STORE_DOMAIN,
+      token: SHOPIFY_STOREFRONT_PUBLIC_TOKEN,
+      apiVersion: SHOPIFY_API_VERSION,
+      fetchImpl,
+      timeoutMs: FEED_STOREFRONT_TIMEOUT_MS,
+    });
+    // 用篩選後的筆數判斷：商品都缺圖片或價格時，清單同樣是空的
+    const items = merchantFeedItems(products);
+    if (!items.length) throw new Error('Product feed has no usable items');
+    return new Response(renderMerchantFeed(items), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
+        'X-Robots-Tag': 'noindex',
+      },
+    });
+  } catch {
+    return new Response('Product feed is temporarily unavailable.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '600' },
+    });
+  }
+}
+
 export async function GET(request: Request): Promise<Response> {
   const params = new URL(request.url).searchParams;
+  if (params.get('feed') === 'merchant') return merchantFeedResponse();
   const id = params.get('id') || '';
   const handle = params.get('article') || '';
   let meta = siteShareMeta();

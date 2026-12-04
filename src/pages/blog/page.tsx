@@ -11,6 +11,7 @@ import { replaceStructuredData, setPageMeta } from '../../lib/documentMeta';
 import { lookupPageState, servedDocumentFor } from '../../lib/servedDocument';
 import { articleBreadcrumbs, articleMeta, breadcrumbJsonLd, buildArticleJsonLd } from '../../lib/structuredData';
 import { getShopifyArticles, lookupShopifyArticleByHandle, getShopifyProducts, type ShopifyArticle, type ShopifyProduct } from '../../lib/shopify';
+import { compareAtPriceLabel } from '../../domain/solutionSection';
 
 interface TocItem {
   id: string;
@@ -504,7 +505,7 @@ export default function BlogArticle() {
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-xs text-brand">{formatTwd(product.price)}</span>
                           {product.originalPrice && product.originalPrice > product.price && (
-                            <span className="text-[10px] line-through text-gray-500">{formatTwd(product.originalPrice)}</span>
+                            <span className={`text-[10px] text-gray-500 ${compareAtPriceLabel(product).struck ? 'line-through' : ''}`}>{compareAtPriceLabel(product).prefix}{formatTwd(product.originalPrice)}</span>
                           )}
                         </div>
                       </div>

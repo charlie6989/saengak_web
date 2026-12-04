@@ -86,6 +86,22 @@ export function breadcrumbJsonLd(crumbs: Crumb[]): JsonLd {
   };
 }
 
+/**
+ * 常見問題頁的 FAQPage（問答與頁面顯示的文字相同，見 src/content/faq.ts）。
+ * Google 自 2023 年起只對政府與健康權威網站顯示 FAQ 複合式搜尋結果；放這段主要是讓搜尋引擎與 AI 搜尋讀懂問答結構。
+ */
+export function faqPageJsonLd(items: Array<{ question: string; answer: string }>): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  };
+}
+
 // 與退換貨說明頁一致：到貨隔日起 7 天，退貨運費由本店負擔
 const RETURN_POLICY: JsonLd = {
   '@type': 'MerchantReturnPolicy',
@@ -95,6 +111,10 @@ const RETURN_POLICY: JsonLd = {
   returnFees: 'https://schema.org/FreeReturn',
   returnMethod: 'https://schema.org/ReturnByMail',
 };
+
+// 密封護理品（src/domain/returnPolicy.ts）：未拆除衛生密封時一樣 7 日內可退，拆封後不適用，
+// 所以同一份政策再標明只收全新（未拆封）商品。商品瑕疵另依法處理，不在這份退貨政策內。
+const SEALED_RETURN_POLICY: JsonLd = { ...RETURN_POLICY, itemCondition: 'https://schema.org/NewCondition' };
 
 // 與配送說明一致（src/domain/shippingMethods.ts 的 DISPATCH_PROMISE／TRANSIT_PROMISE）：
 // 1 個工作天內出貨（週末與國定假日不出貨），出貨後一般 1–2 個工作天送達。
@@ -115,6 +135,14 @@ function shippingDetails(price: number): JsonLd {
   };
 }
 
+/** 商品品牌：結構化資料與 Merchant Center 商品資料用同一個值。 */
+export function productBrand(product: Pick<ProductSeoSource, 'name' | 'vendor' | 'productType'>): string {
+  return resolveDisplayVendor(
+    { productType: product.productType, name: product.name, vendor: product.vendor },
+    { allowSaengakFallbackForOwnBrand: false },
+  ) || SITE_NAME;
+}
+
 /**
  * schema.org Product。這是資料區塊，以 textContent（瀏覽器）或跳脫後的 JSON（伺服器）寫入，不會被當成腳本執行。
  */
@@ -123,10 +151,7 @@ export function buildProductJsonLd(product: ProductSeoSource): JsonLd | undefine
   if (!url || !product.name || !(product.price > 0)) return undefined;
 
   const images = product.images?.length ? product.images.map((image) => image.url) : [product.image];
-  const brand = resolveDisplayVendor(
-    { productType: product.productType, name: product.name, vendor: product.vendor },
-    { allowSaengakFallbackForOwnBrand: false },
-  ) || SITE_NAME;
+  const brand = productBrand(product);
   const skus = (product.variants ?? []).map((variant) => variant.sku).filter(Boolean);
   const description = productMetaDescription(product);
 
@@ -162,7 +187,7 @@ function buildOffers(product: ProductSeoSource, url: string): JsonLd {
     availability,
     itemCondition: 'https://schema.org/NewCondition',
     shippingDetails: shippingDetails(low),
-    ...(isSealedCareProduct(product.name) ? {} : { hasMerchantReturnPolicy: RETURN_POLICY }),
+    hasMerchantReturnPolicy: isSealedCareProduct(product.name) ? SEALED_RETURN_POLICY : RETURN_POLICY,
   };
   if (high > low) {
     return { '@type': 'AggregateOffer', lowPrice: low, highPrice: high, offerCount: prices.length, ...common };

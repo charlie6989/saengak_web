@@ -11,9 +11,11 @@ import {
   flushPendingAuthEvent,
   queueAuthEvent,
   shortShopifyId,
+  trackAddShippingInfo,
   trackAddToCart,
   trackAuthEvent,
   trackBeginCheckout,
+  trackGuestCheckoutStart,
   trackViewItem,
 } from '../src/lib/funnelEvents';
 
@@ -66,6 +68,27 @@ describe('funnel events', () => {
     trackBeginCheckout(items, 'guest');
     expect(ga).toHaveBeenLastCalledWith('begin_checkout', expect.objectContaining({ value: 550, checkout_kind: 'guest' }));
     expect(ph).toHaveBeenLastCalledWith('begin_checkout', expect.objectContaining({ item_count: 4, item_ids: ['1', '2'], checkout_kind: 'guest' }));
+  });
+
+  it('reports the chosen delivery method without the pickup store details', () => {
+    const items = [{ id: 'gid://shopify/Product/5', name: '濕巾', variant: '單片', price: 20, quantity: 2 }];
+    trackAddShippingInfo(items, 'pickup:seven-eleven');
+    expect(ga).toHaveBeenCalledWith('add_shipping_info', expect.objectContaining({
+      currency: 'TWD',
+      value: 40,
+      shipping_tier: 'pickup:seven-eleven',
+      delivery_method: 'pickup',
+    }));
+    expect(ph).toHaveBeenCalledWith('add_shipping_info', expect.objectContaining({ shipping_tier: 'pickup:seven-eleven', delivery_method: 'pickup', item_count: 2 }));
+
+    trackAddShippingInfo(items, 'home:standard');
+    expect(ga).toHaveBeenLastCalledWith('add_shipping_info', expect.objectContaining({ shipping_tier: 'home:standard', delivery_method: 'home' }));
+  });
+
+  it('marks when a visitor opens guest checkout', () => {
+    trackGuestCheckoutStart([{ id: '5', name: '濕巾', price: 20, quantity: 2 }]);
+    expect(ga).toHaveBeenCalledWith('guest_checkout_start', expect.objectContaining({ value: 40, items: [expect.objectContaining({ item_id: '5' })] }));
+    expect(ph).toHaveBeenCalledWith('guest_checkout_start', expect.objectContaining({ value: 40, item_ids: ['5'] }));
   });
 
   it('only sends the sign-in method for member events', () => {

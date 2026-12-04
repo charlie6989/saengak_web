@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useCart } from '../../contexts/CartContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { formatTwd, getCartLineKey } from '../../domain/algorithms';
@@ -41,17 +41,22 @@ import SignedOutCheckoutActions, {
 } from './SignedOutCheckoutActions';
 import { isSealedCareProduct, SEALED_CARE_CART_NOTICE } from '../../domain/returnPolicy';
 import { DEFAULT_PICKUP_SHIPPING_FEE, type DeliveryMethod, type PickupPoint } from '../../domain/pickupPoints';
-import { fetchStorePickupSettings, loadDeliverySelection, saveDeliverySelection } from '../../lib/pickupPoints';
+import { fetchStorePickupSettings, loadDeliverySelection, saveDeliverySelection, type StorePickupSettings } from '../../lib/pickupPoints';
 import {
   DISPATCH_PROMISE,
   PAYMENT_METHODS_SHORT,
+  freeShippingRule,
+  freeShippingThresholdFor,
+  hasPickupFreeTier,
+  nextFreeShippingStep,
   resolveShippingMethods,
   shippingFeeSummary,
   sortedHomeMethods,
   type HomeMethodId,
 } from '../../domain/shippingMethods';
 import PickupPointSelector from './PickupPointSelector';
-import { trackBeginCheckout } from '../../lib/funnelEvents';
+import { compareAtPriceLabel } from '../../domain/solutionSection';
+import { trackAddShippingInfo, trackBeginCheckout, trackGuestCheckoutStart, type FunnelItem } from '../../lib/funnelEvents';
 
 export default function CartSidebar() {
   const [checkoutMessage, setCheckoutMessage] = useState('');
@@ -71,7 +76,7 @@ export default function CartSidebar() {
   const [manualCouponInput, setManualCouponInput] = useState<string>('');
   const [shippingSettings, setShippingSettings] = useState({ freeShippingThreshold: DEFAULT_FREE_SHIPPING_THRESHOLD, defaultShippingFee: DEFAULT_SHIPPING_FEE });
   const [guestCheckoutEnabled, setGuestCheckoutEnabled] = useState(false);
-  const [storePickup, setStorePickup] = useState<{ enabled: boolean; shippingFee: number; sfHomeShippingFee?: number }>({ enabled: false, shippingFee: DEFAULT_PICKUP_SHIPPING_FEE });
+  const [storePickup, setStorePickup] = useState<StorePickupSettings>({ enabled: false, shippingFee: DEFAULT_PICKUP_SHIPPING_FEE });
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>(() => loadDeliverySelection().method);
   const [pickupPoint, setPickupPoint] = useState<PickupPoint | null>(() => loadDeliverySelection().pickupPoint);
   const [homeMethod, setHomeMethod] = useState<HomeMethodId | null>(() => loadDeliverySelection().homeMethod);
@@ -130,7 +135,7 @@ export default function CartSidebar() {
     }
   }, [isCartOpen, user?.id]);
 
-  // 讀取超商取貨開關與運費（site_settings.store_pickup_enabled、pickup_shipping_fee、sf_home_shipping_fee，公開設定）
+  // 讀取超商取貨開關、運費與超商免運門檻（site_settings.store_pickup_enabled、pickup_shipping_fee、sf_home_shipping_fee、pickup_free_shipping_threshold，公開設定）
   useEffect(() => {
     if (isCartOpen) {
       void fetchStorePickupSettings().then(setStorePickup);
@@ -177,6 +182,7 @@ export default function CartSidebar() {
   // 配送方式與運費比照 LUCISSI（src/domain/shippingMethods.ts）；宅配沒選過時預設最便宜的。
   const shippingMethods = resolveShippingMethods({
     freeShippingThreshold: shippingSettings.freeShippingThreshold,
+    pickupFreeShippingThreshold: storePickup.pickupFreeShippingThreshold,
     defaultShippingFee: shippingSettings.defaultShippingFee,
     sfHomeShippingFee: storePickup.sfHomeShippingFee,
     pickupShippingFee: storePickup.shippingFee,
@@ -184,6 +190,8 @@ export default function CartSidebar() {
   });
   const selectedHomeMethod = shippingMethods.homeMethods.find((method) => method.id === homeMethod)
     ?? sortedHomeMethods(shippingMethods)[0];
+  // 免運門檻依配送方式：超商取貨 NT$699、宅配 NT$1,500（比照 lucissi.com）
+  const selectedFreeShippingThreshold = freeShippingThresholdFor(shippingMethods, isPickupSelected);
 
   const activeCoupon = userCoupons.find((c) => c.coupon_code === selectedCouponCode);
   const discountCalculation = activeCoupon?.promotion
@@ -193,20 +201,22 @@ export default function CartSidebar() {
   const shippingWarning = computePostDiscountShippingWarning(
     totalPrice,
     discountCalculation.amount,
-    shippingSettings.freeShippingThreshold,
+    selectedFreeShippingThreshold,
   );
 
+  const hasFreeShippingCoupon = activeCoupon?.promotion?.discount_type === 'free_shipping' && discountCalculation.isEligible;
   const cartEstimate = estimateCartTotals({
     subtotal: totalPrice,
     discountAmount: discountCalculation.amount,
-    freeShippingThreshold: shippingSettings.freeShippingThreshold,
+    freeShippingThreshold: selectedFreeShippingThreshold,
     shippingFee: isPickupSelected ? storePickup.shippingFee : selectedHomeMethod.fee,
-    hasFreeShippingCoupon: activeCoupon?.promotion?.discount_type === 'free_shipping' && discountCalculation.isEligible,
+    hasFreeShippingCoupon,
   });
-  const amountToFreeShipping = cartEstimate.amountToFreeShipping;
-  const freeShippingProgress = cartEstimate.isFreeShipping
-    ? 100
-    : Math.min(100, Math.round((cartEstimate.discountedSubtotal / shippingSettings.freeShippingThreshold) * 100));
+  // 進度條比照 LUCISSI：先超商門檻、再宅配門檻；用了免運折扣碼時直接顯示已免運
+  const freeShippingStep = nextFreeShippingStep(cartEstimate.discountedSubtotal, shippingMethods);
+  const freeShippingDone = freeShippingStep.tier === 'all' || hasFreeShippingCoupon
+    || (cartEstimate.isFreeShipping && !hasPickupFreeTier(shippingMethods));
+  const freeShippingProgress = freeShippingDone ? 100 : freeShippingStep.percent;
 
   const checkUserPhone = async (): Promise<boolean> => {
     if (userProfilePhone && isValidTaiwanPhone(userProfilePhone)) {
@@ -269,6 +279,36 @@ export default function CartSidebar() {
     }
   };
 
+  const funnelItems = (): FunnelItem[] =>
+    items.map((item) => ({
+      id: item.id,
+      name: item.name,
+      variant: item.variantTitle,
+      price: item.price,
+      quantity: item.quantity,
+    }));
+
+  // 配送方式事件：同一個選擇重複點不重送
+  const lastShippingTierRef = useRef<string | null>(null);
+  const reportShippingTier = (tier: string) => {
+    if (lastShippingTierRef.current === tier) return;
+    lastShippingTierRef.current = tier;
+    trackAddShippingInfo(funnelItems(), tier);
+  };
+  const handleDeliveryMethodChange = (method: DeliveryMethod) => {
+    setDeliveryMethod(method);
+    if (method === 'home') reportShippingTier(`home:${selectedHomeMethod.id}`);
+    else reportShippingTier(pickupPoint ? `pickup:${pickupPoint.carrier}` : 'pickup');
+  };
+  const handleHomeMethodChange = (method: HomeMethodId) => {
+    setHomeMethod(method);
+    reportShippingTier(`home:${method}`);
+  };
+  const handlePickupPointChange = (point: PickupPoint | null) => {
+    setPickupPoint(point);
+    if (point) reportShippingTier(`pickup:${point.carrier}`);
+  };
+
   const submitCheckout = async (guest?: GuestCheckoutDetails) => {
     setIsSubmitting(true);
     try {
@@ -294,16 +334,7 @@ export default function CartSidebar() {
         );
         return;
       }
-      trackBeginCheckout(
-        items.map((item) => ({
-          id: item.id,
-          name: item.name,
-          variant: item.variantTitle,
-          price: item.price,
-          quantity: item.quantity,
-        })),
-        result.checkoutKind,
-      );
+      trackBeginCheckout(funnelItems(), result.checkoutKind);
       window.location.href = result.checkoutUrl;
     } catch (err: any) {
       const msg = err?.message || '建立結帳失敗，請稍後再試。';
@@ -415,6 +446,7 @@ export default function CartSidebar() {
   };
 
   const handleChooseGuestCheckout = () => {
+    trackGuestCheckoutStart(funnelItems());
     setCheckoutMessage('');
     setSelectedCouponCode('');
     setIsCouponSectionOpen(false);
@@ -474,10 +506,14 @@ export default function CartSidebar() {
           <div className="bg-blush/70 border-b border-blush px-6 py-3">
             <div className="flex items-center justify-between text-xs mb-1.5">
               <span className="font-medium text-brand">
-                {amountToFreeShipping === 0 ? (
-                  <span className="text-brand font-bold">🎉 已達成免運門檻（滿 {formatTwd(shippingSettings.freeShippingThreshold)}）</span>
+                {freeShippingDone ? (
+                  <span className="text-brand font-bold">🎉 已達成免運門檻</span>
+                ) : freeShippingStep.tier === 'pickup' ? (
+                  <span>再消費 <strong className="text-brand font-bold">{formatTwd(freeShippingStep.remaining)}</strong> 即可享<strong>超商取貨免運</strong></span>
+                ) : hasPickupFreeTier(shippingMethods) ? (
+                  <span>超商取貨已免運；宅配再消費 <strong className="text-brand font-bold">{formatTwd(freeShippingStep.remaining)}</strong> 也免運</span>
                 ) : (
-                  <span>再消費 <strong className="text-brand font-bold">{formatTwd(amountToFreeShipping)}</strong> 即可享<strong>免運優惠</strong></span>
+                  <span>再消費 <strong className="text-brand font-bold">{formatTwd(freeShippingStep.remaining)}</strong> 即可享<strong>免運優惠</strong></span>
                 )}
               </span>
               <span className="font-semibold text-brand">{freeShippingProgress}%</span>
@@ -489,7 +525,7 @@ export default function CartSidebar() {
               />
             </div>
             <p className="mt-1.5 text-[11px] leading-5 text-gray-600" data-testid="cart-shipping-fee-summary">
-              台灣宅配{shippingMethods.pickupMethods.length > 0 ? '與超商取貨' : ''}，運費：{shippingFeeSummary(shippingMethods)}，單筆滿 {formatTwd(shippingMethods.freeShippingThreshold)} 免運。使用折扣碼時，實際運費以結帳頁計算為準。
+              台灣宅配{shippingMethods.pickupMethods.length > 0 ? '與超商取貨' : ''}，運費：{shippingFeeSummary(shippingMethods)}，{freeShippingRule(shippingMethods)}。使用折扣碼時，實際運費以結帳頁計算為準。
             </p>
           </div>
         )}
@@ -572,8 +608,8 @@ export default function CartSidebar() {
                           {formatTwd(item.price)}
                         </span>
                         {item.originalPrice && item.originalPrice > item.price && (
-                          <span className="text-[11px] text-gray-500 line-through" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                            {formatTwd(item.originalPrice)}
+                          <span className={`text-[11px] text-gray-500 ${compareAtPriceLabel(item).struck ? 'line-through' : ''}`} style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
+                            {compareAtPriceLabel(item).prefix}{formatTwd(item.originalPrice)}
                           </span>
                         )}
                       </div>
@@ -815,9 +851,9 @@ export default function CartSidebar() {
               shippingMethods={shippingMethods}
               homeMethod={selectedHomeMethod.id}
               isFreeShipping={cartEstimate.isFreeShipping}
-              onMethodChange={setDeliveryMethod}
-              onHomeMethodChange={setHomeMethod}
-              onPickupPointChange={setPickupPoint}
+              onMethodChange={handleDeliveryMethodChange}
+              onHomeMethodChange={handleHomeMethodChange}
+              onPickupPointChange={handlePickupPointChange}
             />
 
             {/* Invoice Form */}

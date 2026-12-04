@@ -1,48 +1,13 @@
 {
- "generatedAt": "2026-10-19T12:09:51.605Z",
+ "generatedAt": "2026-12-04T09:15:59.294Z",
  "store": "gh2xgs-zf.myshopify.com",
  "apiVersion": "2025-01",
  "count": 27,
  "products": [
   {
-   "id": "7808428376131",
-   "handle": "金流驗收測試-請勿購買",
-   "title": "金流驗收測試－請勿購買",
-   "productType": "未分類",
-   "vendor": "My Store 7",
-   "tags": [],
-   "category": {
-    "id": "na",
-    "name": "Uncategorized"
-   },
-   "seo": {
-    "title": null,
-    "description": null
-   },
-   "availableForSale": true,
-   "totalInventory": 0,
-   "metafields": {
-    "subtitle": "SAENGAK 精選 | 官方直營 | 貼心呵護",
-    "highlights": [
-     "官方直營 100% 正品品質保證",
-     "精選親膚舒適材質，細膩呵護日常",
-     "通過多項嚴格品質與安全檢驗"
-    ]
-   },
-   "images": [],
-   "variants": [
-    {
-     "title": "Default Title",
-     "availableForSale": true,
-     "price": "1.0",
-     "compareAtPrice": null
-    }
-   ]
-  },
-  {
    "id": "7810527723587",
    "handle": "雲朵純棉-透氣抗菌-女款中腰三角內褲-舒適貼合日常款-1",
-   "title": "雲朵純棉中腰三角褲",
+   "title": "雲朵棉混紡中腰三角褲",
    "productType": "舒適穿著",
    "vendor": "My Store 7",
    "tags": [
@@ -51,29 +16,28 @@
     "女三角褲",
     "女性內著",
     "抗菌內褲",
-    "棉質內著",
-    "純棉內褲",
+    "棉混紡內褲",
     "舒適穿著",
     "舒適貼身",
     "透氣親膚"
    ],
    "category": {
     "id": "aa-1-6-11-3",
-    "name": "Briefs"
+    "name": "三角褲"
    },
    "seo": {
-    "title": "雲朵純棉中腰三角褲 蝴蝶結腰頭 純棉雙層底襠",
-    "description": "中腰純棉女三角褲，蝴蝶結腰頭、純棉雙層底襠，親膚透氣，M–XL 尺碼。"
+    "title": "雲朵棉混紡中腰三角褲 蝴蝶結腰頭 雙層底襠",
+    "description": "中腰棉混紡女三角褲，蝴蝶結腰頭、雙層底襠，親膚透氣，M–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 43,
+   "totalInventory": 48,
    "metafields": {
-    "subtitle": "中腰｜純棉雙層底襠｜蝴蝶結腰頭",
+    "subtitle": "中腰｜雙層底襠｜蝴蝶結腰頭",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "高彈力貼合彈性腰帶：彈力持久不易鬆弛，溫柔貼合身型不勒腰",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "中腰三角剪裁：中腰線與三角褲型，適合日常替換穿著。",
+     "蝴蝶結腰頭：小巧蝴蝶結點綴腰頭，為素色內搭添上細節。",
+     "雙層底襠：襠部採雙層設計，清洗後請充分晾乾。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -124,6 +88,10 @@
      "elasticity": "高彈力 (High)",
      "breathability": "極佳 (Breathable)"
     },
+    "care_specs": {
+     "texture": "主布：棉 46.7%、嫘縈（再生纖維素纖維）46.3%、彈性纖維 7%；底襠：嫘縈 100%",
+     "origin": "中國"
+    },
     "care_instructions": [
      "建議使用 30°C 以下冷水手洗或放入細網洗衣袋機洗，保護彈性面料。",
      "請置於陰涼通風處懸掛晾乾，避免長時間烈日曝曬與高溫烘乾。",
@@ -132,145 +100,145 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02___221727_2b1b00df-f594-445e-ac82-06fd407f8c5c.jpg?v=1788773833"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "中腰三角版型，日常替換好搭配",
+      "description": "中腰腰線搭配三角褲口，正面為較寬的腹部布片，腰頭加上小巧蝴蝶結。可先比較腰線與腿部開口，再依腰臀圍對照尺寸表。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_e54798dd-4fc7-4c5d-9ed4-9f75680cf138.jpg?v=1792265726"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04___22172715_ea32e28d-2912-43eb-b923-fd7d21199068.jpg?v=1788773833"
-     },
-     {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_22172716_a684aa80-581f-408f-8992-317a4b8fdd4d.jpg?v=1788773834"
+      "title": "每天換穿的中腰褲型",
+      "description": "中腰三角剪裁，出門前依衣物與尺寸選擇適合的內搭。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7810527723587.png",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_22172717_472b5e85-c4a3-4c98-abab-f35a00094d13.jpg?v=1788773834"
+      "title": "蝴蝶結與腰頭收邊",
+      "description": "小巧蝴蝶結點綴腰頭，近看可見包邊車縫與布面的小花紋理。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7810527723587.png"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/07_22172718_366c350a-5965-46e8-bee1-1b8651558a32.jpg?v=1788773834"
+      "title": "圓弧褲口，沿邊包覆車縫",
+      "description": "褲口以窄包邊沿弧線收尾，與中央布片的接合位置一併呈現。選擇尺寸時，除了腰圍，也要留意腿圍處的貼合感。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7810527723587-leg-binding-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_e54798dd-4fc7-4c5d-9ed4-9f75680cf138.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7810527723587.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7810527723587.png",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-01_5eb613ad-05a3-4218-a7c4-f9797259b0d7.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02___221727_2b1b00df-f594-445e-ac82-06fd407f8c5c.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04___22172715_ea32e28d-2912-43eb-b923-fd7d21199068.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_22172716_a684aa80-581f-408f-8992-317a4b8fdd4d.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_22172717_472b5e85-c4a3-4c98-abab-f35a00094d13.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/07_22172718_366c350a-5965-46e8-bee1-1b8651558a32.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/07_22172718_366c350a-5965-46e8-bee1-1b8651558a32.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7810527723587-1.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7810527723587-3.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7810527723587-5.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7810527723587-4.jpg"
    ],
    "variants": [
     {
      "title": "霧光藍 / M",
      "availableForSale": false,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "霧光藍 / L",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "霧光藍 / XL",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
-     "title": "燕麥灰 / M",
+     "title": "奶油白 / M",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
-     "title": "燕麥灰 / L",
+     "title": "奶油白 / L",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
-     "title": "燕麥灰 / XL",
+     "title": "奶油白 / XL",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
-     "title": "經典黑 / M",
+     "title": "豆綠色 / M",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
-     "title": "經典黑 / L",
+     "title": "豆綠色 / L",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
-     "title": "經典黑 / XL",
+     "title": "豆綠色 / XL",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "柔粉色 / M",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "柔粉色 / L",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "柔粉色 / XL",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
-     "title": "裸膚色 / M",
+     "title": "檸檬黃 / M",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
-     "title": "裸膚色 / L",
+     "title": "檸檬黃 / L",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
-     "title": "裸膚色 / XL",
+     "title": "檸檬黃 / XL",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     }
    ]
   },
   {
    "id": "7811017441347",
    "handle": "細帶簡約純棉女款內褲-輕盈親膚雙層棉質底襠性感半包臀日常三角褲",
-   "title": "側邊細帶純棉三角褲",
+   "title": "側邊細帶三角褲",
    "productType": "舒適穿著",
    "vendor": "My Store 7",
    "tags": [
@@ -278,8 +246,6 @@
     "女性內著",
     "性感內褲",
     "抗菌內褲",
-    "棉質內褲",
-    "純棉內褲",
     "細帶內褲",
     "舒適穿著",
     "舒適貼身",
@@ -287,21 +253,21 @@
    ],
    "category": {
     "id": "aa-1-6-11-3",
-    "name": "Briefs"
+    "name": "三角褲"
    },
    "seo": {
-    "title": "側邊細帶純棉三角褲 低腰半包臀",
-    "description": "低腰半包臀女三角褲，側邊細帶設計、純棉雙層底襠，貼身透氣，M–L 尺碼。"
+    "title": "側邊細帶三角褲 低腰半包臀",
+    "description": "低腰半包臀女三角褲，側邊細帶設計、雙層底襠，貼身透氣，M–L 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 47,
+   "totalInventory": 69,
    "metafields": {
-    "subtitle": "低腰半包臀｜側邊細帶｜純棉雙層底襠",
+    "subtitle": "低腰半包臀｜側邊細帶｜雙層底襠",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "高彈力貼合彈性腰帶：彈力持久不易鬆弛，溫柔貼合身型不勒腰",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "低腰半包臀：較低的腰線搭配半包臀剪裁，呈現俐落褲型。",
+     "側邊細帶：腰側以細帶連接，讓側面線條更簡潔。",
+     "雙層底襠：襠部採雙層設計，作為日常內搭選擇。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -358,115 +324,121 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_154935.jpg?v=1788773858"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "低腰與側邊細帶，保留俐落線條",
+      "description": "較低的腰線搭配側邊細帶與半包臀剪裁，側腰的覆蓋範圍較少。選擇時可一起參考外層褲裝腰線、腰臀圍與自己習慣的包覆程度。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_45f7b315-6c9a-4ab9-917d-0f54f37230b2.jpg?v=1792266373"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_15493517.jpg?v=1788773858"
+      "kind": "feature",
+      "badge": "特色 02",
+      "title": "側腰留空，穿著位置較低",
+      "description": "實際穿著照片呈現細帶在側腰的間距，以及褲口向上延伸的位置。側面覆蓋較少，適合喜歡低腰、細帶輪廓的穿著習慣；實際位置會隨身形與尺寸不同。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_155319.jpg?v=1788773858"
      },
      {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_15493519.jpg?v=1788773858"
+      "title": "低腰剪裁，整理日常內搭",
+      "description": "較低的腰線搭配半包臀剪裁，讓日常替換有更多搭配選擇。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811017441347.png",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-02.jpg?v=1792270936"
+      "title": "側邊細帶連接",
+      "description": "放大側腰細帶與螺紋布面的連接部位，清楚呈現包邊與接縫。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811017441347.png"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_45f7b315-6c9a-4ab9-917d-0f54f37230b2.jpg?v=1792266373"
+      "title": "翻開內側，看底襠的形狀與收邊",
+      "description": "內側灰色布片與外層螺紋布面分開呈現，近照可見布片上緣及兩側接合。清洗時將內側一併洗淨，充分晾乾後再收納。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811017441347-inner-panel-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_45f7b315-6c9a-4ab9-917d-0f54f37230b2.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811017441347.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811017441347.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_15493517.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-02.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_154935.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_15493517.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_15493518_161828.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_15493519.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_155319.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_155319.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811017441347-7.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811017441347-9.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811017441347-8.jpg"
    ],
    "variants": [
     {
      "title": "魅惑紫 / M (40-55kg)",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "魅惑紫 / L (55-65kg)",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "夜幕黑 / M (40-55kg)",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "夜幕黑 / L (55-65kg)",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "蜜桃粉 / M (40-55kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "蜜桃粉 / L (55-65kg)",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "玫瑰豆沙 / M (40-55kg)",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "玫瑰豆沙 / L (55-65kg)",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "雲霧灰 / M (40-55kg)",
      "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     },
     {
      "title": "雲霧灰 / L (55-65kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "109.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
     }
    ]
   },
   {
    "id": "7811020030019",
    "handle": "雙細帶簡約純棉女款內褲-輕盈親膚高衩半包臀性感美型三角褲",
-   "title": "雙細帶高衩純棉三角褲",
+   "title": "雙細帶高衩三角褲",
    "productType": "舒適穿著",
    "vendor": "My Store 7",
    "tags": [
@@ -474,7 +446,6 @@
     "女性內著",
     "性感內褲",
     "抗菌內褲",
-    "純棉內褲",
     "舒適穿著",
     "透氣親膚",
     "雙細帶內褲",
@@ -482,21 +453,21 @@
    ],
    "category": {
     "id": "aa-1-6-11-3",
-    "name": "Briefs"
+    "name": "三角褲"
    },
    "seo": {
-    "title": "雙細帶高衩純棉三角褲 高衩半包臀",
-    "description": "高衩半包臀女三角褲，雙細帶側腰、純棉雙層底襠，S–XL 尺碼。"
+    "title": "雙細帶高衩三角褲 高衩半包臀",
+    "description": "高衩半包臀女三角褲，雙細帶側腰、雙層底襠，S–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 32,
+   "totalInventory": 30,
    "metafields": {
-    "subtitle": "高衩半包臀｜雙細帶側腰｜純棉雙層底襠",
+    "subtitle": "高衩半包臀｜雙細帶側腰｜雙層底襠",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "高彈力貼合彈性腰帶：彈力持久不易鬆弛，溫柔貼合身型不勒腰",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "高衩半包臀：高衩褲口搭配半包臀剪裁，增加腿部外露範圍。",
+     "雙細帶側腰：腰側雙細帶設計，為簡潔褲型添上層次。",
+     "雙層底襠：襠部採雙層設計，方便日常替換穿著。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -563,199 +534,197 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246828267_162408_e8e4ba44-ec77-4415-8911-93ba331d4e22.jpg?v=1788773880"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "高衩褲口搭配雙細帶",
+      "description": "褲口向兩側上提，搭配側腰雙細帶，呈現較高的腿部開口。完整外觀與環扣近照分別呈現版型和連接方式，便於比較不同款式的覆蓋範圍。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_4f3d215b-89a8-46a8-9d14-e53b63389e16.jpg?v=1792266570"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246831949_f86773ea-4a74-4c90-9889-b4056a59e654.jpg?v=1788773880"
-     },
-     {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_15101919.jpg?v=1788256694"
+      "title": "高衩三角剪裁",
+      "description": "高衩褲口與側腰雙細帶，適合依個人穿著習慣挑選日常內搭。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811020030019.png",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_151019_1358f6a1-dc3b-4a78-af2b-fbbf6ee4192a.jpg?v=1788773880"
+      "title": "雙細帶如何連到環扣",
+      "description": "側腰兩條細帶在環扣處連接，近看可辨識細帶包邊、環扣與布片的交界。雙帶之間留出空隙，形成這款的側腰線條。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811020030019-ring-join-original-20261025.jpg"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_15101917_88b4aa4c-ab88-4067-a952-c9d635fe0c94.jpg?v=1788773880"
+      "title": "前片弧形接縫，銜接高衩褲口",
+      "description": "前片兩側的弧形縫線向底部集中，與高衩褲口形成不同的線條。這張實品特寫保留螺紋布面與接合方式，方便辨認款式。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811020030019-front-seams-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_4f3d215b-89a8-46a8-9d14-e53b63389e16.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811020030019.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_151019_1358f6a1-dc3b-4a78-af2b-fbbf6ee4192a.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-03.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246828267_162408_e8e4ba44-ec77-4415-8911-93ba331d4e22.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246831949_f86773ea-4a74-4c90-9889-b4056a59e654.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_151019_1358f6a1-dc3b-4a78-af2b-fbbf6ee4192a.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_15101917_88b4aa4c-ab88-4067-a952-c9d635fe0c94.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_15101918_04c06941-6820-4e1a-aeeb-7c2b64d57f0c.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_15101918_04c06941-6820-4e1a-aeeb-7c2b64d57f0c.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811020030019-11.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811020030019-16.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811020030019-15.jpg"
    ],
    "variants": [
     {
      "title": "斑駁灰 / S (48-52kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "斑駁灰 / M (52-57kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "斑駁灰 / L (57-62kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "斑駁灰 / XL (62-67kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "極致黑 / S (48-52kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "極致黑 / M (52-57kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "極致黑 / L (57-62kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "極致黑 / XL (62-67kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "雲霧白 / S (48-52kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "雲霧白 / M (52-57kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "雲霧白 / L (57-62kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "雲霧白 / XL (62-67kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "柔藕粉 / S (48-52kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "柔藕粉 / M (52-57kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "柔藕粉 / L (57-62kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "柔藕粉 / XL (62-67kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "薰衣紫 / S (48-52kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "薰衣紫 / M (52-57kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "薰衣紫 / L (57-62kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "薰衣紫 / XL (62-67kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "霧鞍藍 / S (48-52kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "霧鞍藍 / M (52-57kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "霧鞍藍 / L (57-62kg)",
      "availableForSale": true,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     },
     {
      "title": "霧鞍藍 / XL (62-67kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "85.0",
-     "compareAtPrice": "122.0"
+     "compareAtPrice": null
     }
    ]
   },
   {
    "id": "7811021570115",
    "handle": "細帶螺紋純棉女款內褲-輕盈親膚低腰半包臀性感美型三角褲",
-   "title": "螺紋低腰純棉比基尼褲",
+   "title": "螺紋低腰棉質比基尼褲",
    "productType": "舒適穿著",
    "vendor": "My Store 7",
    "tags": [
@@ -764,7 +733,7 @@
     "女性內著",
     "性感內褲",
     "抗菌內褲",
-    "純棉內褲",
+    "棉質內褲",
     "細帶內褲",
     "舒適穿著",
     "螺紋內褲",
@@ -772,21 +741,21 @@
    ],
    "category": {
     "id": "aa-1-6-11-1",
-    "name": "Bikinis"
+    "name": "比基尼"
    },
    "seo": {
-    "title": "螺紋低腰純棉比基尼褲 純棉雙層底襠",
+    "title": "螺紋低腰棉質比基尼褲 純棉雙層底襠",
     "description": "低腰比基尼女內褲，螺紋布面柔軟有彈性，純棉雙層底襠，L–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 24,
+   "totalInventory": 20,
    "metafields": {
     "subtitle": "低腰比基尼｜螺紋布面｜純棉雙層底襠",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "高彈力貼合彈性腰帶：彈力持久不易鬆弛，溫柔貼合身型不勒腰",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "低腰比基尼剪裁：較低的腰線與比基尼褲型，適合偏好低腰內搭的穿著習慣。",
+     "螺紋布面：布面以螺紋呈現細節，讓素色款式多一點變化。",
+     "雙層棉質底襠：襠部採雙層棉質設計，清洗後請充分晾乾。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -817,6 +786,9 @@
      "elasticity": "高彈力 (High)",
      "breathability": "極佳 (Breathable)"
     },
+    "care_specs": {
+     "texture": "主布：棉 95%、彈性纖維 5%；底襠：棉 100%"
+    },
     "care_instructions": [
      "建議使用 30°C 以下冷水手洗或放入細網洗衣袋機洗，保護彈性面料。",
      "請置於陰涼通風處懸掛晾乾，避免長時間烈日曝曬與高溫烘乾。",
@@ -825,132 +797,139 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_57927a59-c0af-45b9-bab7-7f4f9a85927c.jpg?v=1788773909"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "低腰三角剪裁，搭配直向螺紋",
+      "description": "較低腰線與三角褲口構成簡潔的比基尼輪廓，布面帶有直向螺紋。選購時依腰臀圍確認尺寸，再以腰線與褲口形狀比較自己習慣的內搭版型。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811021570115-main-20261024.jpg?v=1792800781"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_486d0058-702e-465e-8444-f3cca652a2e4.jpg?v=1788773909"
+      "kind": "feature",
+      "badge": "特色 02",
+      "title": "背面穿著，確認臀部覆蓋位置",
+      "description": "背面穿著照呈現後片覆蓋與褲口走向，可和正面的低腰三角輪廓一起比較。照片為穿著參考，實際包覆位置請依自己的腰臀圍及尺寸判斷。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_9d1f3b7a-4829-445b-9232-0e49813b61fc.jpg?v=1788773909"
      },
      {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_a62456bb-85fe-4a1f-a387-0b479e2c6245.jpg?v=1788773911"
+      "title": "低腰比基尼褲型",
+      "description": "較低腰線搭配三角剪裁，換穿時依個人穿著習慣選擇尺寸。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811021570115.png",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_7510c392-7756-4177-9535-4f1347539d38.jpg?v=1788773915"
+      "title": "螺紋布面與腰邊",
+      "description": "直向螺紋延伸至褲口，平整腰邊與車縫細節在近照中清楚呈現。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811021570115.png"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_e51b1135-c14b-432e-aa94-f83aed507654.jpg?v=1788773919"
+      "title": "螺紋延伸至褲口，弧線收邊",
+      "description": "直向螺紋在褲口附近仍清楚可見，腿部開口沿弧線收邊。近照呈現布面與邊緣的差別，讓低腰版型以外的細節也看得清楚。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811021570115-leg-rib-original-20261025.jpg"
      }
     ]
    },
    "images": [
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_95213490-d285-4eb6-b70f-1bd246fb0f85.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811021570115-main-20261024.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811021570115.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811021570115.png",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-04.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_12___230316_bc4a018a-feb5-4fa1-aa2a-22b16fa8f3f0.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_2_88fc8395-1ca9-4368-b936-2ac4446bd023.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_9d1f3b7a-4829-445b-9232-0e49813b61fc.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_57927a59-c0af-45b9-bab7-7f4f9a85927c.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_486d0058-702e-465e-8444-f3cca652a2e4.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_486d0058-702e-465e-8444-f3cca652a2e4.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811021570115-18.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811021570115-20.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811021570115-19.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811021570115-17.jpg"
    ],
    "variants": [
     {
      "title": "杏奶膚 / L (47.5-57.5kg)",
      "availableForSale": true,
      "price": "76.0",
-     "compareAtPrice": "119.0"
+     "compareAtPrice": null
     },
     {
      "title": "杏奶膚 / XL (57.5-67.5kg)",
      "availableForSale": true,
      "price": "76.0",
-     "compareAtPrice": "119.0"
+     "compareAtPrice": null
     },
     {
      "title": "霧灰色 / L (47.5-57.5kg)",
      "availableForSale": true,
      "price": "76.0",
-     "compareAtPrice": "119.0"
+     "compareAtPrice": null
     },
     {
      "title": "霧灰色 / XL (57.5-67.5kg)",
      "availableForSale": true,
      "price": "76.0",
-     "compareAtPrice": "119.0"
+     "compareAtPrice": null
     },
     {
      "title": "極雅黑 / L (47.5-57.5kg)",
      "availableForSale": true,
      "price": "76.0",
-     "compareAtPrice": "119.0"
+     "compareAtPrice": null
     },
     {
      "title": "極雅黑 / XL (57.5-67.5kg)",
      "availableForSale": true,
      "price": "76.0",
-     "compareAtPrice": "119.0"
+     "compareAtPrice": null
     },
     {
      "title": "極海藍 / L (47.5-57.5kg)",
      "availableForSale": true,
      "price": "76.0",
-     "compareAtPrice": "119.0"
+     "compareAtPrice": null
     },
     {
      "title": "極海藍 / XL (57.5-67.5kg)",
      "availableForSale": true,
      "price": "76.0",
-     "compareAtPrice": "119.0"
+     "compareAtPrice": null
     }
    ]
   },
   {
    "id": "7811040182339",
    "handle": "法式無痕純棉女款內褲-輕盈透氣雙層棉質底襠舒適抗菌三角褲",
-   "title": "法式蕾絲滾邊純棉三角褲",
+   "title": "法式蕾絲滾邊棉質三角褲",
    "productType": "舒適穿著",
    "vendor": "My Store 7",
    "tags": [
     "三角褲",
     "女性內著",
     "抗菌內褲",
+    "棉質內褲",
     "法式內褲",
     "無痕內褲",
-    "純棉內褲",
     "舒適穿著",
     "透氣親膚"
    ],
    "category": {
     "id": "aa-1-6-11-3",
-    "name": "Briefs"
+    "name": "三角褲"
    },
    "seo": {
-    "title": "法式蕾絲滾邊純棉三角褲 純棉雙層底襠",
+    "title": "法式蕾絲滾邊棉質三角褲 純棉雙層底襠",
     "description": "腰頭與褲口蕾絲滾邊的女三角褲，純棉雙層底襠，M–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 90,
+   "totalInventory": 92,
    "metafields": {
     "subtitle": "蕾絲滾邊腰頭與褲口｜純棉雙層底襠｜M–XL",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "超薄無痕熱壓收邊：穿著緊身瑜珈褲或洋裝依然平整隱形，杜絕尷尬夾臀",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "蕾絲滾邊：腰頭與褲口的蕾絲滾邊，勾勒出細緻線條。",
+     "三角褲型：日常三角剪裁，搭配蕾絲細節。",
+     "雙層棉質底襠：襠部採雙層棉質設計，提供 M 至 XL 尺寸。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -1001,6 +980,9 @@
      "elasticity": "高彈力 (High)",
      "breathability": "極佳 (Breathable)"
     },
+    "care_specs": {
+     "texture": "主布：棉 95%、彈性纖維 5%；底襠：棉 100%"
+    },
     "care_instructions": [
      "建議使用 30°C 以下冷水手洗或放入細網洗衣袋機洗，保護彈性面料。",
      "請置於陰涼通風處懸掛晾乾，避免長時間烈日曝曬與高溫烘乾。",
@@ -1009,156 +991,160 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_577d84bc-2d76-4497-93ea-7d4ed99ca60b.jpg?v=1788773954"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "素色三角褲型，腰邊與褲口加入蕾絲",
+      "description": "腰頭及褲口以蕾絲滾邊收尾，中央飾結與素色主體形成搭配。挑選時可從整件外觀確認蕾絲分布，再用近照查看邊緣紋樣與接合位置。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_51bd0a6e-4aa0-4f0e-8d14-ef6897443691.jpg?v=1792266905"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_b76dbc36-0cab-40c7-bc3b-6bdfae5ee5e3.jpg?v=1788773953"
-     },
-     {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_bbbf9f9a-d3eb-46ca-bbcf-aef350a0cd62.jpg?v=1788773953"
+      "title": "素色內搭的蕾絲點綴",
+      "description": "三角褲型搭配腰頭與褲口的蕾絲滾邊，方便日常替換搭配。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811040182339.png",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_d375208e-7297-40f8-8bcb-148d3c3c7b53.jpg?v=1788773953"
+      "title": "蕾絲滾邊與小巧飾結",
+      "description": "放大腰頭蕾絲、中央飾結與布面接合處，呈現這款內搭的細緻線條。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811040182339.png"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_53b55801-c69a-4aae-be83-51a2d1726e83.jpg?v=1788773954"
+      "title": "蕾絲沿著腿部開口延伸",
+      "description": "褲口蕾絲沿圓弧連接主體布面，與腰頭的蕾絲形成呼應。這款的裝飾集中在邊緣，中央仍保留較大面積的素色布面。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811040182339-lace-leg-original-20261025.jpg"
+     },
+     {
+      "title": "主體布面與蕾絲的接合",
+      "description": "實品近照呈現素色布面與蕾絲相接的縫線，兩種紋理有清楚分界。洗滌時依洗護說明使用細網洗衣袋，避免蕾絲勾到其他衣物。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811040182339-lace-body-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_51bd0a6e-4aa0-4f0e-8d14-ef6897443691.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811040182339.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811040182339.png",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-05.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_577d84bc-2d76-4497-93ea-7d4ed99ca60b.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_b76dbc36-0cab-40c7-bc3b-6bdfae5ee5e3.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_bbbf9f9a-d3eb-46ca-bbcf-aef350a0cd62.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_d375208e-7297-40f8-8bcb-148d3c3c7b53.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_53b55801-c69a-4aae-be83-51a2d1726e83.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_53b55801-c69a-4aae-be83-51a2d1726e83.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811040182339-23.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811040182339-21.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811040182339-22.jpg"
    ],
    "variants": [
     {
      "title": "櫻花粉 / M (40-50kg)",
      "availableForSale": true,
      "price": "62.0",
-     "compareAtPrice": "97.0"
+     "compareAtPrice": null
     },
     {
      "title": "櫻花粉 / L (50-60kg)",
      "availableForSale": true,
      "price": "62.0",
-     "compareAtPrice": "97.0"
+     "compareAtPrice": null
     },
     {
      "title": "櫻花粉 / XL (60-70kg)",
      "availableForSale": true,
      "price": "62.0",
-     "compareAtPrice": "97.0"
+     "compareAtPrice": null
     },
     {
      "title": "裸米色 / M (40-50kg)",
      "availableForSale": true,
      "price": "62.0",
-     "compareAtPrice": "97.0"
+     "compareAtPrice": null
     },
     {
      "title": "裸米色 / L (50-60kg)",
      "availableForSale": true,
      "price": "62.0",
-     "compareAtPrice": "97.0"
+     "compareAtPrice": null
     },
     {
      "title": "裸米色 / XL (60-70kg)",
      "availableForSale": true,
      "price": "62.0",
-     "compareAtPrice": "97.0"
+     "compareAtPrice": null
     },
     {
      "title": "皮膚色 / M (40-50kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "62.0",
-     "compareAtPrice": "97.0"
+     "compareAtPrice": null
     },
     {
      "title": "皮膚色 / L (50-60kg)",
      "availableForSale": true,
      "price": "62.0",
-     "compareAtPrice": "97.0"
+     "compareAtPrice": null
     },
     {
      "title": "皮膚色 / XL (60-70kg)",
      "availableForSale": true,
      "price": "62.0",
-     "compareAtPrice": "97.0"
+     "compareAtPrice": null
     },
     {
      "title": "麻花灰 / M (40-50kg)",
      "availableForSale": true,
      "price": "62.0",
-     "compareAtPrice": "97.0"
+     "compareAtPrice": null
     },
     {
      "title": "麻花灰 / L (50-60kg)",
      "availableForSale": true,
      "price": "62.0",
-     "compareAtPrice": "97.0"
+     "compareAtPrice": null
     },
     {
      "title": "麻花灰 / XL (60-70kg)",
      "availableForSale": true,
      "price": "62.0",
-     "compareAtPrice": "97.0"
+     "compareAtPrice": null
     }
    ]
   },
   {
    "id": "7811041820739",
    "handle": "蕾絲邊純棉女款高腰內褲-輕盈親膚雙層棉質底襠優雅包臀三角褲",
-   "title": "蕾絲邊高腰純棉三角褲",
+   "title": "蕾絲邊中腰棉質三角褲",
    "productType": "舒適穿著",
    "vendor": "My Store 7",
    "tags": [
     "三角褲",
+    "中腰內褲",
     "女性內著",
     "抗菌內褲",
-    "純棉內褲",
+    "棉質內褲",
     "舒適穿著",
     "蕾絲內褲",
-    "透氣親膚",
-    "高腰內褲"
+    "透氣親膚"
    ],
    "category": {
     "id": "aa-1-6-11-3",
-    "name": "Briefs"
+    "name": "三角褲"
    },
    "seo": {
-    "title": "蕾絲邊高腰純棉三角褲 純棉雙層底襠",
-    "description": "高腰女三角褲，側邊蕾絲點綴、純棉雙層底襠，包覆完整，M–XL 尺碼。"
+    "title": "蕾絲邊中腰棉質三角褲 純棉雙層底襠",
+    "description": "中腰女三角褲，側邊蕾絲點綴、純棉雙層底襠，M–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 23,
+   "totalInventory": 32,
    "metafields": {
-    "subtitle": "高腰｜蕾絲邊｜純棉雙層底襠",
+    "subtitle": "中腰｜蕾絲邊｜純棉雙層底襠",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "高彈力貼合彈性腰帶：彈力持久不易鬆弛，溫柔貼合身型不勒腰",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "中腰剪裁：腰線位於中腰位置，適合日常內搭。",
+     "蕾絲邊細節：蕾絲邊為簡單褲型添上裝飾線條。",
+     "雙層棉質底襠：襠部採雙層棉質設計，作為日常替換選擇。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -1195,6 +1181,9 @@
      "elasticity": "高彈力 (High)",
      "breathability": "極佳 (Breathable)"
     },
+    "care_specs": {
+     "texture": "主布：棉 96.6%、彈性纖維 3.4%；蕾絲：尼龍 84.7%、彈性纖維 15.3%；底襠：棉 100%"
+    },
     "care_instructions": [
      "建議使用 30°C 以下冷水手洗或放入細網洗衣袋機洗，保護彈性面料。",
      "請置於陰涼通風處懸掛晾乾，避免長時間烈日曝曬與高溫烘乾。",
@@ -1203,41 +1192,37 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16271033.jpg?v=1788256814"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "中腰剪裁，側腰蕾絲拼接",
+      "description": "腰線位於中腰位置；側腰拼接花紋蕾絲，腰邊帶有波浪輪廓。正面實照可比較蕾絲分布與褲口大小，尺寸請依腰臀圍挑選。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_0795954c-f363-449f-a734-04bbaa5c2926.jpg?v=1792266990"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_162710_b7b37f42-6e51-4bfc-952e-e3461c225562.jpg?v=1788773982"
-     },
-     {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16271033_dcafd81a-a235-42fa-a3ec-a2a8e2aba5d4.jpg?v=1788773982"
+      "title": "中腰版型，整理每日內搭",
+      "description": "中腰褲型搭配日常衣著，依尺寸表選擇合適的尺寸。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811041820739.png",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_16271034_787bf4e5-ccab-4814-83c4-8c477807c24d.jpg?v=1788773982"
+      "title": "側腰蕾絲與波浪腰邊",
+      "description": "近看側腰花紋拼接、白色腰邊與中央蝴蝶結，呈現不同部位的收邊細節。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811041820739.png"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_16271035_efa9ecbc-73d6-416d-af6e-aab5c26d3e13.jpg?v=1788773982"
+      "title": "褲口小波浪，連接側邊蕾絲",
+      "description": "腿部開口以小波浪邊收尾，向側腰延伸後與花紋蕾絲拼接。腰頭、側腰與褲口使用不同的細節，搭配中腰三角輪廓。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811041820739-scallop-leg-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_0795954c-f363-449f-a734-04bbaa5c2926.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811041820739.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811041820739.png",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-06.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_162710_b7b37f42-6e51-4bfc-952e-e3461c225562.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16271033_dcafd81a-a235-42fa-a3ec-a2a8e2aba5d4.jpg",
@@ -1250,55 +1235,55 @@
      "title": "淺灰色 / M (40-50kg)",
      "availableForSale": true,
      "price": "67.0",
-     "compareAtPrice": "88.0"
+     "compareAtPrice": null
     },
     {
      "title": "淺灰色 / L (50-60kg)",
      "availableForSale": true,
      "price": "67.0",
-     "compareAtPrice": "88.0"
+     "compareAtPrice": null
     },
     {
      "title": "淺灰色 / XL (60-70kg)",
      "availableForSale": true,
      "price": "67.0",
-     "compareAtPrice": "88.0"
+     "compareAtPrice": null
     },
     {
      "title": "暗灰色 / M (40-50kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "67.0",
-     "compareAtPrice": "88.0"
+     "compareAtPrice": null
     },
     {
      "title": "暗灰色 / L (50-60kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "67.0",
-     "compareAtPrice": "88.0"
+     "compareAtPrice": null
     },
     {
      "title": "暗灰色 / XL (60-70kg)",
      "availableForSale": false,
      "price": "67.0",
-     "compareAtPrice": "88.0"
+     "compareAtPrice": null
     },
     {
      "title": "粉棕色 / M (40-50kg)",
      "availableForSale": true,
      "price": "67.0",
-     "compareAtPrice": "88.0"
+     "compareAtPrice": null
     },
     {
      "title": "粉棕色 / L (50-60kg)",
      "availableForSale": true,
      "price": "67.0",
-     "compareAtPrice": "88.0"
+     "compareAtPrice": null
     },
     {
      "title": "粉棕色 / XL (60-70kg)",
      "availableForSale": true,
      "price": "67.0",
-     "compareAtPrice": "88.0"
+     "compareAtPrice": null
     }
    ]
   },
@@ -1313,26 +1298,25 @@
     "冰絲內褲",
     "女生內褲",
     "無痕內褲",
-    "純棉檔",
     "舒適穿著"
    ],
    "category": {
     "id": "aa-1-6-11-3",
-    "name": "Briefs"
+    "name": "三角褲"
    },
    "seo": {
-    "title": "冰絲無痕中腰三角褲 無痕切邊 涼感",
-    "description": "中腰冰絲女三角褲，無痕切邊貼身不留痕，觸感涼爽，M–XL（至 77.5 kg）。"
+    "title": "冰絲無痕中腰三角褲 無痕切邊 平滑布面",
+    "description": "中腰冰絲女三角褲，無痕切邊、布面平滑，適合搭配日常褲裝，M–XL 尺碼（40–77.5 kg）。"
    },
    "availableForSale": true,
-   "totalInventory": 37,
+   "totalInventory": 112,
    "metafields": {
     "subtitle": "中腰｜冰絲無痕切邊｜M–XL（至 77.5 kg）",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "超薄無痕熱壓收邊：穿著緊身瑜珈褲或洋裝依然平整隱形，杜絕尷尬夾臀",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "中腰剪裁：中腰三角褲型，適合搭配日常褲裝。",
+     "無痕切邊：以簡潔切邊呈現腰頭與褲口輪廓。",
+     "冰絲布面：平滑的布面外觀與觸感，提供 M 至 XL 尺寸。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -1383,6 +1367,9 @@
      "elasticity": "高彈力 (High)",
      "breathability": "極佳 (Breathable)"
     },
+    "care_specs": {
+     "texture": "主布：尼龍 90%、彈性纖維 10%；底襠：嫘縈（再生纖維）95%、彈性纖維 5%"
+    },
     "care_instructions": [
      "建議使用 30°C 以下冷水手洗或放入細網洗衣袋機洗，保護彈性面料。",
      "請置於陰涼通風處懸掛晾乾，避免長時間烈日曝曬與高溫烘乾。",
@@ -1391,191 +1378,195 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_1bd715a0-cc28-422b-a663-9bcbcc7bf1d2.jpg?v=1788773999"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "中腰版型搭配簡潔褲口",
+      "description": "中腰三角輪廓搭配平整的褲口邊緣，外側帶有小花圖樣。內側底襠另有布片與接縫，可透過內外兩面的照片確認結構，再依尺寸表挑選。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/07_3d574a5d-e705-473a-ae1c-34c01a4a5698.jpg?v=1792267016"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_6a21c35b-3d8c-4bf6-ad1a-e5b64d3bcce7.jpg?v=1788773998"
-     },
-     {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_e8fafaaf-bfa3-47a1-9e94-937dd7c6ed78.jpg?v=1788773999"
+      "title": "洗後晾乾，再整理收納",
+      "description": "溫和清洗後充分晾乾，依每日換穿需要整理不同顏色。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_6a21c35b-3d8c-4bf6-ad1a-e5b64d3bcce7.jpg?v=1788773998",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
+      "title": "俐落褲口與小花點綴",
+      "description": "近看褲口切邊與小花圖樣，呈現簡潔的中腰三角輪廓。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_1bd715a0-cc28-422b-a663-9bcbcc7bf1d2.jpg?v=1788773999"
+     },
+     {
+      "title": "內側底襠布片",
+      "description": "翻開內側可見底襠布片與周邊接縫，清洗後請充分晾乾。",
       "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_0f32e7c3-854d-468e-82c0-436b8d8b493d.jpg?v=1788773999"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_e5badd19-60f0-455b-b9e2-8017147ec5c3.jpg?v=1788773999"
+      "title": "中腰側片與平直腰邊",
+      "description": "從側腰近照可見平直腰邊與向下延伸的側片，布面以素色呈現。這款的小花位於外側，選購時可一起比較腰邊高度與褲口形狀。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811043393603-waist-side-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/07_3d574a5d-e705-473a-ae1c-34c01a4a5698.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-07.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_1bd715a0-cc28-422b-a663-9bcbcc7bf1d2.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_6a21c35b-3d8c-4bf6-ad1a-e5b64d3bcce7.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_e8fafaaf-bfa3-47a1-9e94-937dd7c6ed78.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_1bd715a0-cc28-422b-a663-9bcbcc7bf1d2.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_0f32e7c3-854d-468e-82c0-436b8d8b493d.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_e5badd19-60f0-455b-b9e2-8017147ec5c3.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-07.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_e8fafaaf-bfa3-47a1-9e94-937dd7c6ed78.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_e5badd19-60f0-455b-b9e2-8017147ec5c3.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811043393603-33.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811043393603-30.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811043393603-29.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811043393603-31.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811043393603-32.jpg"
    ],
    "variants": [
     {
      "title": "亮橘色 / M (40-52.5kg)",
      "availableForSale": true,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "亮橘色 / L (52.5-62.5kg)",
      "availableForSale": true,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "亮橘色 / XL (62.5-77.5kg)",
      "availableForSale": true,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "自然杏 / M (40-52.5kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "自然杏 / L (52.5-62.5kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "自然杏 / XL (62.5-77.5kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "薄荷綠 / M (40-52.5kg)",
      "availableForSale": true,
-     "price": "75.0",
-     "compareAtPrice": "100.0"
+     "price": "54.0",
+     "compareAtPrice": null
     },
     {
      "title": "薄荷綠 / L (52.5-62.5kg)",
      "availableForSale": true,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "薄荷綠 / XL (62.5-77.5kg)",
-     "availableForSale": false,
-     "price": "75.0",
-     "compareAtPrice": "100.0"
+     "availableForSale": true,
+     "price": "54.0",
+     "compareAtPrice": null
     },
     {
      "title": "柔豆沙 / M (40-52.5kg)",
      "availableForSale": true,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "柔豆沙 / L (52.5-62.5kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "柔豆沙 / XL (62.5-77.5kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "雪霧藍 / M (40-52.5kg)",
      "availableForSale": true,
-     "price": "75.0",
-     "compareAtPrice": "100.0"
+     "price": "54.0",
+     "compareAtPrice": null
     },
     {
      "title": "雪霧藍 / L (52.5-62.5kg)",
      "availableForSale": true,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "雪霧藍 / XL (62.5-77.5kg)",
-     "availableForSale": false,
-     "price": "75.0",
-     "compareAtPrice": "100.0"
+     "availableForSale": true,
+     "price": "54.0",
+     "compareAtPrice": null
     },
     {
      "title": "嫩粉色 / M (40-52.5kg)",
      "availableForSale": true,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "嫩粉色 / L (52.5-62.5kg)",
      "availableForSale": true,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     },
     {
      "title": "嫩粉色 / XL (62.5-77.5kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "54.0",
-     "compareAtPrice": "100.0"
+     "compareAtPrice": null
     }
    ]
   },
   {
    "id": "7811049881667",
    "handle": "純棉高腰無縫印花女內褲-透氣親膚包臀三角褲-含大尺碼",
-   "title": "純棉高腰舒適內褲",
+   "title": "棉質高腰舒適內褲",
    "productType": "舒適穿著",
    "vendor": "My Store 7",
    "tags": [
     "印花內褲",
     "女內褲",
     "女生內褲",
+    "棉質內褲",
     "無縫內褲",
-    "純棉內褲",
     "舒適穿著",
     "高腰內褲"
    ],
    "category": {
     "id": "aa-1-6-11-3",
-    "name": "Briefs"
+    "name": "三角褲"
    },
    "seo": {
-    "title": "純棉高腰舒適內褲 無縫 素色與印花",
-    "description": "高腰純棉女內褲，無縫剪裁包覆舒適，素色與印花多款，M–XL 尺碼。"
+    "title": "棉質高腰舒適內褲 無縫 素色與印花",
+    "description": "高腰棉質女內褲，無縫剪裁包覆舒適，素色與印花多款，M–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 36,
+   "totalInventory": 33,
    "metafields": {
-    "subtitle": "高腰｜純棉無縫｜素色與印花",
+    "subtitle": "高腰｜棉質無縫｜素色與印花",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "高彈力貼合彈性腰帶：彈力持久不易鬆弛，溫柔貼合身型不勒腰",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "高腰包覆：較高的腰線增加腹部覆蓋範圍。",
+     "素色與印花：依喜好選擇素色或印花，為每天的內搭做變化。",
+     "日常內搭：可依腰圍與臀圍，對照尺寸表挑選合適尺寸。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -1612,6 +1603,9 @@
      "elasticity": "高彈力 (High)",
      "breathability": "極佳 (Breathable)"
     },
+    "care_specs": {
+     "texture": "主布：棉 95%、彈性纖維 5%；底襠：棉 100%"
+    },
     "care_instructions": [
      "建議使用 30°C 以下冷水手洗或放入細網洗衣袋機洗，保護彈性面料。",
      "請置於陰涼通風處懸掛晾乾，避免長時間烈日曝曬與高溫烘乾。",
@@ -1620,41 +1614,44 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_7afd969a-62c2-4c7f-9f8f-c84ba92641f0.jpg?v=1788774010"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "高腰與寬腰頭，覆蓋腹部",
+      "description": "高腰剪裁搭配寬腰頭，增加腹部的覆蓋範圍。腰頭與主體的接縫可由細節圖查看；選購時請依腰臀圍對照尺寸，並保留日常活動所需的穿著空間。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/08.jpg?v=1792267059"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_e87999f2-a99f-4bcd-9d8f-4dc9131168f2.jpg?v=1788774010"
+      "kind": "feature",
+      "badge": "特色 02",
+      "title": "後側包覆，從穿著角度比較",
+      "description": "後側穿著照呈現高腰腰線、側片高度及後片覆蓋位置。與正面外觀一起查看，較容易判斷是否符合自己偏好的包覆程度；實際位置會隨身形與尺寸不同。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788248732541_154618_236d6fe1-110e-4159-a4e2-ed50e687f914.jpg?v=1788774010"
      },
      {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_65db80e5-4382-4e9f-8091-c29bfa38e6a2.jpg?v=1788774010"
+      "title": "高腰內搭，旅行也好整理",
+      "description": "出門前將替換內搭分開收好，高腰剪裁增加腹部包覆範圍。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811049881667.png",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_15392715.jpg?v=1788774012"
+      "title": "寬腰頭與接縫",
+      "description": "實品近照可見寬腰頭、布面與腰部接縫，選購時請依尺寸表挑選。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-actual-7811049881667.png"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_15392715.jpg?v=1788256735"
+      "title": "褲口與中央布片交界",
+      "description": "淺色實品讓腿部開口及中央布片的接縫更容易辨認，與黑色款的寬腰頭近照互相補充。依腰臀圍選擇尺寸，避免褲口過緊。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811049881667-leg-junction-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/08.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811049881667.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-actual-7811049881667.png",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-08.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788248732541_154618_236d6fe1-110e-4159-a4e2-ed50e687f914.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_15392714_161932_44c5db8b-f099-4232-ab3a-83a5ad10914a.jpg",
@@ -1665,88 +1662,88 @@
    "variants": [
     {
      "title": "極雅黑 / M (40-50kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "66.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "極雅黑 / L (50-60kg)",
      "availableForSale": true,
      "price": "66.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "極雅黑 / XL (60-70kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "66.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "雪紗白 / M (40-50kg)",
      "availableForSale": true,
      "price": "66.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "雪紗白 / L (50-60kg)",
      "availableForSale": true,
-     "price": "86.0",
-     "compareAtPrice": "120.0"
+     "price": "66.0",
+     "compareAtPrice": null
     },
     {
      "title": "雪紗白 / XL (60-70kg)",
      "availableForSale": true,
      "price": "66.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "藍白花 / M (40-50kg)",
      "availableForSale": true,
      "price": "66.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "藍白花 / L (50-60kg)",
      "availableForSale": true,
      "price": "66.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "藍白花 / XL (60-70kg)",
      "availableForSale": true,
-     "price": "86.0",
-     "compareAtPrice": "120.0"
+     "price": "66.0",
+     "compareAtPrice": null
     },
     {
      "title": "白粉花 / M (40-50kg)",
      "availableForSale": true,
      "price": "66.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "白粉花 / L (50-60kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "66.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "白粉花 / XL (60-70kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "66.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     }
    ]
   },
   {
    "id": "7811057942595",
    "handle": "純棉高腰防漏生理內褲-加長加寬衛生褲-暖宮安全褲-含大尺碼",
-   "title": "純棉高腰防漏生理褲",
+   "title": "棉質高腰防漏生理褲",
    "productType": "舒適穿著",
    "vendor": "My Store 7",
    "tags": [
     "安全褲",
+    "棉質內褲",
     "生理內褲",
-    "純棉內褲",
     "舒適穿著",
     "衛生褲",
     "防漏內褲",
@@ -1754,21 +1751,21 @@
    ],
    "category": {
     "id": "aa-1-6-11-5",
-    "name": "Period Underwear"
+    "name": "生理褲"
    },
    "seo": {
-    "title": "純棉高腰防漏生理褲 前後加長防漏層",
-    "description": "高腰純棉生理褲，前後加長防漏層，經期與夜間穿著，L–XXL 尺碼。"
+    "title": "棉質高腰防漏生理褲 前後加長防漏層 搭配衛生棉使用",
+    "description": "高腰棉質生理褲，前後加長防漏層，經期與夜間穿著，L–XXL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 40,
+   "totalInventory": 43,
    "metafields": {
     "subtitle": "高腰｜前後加長防漏層｜L–XXL",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "高彈力貼合彈性腰帶：彈力持久不易鬆弛，溫柔貼合身型不勒腰",
-     "加長加寬防漏防護層：前進後延加大吸收防護區，安心翻滾不怕外漏",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "高腰褲型：較高的腰線增加腹部覆蓋範圍，作為生理期間的內搭選擇。",
+     "前後加長防漏層：前後加長的防漏層設計，請搭配適合的生理用品使用。",
+     "L 至 XXL：依腰圍與臀圍選擇尺寸，並隨流量與穿著狀況適時更換。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -1833,6 +1830,9 @@
      "elasticity": "高彈力 (High)",
      "breathability": "極佳 (Breathable)"
     },
+    "care_specs": {
+     "texture": "主布：棉 95%、彈性纖維 5%；底襠：棉 100%（中層為防漏層）"
+    },
     "care_instructions": [
      "建議使用 30°C 以下冷水手洗或放入細網洗衣袋機洗，保護彈性面料。",
      "請置於陰涼通風處懸掛晾乾，避免長時間烈日曝曬與高溫烘乾。",
@@ -1841,127 +1841,128 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_abc55505-bcba-479a-bfcc-d194dc303c86.jpg?v=1788774042"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "高腰版型與向後延伸的內側布片",
+      "description": "高腰主體搭配向後片延伸的內側布片，接合位置可由內側特寫查看。生理期請搭配適合的生理用品，依流量與穿著狀況更換，不以內褲取代生理用品。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/09.jpg?v=1792267086"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_7b0252c7-a8a8-47f8-b5ce-298558515e31.jpg?v=1788774041"
-     },
-     {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_152118.jpg?v=1788256713"
+      "title": "備好生理期的日常替換",
+      "description": "搭配適合的生理用品使用，依流量與穿著狀況適時更換。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811057942595.png",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_cd81a67f-8332-4909-8aa3-1bd51a93d397.jpg?v=1788774044"
+      "title": "內側加長布片",
+      "description": "翻開內側可見延伸至後片的布片與接縫位置，搭配高腰剪裁使用。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/07_f48d000f-ee4a-4219-85e4-abc63ff07d10.jpg?v=1788774068"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_10b9288c-bcf3-47ae-8ff7-b82c9214a85f.jpg?v=1788774047"
+      "title": "寬腰段與主體的接縫",
+      "description": "高腰上方保留一段較寬的腰部布面，下緣接合主體。近照同時呈現腰段高度與腿部開口，便於和一般中腰款比較。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811057942595-wide-waist-original-20261025.jpg"
+     },
+     {
+      "title": "加長內片的邊緣車縫",
+      "description": "內側淺灰布片沿邊緣與深色主體接合，特寫可查看布片邊界與縫線。生理期請搭配適合的生理用品，依流量與穿著狀況更換。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811057942595-rear-panel-seam-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/09.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811057942595.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/07_f48d000f-ee4a-4219-85e4-abc63ff07d10.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-09.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/Gemini_Generated_Image_inl91yinl91yinl9_53bda291-dc4e-4c1b-bbc3-112cf171e1e8.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/Gemini_Generated_Image_k2vi5zk2vi5zk2vi_0103fd25-27a8-47ce-a7da-df26f1a42fa9.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_abc55505-bcba-479a-bfcc-d194dc303c86.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_7b0252c7-a8a8-47f8-b5ce-298558515e31.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_1521175_c93501ab-a17c-45f3-9904-06acbdd47361.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_1521175_c93501ab-a17c-45f3-9904-06acbdd47361.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811057942595-41.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811057942595-39.jpg"
    ],
    "variants": [
     {
      "title": "灰藍 / L (45-55kg)",
      "availableForSale": true,
      "price": "69.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "灰藍 / XL (55-62.5kg)",
      "availableForSale": true,
      "price": "69.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "灰藍 / XXL (62.5-70kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "69.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "混灰花 / L (45-55kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "69.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "混灰花 / XL (55-62.5kg)",
      "availableForSale": true,
      "price": "69.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "混灰花 / XXL (62.5-70kg)",
      "availableForSale": true,
      "price": "69.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "極雅黑 / L (45-55kg)",
      "availableForSale": true,
-     "price": "73.0",
-     "compareAtPrice": "120.0"
+     "price": "69.0",
+     "compareAtPrice": null
     },
     {
      "title": "極雅黑 / XL (55-62.5kg)",
      "availableForSale": true,
      "price": "69.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "極雅黑 / XXL (62.5-70kg)",
      "availableForSale": true,
      "price": "69.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "煙粉 / L (45-55kg)",
      "availableForSale": true,
      "price": "69.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "煙粉 / XL (55-62.5kg)",
      "availableForSale": true,
      "price": "69.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     },
     {
      "title": "煙粉 / XXL (62.5-70kg)",
      "availableForSale": true,
      "price": "69.0",
-     "compareAtPrice": "120.0"
+     "compareAtPrice": null
     }
    ]
   },
   {
    "id": "7811130785859",
    "handle": "rouxu-7811130785859",
-   "title": "MEDION 乳酸菌私密保濕凝膠",
+   "title": "MEDION 女性私密護理凝膠",
    "productType": "女性護理",
    "vendor": "MEDION",
    "tags": [
@@ -1974,14 +1975,14 @@
    ],
    "category": {
     "id": "hb-3-8-8",
-    "name": "Feminine Moisturizers & Oils"
+    "name": "女性保濕及油品"
    },
    "seo": {
-    "title": "MEDION 乳酸菌私密保濕凝膠 單支 1.8 g",
+    "title": "MEDION 女性私密護理凝膠 單支 1.8 g",
     "description": "韓國製 MEDION Lacto Remedy 私密保濕凝膠，含乳酸桿菌發酵溶胞產物與植物萃取，pH 平衡、不含甘油，單支拋棄式推管，限外陰部使用。"
    },
    "availableForSale": true,
-   "totalInventory": 2040,
+   "totalInventory": 1033,
    "metafields": {
     "subtitle": "韓國製造｜乳酸桿菌發酵溶胞產物＋植物萃取｜不含甘油",
     "highlights": [
@@ -2014,54 +2015,39 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "三種發酵溶胞產物",
-      "description": "含乳酸桿菌、雙歧桿菌與乳酸乳球菌三種發酵溶胞產物，搭配玻尿酸鈉，幫助外陰部敏感肌膚保持濕潤。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_4ba5441d-cd6f-41b5-a9b6-1e7772c73880.jpg?v=1788773686"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "三種發酵溶胞產物，搭配保濕成分",
+      "description": "含乳酸桿菌、雙歧桿菌與乳酸乳球菌三種發酵溶胞產物，搭配玻尿酸鈉與植物萃取，幫助外陰部肌膚保持濕潤。不含甘油的凝膠質地，販售規格為單支 1.8 g；僅供外部使用，不可用於陰道內。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811130785859-main-20261024.jpg?v=1792800780"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "pH 平衡・不含甘油",
-      "description": "原廠標示 pH 平衡、不含甘油的凝膠配方，含綠茶、艾草葉、積雪草、茶樹、母菊花等植物萃取。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_539705bb-1175-43a9-88e1-1f0f4108ad56.jpg?v=1788773686"
-     },
-     {
-      "badge": "PACK 03",
-      "title": "單支包裝・用完即丟",
-      "description": "每支獨立包裝並附拋棄式推管，開封後立即使用，出差旅行放進包包也方便。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_098f498f-fb8a-4bcf-8a84-b55cac57aeb5.jpg?v=1788773686"
+      "title": "單支取用的日常保養",
+      "description": "單支 1.8 g 規格，使用前請依商品包裝上的使用說明操作。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811130785859-scene-fit-20261024.jpg?v=1792801913",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "包裝設計",
-      "title": "拋棄式推管・附保護蓋",
-      "description": "推管前端附保護蓋，取下即可使用；一次一支，不重複使用。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_d38fdfd3-e6c0-413b-b566-4467d99c4ec4.jpg?v=1788773686"
-     },
-     {
-      "category": "配方設計",
-      "title": "乳酸菌發酵成分＋植物萃取",
-      "description": "以乳酸桿菌發酵溶胞產物為主，搭配多種植物萃取與甘草酸二鉀；全成分未列香料。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_f8fea395-ff82-46e1-9733-28faee5121ec.jpg?v=1788773686"
+      "title": "管身前端與保護蓋",
+      "description": "放大實品管身前端與保護蓋，使用前請先閱讀隨附說明。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811130785859-detail-fit-20261024.jpg?v=1792801913"
      }
     ]
    },
    "images": [
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/10_a4e7319e-07cc-47f6-9794-f14474d0c899.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-10.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_4ba5441d-cd6f-41b5-a9b6-1e7772c73880.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_539705bb-1175-43a9-88e1-1f0f4108ad56.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_098f498f-fb8a-4bcf-8a84-b55cac57aeb5.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_d38fdfd3-e6c0-413b-b566-4467d99c4ec4.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_f8fea395-ff82-46e1-9733-28faee5121ec.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811130785859-main-20261024.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811130785859-scene-fit-20261024.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811130785859-detail-fit-20261024.jpg"
    ],
    "variants": [
     {
      "title": "單支 1.8 g",
      "availableForSale": true,
      "price": "99.0",
-     "compareAtPrice": "127.0"
+     "compareAtPrice": null
     }
    ]
   },
@@ -2081,21 +2067,21 @@
    ],
    "category": {
     "id": "hb-3-14-8",
-    "name": "Razors & Razor Blades"
+    "name": "手動刮鬍刀和刀片"
    },
    "seo": {
-    "title": "女性私密美體修整除毛刀 溫和安全防刮傷款",
-    "description": "女性專用私密美體除毛刀，微距安全刀網防刮傷，人體工學防滑手柄，敏感肌溫和修整首選。"
+    "title": "私密處除毛刀 比基尼線修整 護網刀頭",
+    "description": "比基尼線等外部毛髮修整用除毛刀，刀頭設有護網並附保護蓋，用後清潔晾乾即可收放。"
    },
    "availableForSale": true,
-   "totalInventory": 21,
+   "totalInventory": 6,
    "metafields": {
     "subtitle": "比基尼線修整｜安全護網刀頭｜附保護蓋",
     "highlights": [
-     "微距安全保護網：特殊安全網刃設計，貼合肌膚不傷表皮，避免刮傷泛紅",
-     "極致人體工學握柄：流線型防滑手柄，沐浴時濕手握持依然穩定順手",
-     "比基尼線小巧刀頭：精緻窄面刀頭，能靈巧穿梭修整各個細緻死角",
-     "透氣衛生保護套：附贈通風刀蓋，外出隨身攜帶乾淨衛生防誤觸"
+     "護網刀頭：刀頭設有護網，使用前請確認完整並依隨附說明操作。",
+     "比基尼線修整：用於外部毛髮修整，請避開傷口與黏膜。",
+     "附保護蓋：用後清潔並充分晾乾，再蓋回保護蓋收放。",
+     "依使用與清潔說明保養，使用後保持乾燥。"
     ],
     "fit_guide": {
      "fit": "美體修整專用 (Body Trimmer)",
@@ -2104,12 +2090,9 @@
      "breathability": "防水易清洗 (Washable)"
     },
     "care_specs": {
-     "volume": "單支裝 (附防護收納蓋)",
-     "texture": "不鏽鋼微距安全刀片 / ABS 親膚防滑握柄",
-     "application": "女性比基尼線、腋下及全身細部毛髮修整",
-     "origin": "韓國原裝品質監製",
-     "ingredients": "優質不鏽鋼刀刃、親膚潤滑條、環保 ABS 樹脂",
-     "shelf_life": "正常使用下建議每 2~3 個月定期更換以維持最佳衛生"
+     "volume": "單支裝，附保護蓋",
+     "application": "比基尼線等外部毛髮修整，避開傷口與黏膜",
+     "shelf_life": "刀片鈍化、鏽蝕或刀頭破損時請更換。"
     },
     "care_instructions": [
      "使用前建議先以溫水或沐浴慕斯軟化毛髮，順著毛髮生長方向輕柔修刮。",
@@ -2119,45 +2102,35 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "SAFETY 01",
-      "title": "微距安全防護刃・告別刮傷刺痛感",
-      "description": "細密保護網阻隔刀刃與肌膚直接摩擦，即使新手使用也能安心順暢剃除。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246307754_829041d0-f301-4cd7-8743-bf3ab94a367c.jpg?v=1788774079"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "刀頭護網與握柄，分別查看修整部位",
+      "description": "刀片前方帶有可見的間隔與護網，握柄連接刀頭。使用前請確認刀頭完整，依隨附說明操作；護網不代表不會刮傷，請避免在破損或不適肌膚上使用。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/11.jpg?v=1792267194"
      },
      {
-      "badge": "ERGONOMIC 02",
-      "title": "小巧窄頭剪裁・靈活修整細部輪廓",
-      "description": "專為女性私密生理曲線設計的小刀頭，輕鬆處理邊緣與死角毛髮。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246307754.jpg?v=1788256676"
-     },
-     {
-      "badge": "HYGIENE 03",
-      "title": "通風透氣保護套・外出隨行乾淨衛生",
-      "description": "瀝水孔刀蓋設計防止水氣積聚滋生細菌，差旅旅行化妝包中必備良伴。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246312451.jpg?v=1788256676"
+      "title": "外部毛髮的日常修整",
+      "description": "依附隨說明操作，使用前確認刀頭完整，使用後清潔並晾乾收納。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246316576_bb3404ab-593c-4485-ae67-add1075b530e.jpg?v=1788774079",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "刀頭工藝",
-      "title": "微距防刮不鏽鋼網刃・極致溫和親膚",
-      "description": "精密沖壓防護鋼網，兼顧極致鋒利與肌膚安全，剃後肌膚平整光滑。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246316576.jpg?v=1788256676"
-     },
-     {
-      "category": "手柄工藝",
-      "title": "親膚磨砂防滑握持・濕水不滑脫",
-      "description": "符合拇指施力點的立體凹槽設計，操作輕柔穩定，力道掌控隨心所欲。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/candidate_13_clean_1024.jpg?v=1788782799"
+      "title": "刀頭與護網近看",
+      "description": "放大實品刀頭，可見刀片前方的間隔與護網結構。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-blade-7811151855683.png"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/11.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246316576_bb3404ab-593c-4485-ae67-add1075b530e.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-blade-7811151855683.png",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-11.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246307754_829041d0-f301-4cd7-8743-bf3ab94a367c.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246312451_5f99c394-91b3-4d34-a0c7-7b83d8979f3f.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246316576_bb3404ab-593c-4485-ae67-add1075b530e.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788246324155_73e62813-4be5-401e-93aa-18faaea7ad5a.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/candidate_13_clean_1024.jpg"
    ],
@@ -2186,21 +2159,21 @@
    ],
    "category": {
     "id": "hg-10-9-18-1",
-    "name": "Laundry Wash Bags"
+    "name": "洗衣袋"
    },
    "seo": {
-    "title": "精緻內著專用清洗護衣袋 立體防變形保護網",
-    "description": "內衣專用立體洗衣袋，加厚細密網布防變形防勾紗，隱藏拉鍊保護衣物與洗衣機。"
+    "title": "內衣洗衣袋 立體網布 拉鍊保護套",
+    "description": "立體網布內衣洗衣袋，附支撐結構與拉鍊保護套，分開清洗內衣更方便，藍邊、灰邊兩款。"
    },
    "availableForSale": true,
-   "totalInventory": 4,
+   "totalInventory": 13,
    "metafields": {
-    "subtitle": "立體防變形支架 | 加厚加密蜂巢網布 | 隱藏自鎖防勾拉鍊",
+    "subtitle": "立體袋身｜網布設計｜拉鍊保護套",
     "highlights": [
-     "立體雙層防擠壓骨架：頂部與底部支撐結構，機洗時防止罩杯凹陷變形",
-     "三層加厚蜂巢微孔網：透水性極佳且能阻絕棉絮，保護細緻蕾絲面料",
-     "隱藏式彈性拉鍊套：拉鍊頭可完美收納隱藏，防止機洗時勾破其他衣物",
-     "大容量寬口取放設計：一次可收納 1~2 件內著，居家洗衣與旅行收納皆宜"
+     "立體袋身：網布袋身搭配支撐結構，方便分開放置內衣。",
+     "網布設計：洗滌前先確認衣物洗標，裝入時保留空間。",
+     "拉鍊保護套：拉上拉鍊後將拉鍊頭收進保護套，再依衣物洗標選擇洗程。",
+     "依使用與清潔說明保養，使用後保持乾燥。"
     ],
     "fit_guide": {
      "fit": "立體內著專用 (Intimate Laundry Bag)",
@@ -2209,12 +2182,10 @@
      "breathability": "極佳水流循環 (High Permeability)"
     },
     "care_specs": {
-     "volume": "標準單個裝 (約 16cm x 18cm)",
-     "texture": "加厚聚酯纖維蜂巢網布 / 彈性防護骨架",
-     "application": "精緻蕾絲內衣、無痕內衣、細肩帶睡衣機洗保護",
-     "origin": "優質嚴選監製",
-     "ingredients": "高密度聚酯纖維、環保 PP 支撐環、尼龍耐磨拉鍊",
-     "shelf_life": "定期清洗晾乾，建議每 6~12 個月視磨損情況更換"
+     "volume": "單個裝",
+     "texture": "網布袋身搭配支撐結構",
+     "application": "適合機洗的內衣與貼身衣物；請先確認衣物洗標",
+     "shelf_life": "使用後晾乾；如網布、拉鍊或支撐結構破損，請更換。"
     },
     "care_instructions": [
      "將內衣依罩杯形狀放入洗衣袋內，扣好排扣避免刮傷。",
@@ -2224,52 +2195,49 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "立體骨架保護罩杯・告別鋼圈扭曲凹陷",
-      "description": "專為內衣胸型打造的支撐結構，承受滾筒擠壓依然維持挺拔立體輪廓。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_165158_0a5f5165-8def-4de2-b893-348470c956b0.jpg?v=1788774094"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "拉鍊封口，讓貼身衣物分袋清洗",
+      "description": "以網布袋身容納衣物，拉鍊用於關閉袋口。放入衣物後確認拉鍊閉合，再依衣物洗標選擇洗程；洗後將衣物取出，袋身也需晾乾再收納。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/12_d6d4b51c-f78c-4f44-a209-f50f56a26f19.jpg?v=1792267221"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "加厚多層蜂巢網布・水流穿透去污力佳",
-      "description": "細密微孔讓水流與洗劑順暢對流，徹底洗淨同時防止蕾絲起毛勾紗。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_16515844.jpg?v=1788256956"
+      "title": "貼身衣物，分袋清洗",
+      "description": "將衣物放入袋內並拉好拉鍊，再依衣物洗標選擇洗程。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_16515843_689d84bf-c08b-4876-818a-3ceec014bb15.jpg?v=1788774094",
+      "kind": "usage",
+      "badge": "情境 01"
      },
      {
-      "badge": "DETAIL 03",
-      "title": "自鎖安全隱藏拉鍊・絕不勾傷昂貴衣物",
-      "description": "精緻橡膠彈力護套完整包覆金屬拉鍊頭，洗衣槽旋轉運轉安心無虞。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_16515842_cc71f089-1a23-46db-9c0b-2a0cbaa237ae.jpg?v=1788774094"
+      "title": "洗後通風晾乾",
+      "description": "取出洗好的衣物，護衣袋也請攤開或懸掛至乾燥再收納。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c7e55d3c-460d-4160-83a4-0d50e654cebc.jpg?v=1788774094",
+      "kind": "usage",
+      "badge": "情境 02"
      }
     ],
     "craft_details": [
      {
-      "category": "網布工藝",
-      "title": "高耐磨三層立體織造・耐扯耐機洗",
-      "description": "高拉力聚酯纖維編織，洗後不易鬆弛脆化，長期守護昂貴奢華內著。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_16515843_689d84bf-c08b-4876-818a-3ceec014bb15.jpg?v=1788774094"
-     },
-     {
-      "category": "拉鍊工藝",
-      "title": "隱藏式自鎖拉頭・洗滌時不易脫開",
-      "description": "隱藏式拉鍊咬合緊密，洗滌時不易脫開，防止衣物甩出洗衣袋。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_165158.jpg?v=1788256956"
+      "title": "拉鍊與網布接合處",
+      "description": "實品特寫放大拉鍊頭、鏈齒與網布收邊，使用前請確認已妥善閉合。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811152674883-detail-20261024.jpg?v=1792800780"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/12_d6d4b51c-f78c-4f44-a209-f50f56a26f19.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_16515843_689d84bf-c08b-4876-818a-3ceec014bb15.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c7e55d3c-460d-4160-83a4-0d50e654cebc.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811152674883-detail-20261024.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-12.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_165158_0a5f5165-8def-4de2-b893-348470c956b0.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_16515842_cc71f089-1a23-46db-9c0b-2a0cbaa237ae.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_16515843_689d84bf-c08b-4876-818a-3ceec014bb15.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c7e55d3c-460d-4160-83a4-0d50e654cebc.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_16515844_3ace9d85-344b-4e78-ba68-b00b51b54a38.jpg"
    ],
    "variants": [
     {
      "title": "夢幻藍誘（藍邊）",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "33.0",
      "compareAtPrice": null
     },
@@ -2284,33 +2252,32 @@
   {
    "id": "7811155198019",
    "handle": "rouxu-7811155198019",
-   "title": "舒適純棉透氣內褲",
+   "title": "舒適透氣內褲",
    "productType": "舒適穿著",
    "vendor": "My Store 7",
    "tags": [
     "半露臀",
     "女性內著",
     "提臀美型",
-    "純棉底襠",
     "舒適穿著"
    ],
    "category": {
     "id": "aa-1-6-11-3",
-    "name": "Briefs"
+    "name": "三角褲"
    },
    "seo": {
-    "title": "字母寬腰頭女內褲 純棉雙層底襠",
-    "description": "字母寬腰頭女內褲，純棉雙層底襠，單一尺寸 M（40–55 kg）。"
+    "title": "字母寬腰頭女內褲 雙層底襠",
+    "description": "字母寬腰頭女內褲，雙層底襠，單一尺寸 M（40–55 kg）。"
    },
    "availableForSale": false,
    "totalInventory": 0,
    "metafields": {
-    "subtitle": "字母寬腰頭｜純棉雙層底襠｜單一尺寸 M（40–55 kg）",
+    "subtitle": "字母寬腰頭｜雙層底襠｜單一尺寸 M（40–55 kg）",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "高彈力貼合彈性腰帶：彈力持久不易鬆弛，溫柔貼合身型不勒腰",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "字母寬腰頭：字母圖樣搭配寬腰頭，為日常內搭加入細節。",
+     "雙層底襠：襠部採雙層設計，方便日常替換穿著。",
+     "單一尺寸 M：選購前請對照平量尺寸，確認適合自己的腰圍與臀圍。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -2343,47 +2310,50 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_05_0b06eb06-a2c5-4891-9e22-f1395e2a4e83.jpg?v=1788774117"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "素色三角褲型，搭配字母寬腰頭",
+      "description": "寬腰頭帶有字母圖樣，與素色褲身形成配色。完整外觀可比較腰線與褲口，近照則可查看織帶和布面的接合位置；尺寸以腰臀圍為選購依據。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/13.jpg?v=1792267253"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_5726ddb9-eada-489d-98fd-8c076dfa805c.jpg?v=1788774116"
-     },
-     {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_b8715399-dc6b-423a-afd5-add08ce5d3db.jpg?v=1788774117"
+      "title": "色彩內搭，整理每天的換穿",
+      "description": "字母腰頭搭配素色三角褲型，依衣著與穿著習慣選擇。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_c8471f50-a554-46ab-925c-f12ee4d6a779.jpg?v=1788774117",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_c8471f50-a554-46ab-925c-f12ee4d6a779.jpg?v=1788774117"
+      "title": "字母寬腰頭",
+      "description": "放大腰頭字母、織帶與布面接合處，清楚呈現配色與車縫。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811155198019.png"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_bde72b2d-58df-433a-af03-67ced1179bda.jpg?v=1788774117"
+      "title": "側片接縫與褲口包邊",
+      "description": "側腰保留一段素色布面，接縫向褲口延伸；腿部開口另以窄邊收尾。這些部位與字母寬腰頭分開呈現，方便確認整件的收邊方式。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811155198019-side-seam-original-20261025.jpg"
+     },
+     {
+      "title": "中央布片與兩側弧線",
+      "description": "正面下方可見中央布片與左右褲口交會的縫線，弧線由兩側向中央集中。與側片近照一起查看，可比較不同部位的接合方式。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811155198019-front-junction-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/13.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_c8471f50-a554-46ab-925c-f12ee4d6a779.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811155198019.png",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-13.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_05_0b06eb06-a2c5-4891-9e22-f1395e2a4e83.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_5726ddb9-eada-489d-98fd-8c076dfa805c.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_b8715399-dc6b-423a-afd5-add08ce5d3db.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_c8471f50-a554-46ab-925c-f12ee4d6a779.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_bde72b2d-58df-433a-af03-67ced1179bda.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_bde72b2d-58df-433a-af03-67ced1179bda.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811155198019-42.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811155198019-43.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811155198019-44.jpg"
    ],
    "variants": [
     {
@@ -2428,21 +2398,21 @@
    ],
    "category": {
     "id": "aa-1-6-11-3",
-    "name": "Briefs"
+    "name": "三角褲"
    },
    "seo": {
-    "title": "隱形中腰無痕女內著 親膚透氣雙層底襠包臀款",
-    "description": "隱形中腰無痕女內褲，純棉雙層透氣底襠，立體包臀無勒痕，日常舒適穿著推薦。"
+    "title": "隱形中腰無痕內褲 熱壓切邊 雙層底襠",
+    "description": "中腰女三角褲，無痕熱壓切邊、雙層底襠，線條簡潔適合搭配褲裝，M–XL 尺碼（40–70 kg）。"
    },
    "availableForSale": true,
-   "totalInventory": 52,
+   "totalInventory": 151,
    "metafields": {
     "subtitle": "中腰｜無痕熱壓切邊｜雙層底襠",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "超薄無痕熱壓收邊：穿著緊身瑜珈褲或洋裝依然平整隱形，杜絕尷尬夾臀",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "中腰剪裁：中腰三角褲型，適合搭配日常褲裝。",
+     "無痕熱壓切邊：腰頭與褲口採熱壓切邊，呈現簡潔的邊緣線條。",
+     "雙層底襠：襠部採雙層設計，清洗後請充分晾乾。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -2500,6 +2470,9 @@
      "elasticity": "高彈力 (High)",
      "breathability": "極佳 (Breathable)"
     },
+    "care_specs": {
+     "texture": "主布：尼龍 62.6%、彈性纖維 37.4%；底襠：嫘縈 86.5%、蠶絲 5.7%、彈性纖維 5.1%、尼龍 2.7%"
+    },
     "care_instructions": [
      "建議使用 30°C 以下冷水手洗或放入細網洗衣袋機洗，保護彈性面料。",
      "請置於陰涼通風處懸掛晾乾，避免長時間烈日曝曬與高溫烘乾。",
@@ -2508,52 +2481,53 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-15.jpg?v=1792306170"
-     },
-     {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "中腰三角輪廓，平整邊緣收尾",
+      "description": "中腰版型搭配弧形褲口，側腰與褲口呈現平整邊緣。可依外層衣物與習慣的包覆程度挑選，並用尺寸表確認腰臀圍。",
       "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/15.jpg?v=1792267377"
      },
      {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-15.jpg?v=1792306170"
+      "title": "日常褲裝的簡約內搭",
+      "description": "中腰三角版型搭配簡潔邊緣，換穿時依腰臀圍挑選尺寸。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811204743235.png",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/15.jpg?v=1792267377"
+      "title": "平整切邊與側腰",
+      "description": "近看側腰及褲口弧線，呈現平整布面與邊緣細節。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811204743235.png"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-15.jpg?v=1792306170"
+      "title": "較寬側片，銜接弧形褲口",
+      "description": "側腰至腿部開口之間保留較寬的側片，外觀以連續素色布面為主。近照可比較側片、褲口弧線與中央布面的連接，依習慣的包覆範圍挑選尺寸。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811204743235-waist-side-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/15.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811204743235.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811204743235.png",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-15.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_e4a83323-9dee-47e8-8a9d-4174f3bb338a.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_17322653_ada6afcd-54fa-4d8e-80a8-1a642b990144.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_173226_4bbd2237-1a0b-4652-b6a5-ab7769af0925.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_77defcb8-c558-40cb-9a3c-1d0343ec8943.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_77defcb8-c558-40cb-9a3c-1d0343ec8943.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811204743235-56.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811204743235-50.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811204743235-52.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811204743235-46.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811204743235-54.jpg"
    ],
    "variants": [
     {
      "title": "[款式一] 隱形中腰無痕內褲-翠綠幽夢,M（40-49kg）",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "54.0",
      "compareAtPrice": null
     },
@@ -2565,19 +2539,19 @@
     },
     {
      "title": "[款式一] 隱形中腰無痕內褲-翠綠幽夢,XL（56-70kg）",
-     "availableForSale": false,
-     "price": "54.0",
-     "compareAtPrice": null
-    },
-    {
-     "title": "[款式一] 隱形中腰無痕內褲-絲膚魅影,XL（56-70kg）",
      "availableForSale": true,
      "price": "54.0",
      "compareAtPrice": null
     },
     {
-     "title": "[款式一] 隱形中腰無痕內褲-咖啡色,XL（56-70kg）",
+     "title": "[款式一] 隱形中腰無痕內褲-絲膚魅影,XL（56-70kg）",
      "availableForSale": false,
+     "price": "54.0",
+     "compareAtPrice": null
+    },
+    {
+     "title": "[款式一] 隱形中腰無痕內褲-咖啡色,XL（56-70kg）",
+     "availableForSale": true,
      "price": "54.0",
      "compareAtPrice": null
     },
@@ -2607,7 +2581,7 @@
     },
     {
      "title": "[款式一] 隱形中腰無痕內褲-黑羽優雅,XL（56-70kg）",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "54.0",
      "compareAtPrice": null
     },
@@ -2625,13 +2599,13 @@
     },
     {
      "title": "[款式一] 隱形中腰無痕內褲-純白嬌媚,XL（56-70kg）",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "54.0",
      "compareAtPrice": null
     },
     {
      "title": "[款式一] 隱形中腰無痕內褲-絲膚魅影,M（40-49kg）",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "54.0",
      "compareAtPrice": null
     },
@@ -2677,21 +2651,21 @@
    ],
    "category": {
     "id": "aa-1-6-11-3",
-    "name": "Briefs"
+    "name": "三角褲"
    },
    "seo": {
-    "title": "冰絲無痕波浪邊三角褲 單一尺寸 貼身透氣",
-    "description": "冰絲無痕波浪切邊三角褲，單一尺寸，貼身不留痕，適合緊身褲裝與日常穿搭。"
+    "title": "冰絲無痕波浪邊三角褲 波浪切邊 單一尺寸",
+    "description": "冰絲女三角褲，無痕波浪切邊，簡潔中帶一點細節，單一尺寸、六色可選，選購前請看尺寸表。"
    },
    "availableForSale": true,
-   "totalInventory": 27,
+   "totalInventory": 58,
    "metafields": {
     "subtitle": "冰絲無痕｜波浪切邊｜單一尺寸",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "超薄無痕熱壓收邊：穿著緊身瑜珈褲或洋裝依然平整隱形，杜絕尷尬夾臀",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "波浪切邊：波浪形邊緣為腰頭與褲口添上柔和線條。",
+     "冰絲布面：平滑布面搭配三角褲型，作為日常內搭選擇。",
+     "單一尺寸：選購前請對照尺寸表中的平量數值。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -2726,6 +2700,9 @@
      "elasticity": "高彈力 (High)",
      "breathability": "極佳 (Breathable)"
     },
+    "care_specs": {
+     "texture": "主布：尼龍 58%、彈性纖維 42%；裡布：棉 100%"
+    },
     "care_instructions": [
      "建議使用 30°C 以下冷水手洗或放入細網洗衣袋機洗，保護彈性面料。",
      "請置於陰涼通風處懸掛晾乾，避免長時間烈日曝曬與高溫烘乾。",
@@ -2734,117 +2711,123 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_880ffa34-59a3-48e4-b5a4-794516d99ab0.jpg?v=1788774793"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "波浪褲口，搭配素色布面",
+      "description": "褲口以連續波浪輪廓收尾，搭配素色主體。外側收邊與內側底襠分別提供近照，選購時可同時查看外觀、布片形狀與接合位置。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/16.jpg?v=1792267506"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_77116c69-cedd-4c11-a7fa-13d7d0c47632.jpg?v=1788774793"
-     },
-     {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03.jpg?v=1788774793"
+      "title": "衣物整理時的小巧搭配",
+      "description": "素色布面搭配波浪褲口，洗淨晾乾後再分開收納。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811216998467.png",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_7c26b834-41fc-45cf-8783-506a97042d81.jpg?v=1788774793"
+      "title": "波浪褲口",
+      "description": "放大褲口的波浪輪廓與布面，清楚呈現這款內搭的收邊。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811216998467.png"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_cb56699e-4ec8-44bd-b404-df09050939b3.jpg?v=1788774793"
+      "title": "內側底襠",
+      "description": "翻開內側可見底襠布片的形狀與接合位置。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03.jpg?v=1788774793"
+     },
+     {
+      "title": "平直腰邊與波浪褲口的對比",
+      "description": "上方腰線保持平直，腿部開口則使用連續波浪形邊緣。兩處收邊放在同一張實品局部照中，能清楚比較輪廓差異。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811216998467-straight-waist-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/16.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811216998467.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811216998467.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-16.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_880ffa34-59a3-48e4-b5a4-794516d99ab0.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_77116c69-cedd-4c11-a7fa-13d7d0c47632.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_7c26b834-41fc-45cf-8783-506a97042d81.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_cb56699e-4ec8-44bd-b404-df09050939b3.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_cb56699e-4ec8-44bd-b404-df09050939b3.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811216998467-64.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811216998467-66.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811216998467-61.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811216998467-62.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811216998467-63.jpg"
    ],
    "variants": [
     {
      "title": "杏仁白",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "38.0",
-     "compareAtPrice": "76.0"
+     "compareAtPrice": null
     },
     {
      "title": "黑曜石",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "38.0",
-     "compareAtPrice": "76.0"
+     "compareAtPrice": null
     },
     {
      "title": "飄雪白",
      "availableForSale": true,
      "price": "38.0",
-     "compareAtPrice": "76.0"
+     "compareAtPrice": null
     },
     {
      "title": "亮灰色",
      "availableForSale": true,
      "price": "38.0",
-     "compareAtPrice": "76.0"
+     "compareAtPrice": null
     },
     {
      "title": "粉紅色",
      "availableForSale": true,
      "price": "38.0",
-     "compareAtPrice": "76.0"
+     "compareAtPrice": null
     },
     {
      "title": "天藍色",
      "availableForSale": true,
      "price": "38.0",
-     "compareAtPrice": "76.0"
+     "compareAtPrice": null
     }
    ]
   },
   {
    "id": "7811229483075",
    "handle": "rouxu-7811229483075",
-   "title": "高腰蕾絲無痕內褲",
+   "title": "中腰蕾絲無痕內褲",
    "productType": "舒適穿著",
    "vendor": "My Store 7",
    "tags": [
+    "中腰內著",
     "女性內著",
     "無痕包臀",
     "舒適穿著",
-    "蕾絲內褲",
-    "高腰內著"
+    "蕾絲內褲"
    ],
    "category": {
     "id": "aa-1-6-11-3",
-    "name": "Briefs"
+    "name": "三角褲"
    },
    "seo": {
-    "title": "高腰蕾絲無痕內褲 立體包臀款",
-    "description": "高腰蕾絲邊無痕女內褲，雙層底襠，包臀不勒肉，貼身穿著不留痕跡。"
+    "title": "中腰蕾絲無痕內褲 蕾絲邊 雙層底襠",
+    "description": "中腰女內褲，腰邊與褲口蕾絲點綴，雙層底襠，M–XL 尺碼（40–70 kg）。"
    },
    "availableForSale": true,
-   "totalInventory": 41,
+   "totalInventory": 44,
    "metafields": {
-    "subtitle": "高腰｜蕾絲邊｜雙層底襠",
+    "subtitle": "中腰｜蕾絲邊｜雙層底襠",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "超薄無痕熱壓收邊：穿著緊身瑜珈褲或洋裝依然平整隱形，杜絕尷尬夾臀",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "中腰剪裁：腰線位於中腰位置，適合日常內搭。",
+     "蕾絲邊：蕾絲為腰部線條添上細節，搭配日常三角褲型。",
+     "雙層底襠：襠部採雙層設計，清洗後請充分晾乾。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -2895,6 +2878,9 @@
      "elasticity": "高彈力 (High)",
      "breathability": "極佳 (Breathable)"
     },
+    "care_specs": {
+     "texture": "主布：尼龍 78.3%、彈性纖維 21.7%；裡布：嫘縈 90.2%、蠶絲 5.9%、彈性纖維 3.9%"
+    },
     "care_instructions": [
      "建議使用 30°C 以下冷水手洗或放入細網洗衣袋機洗，保護彈性面料。",
      "請置於陰涼通風處懸掛晾乾，避免長時間烈日曝曬與高溫烘乾。",
@@ -2903,44 +2889,44 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16463638.jpg?v=1788256897"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "中腰輪廓與蕾絲收邊",
+      "description": "中腰輪廓搭配腰邊與褲口蕾絲，形成不同於一般平直褲口的邊緣線條。可依腰臀圍選擇尺寸，近照提供蕾絲紋樣與接縫參考。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/17.jpg?v=1792267555"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_164636_aeb15439-089d-4396-a8b1-a2a3ad0ba374.jpg?v=1788774833"
-     },
-     {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_16463640.jpg?v=1788256897"
+      "title": "中腰剪裁與蕾絲搭配",
+      "description": "素色布面搭配腰部與褲口蕾絲，依腰臀圍挑選尺寸。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16463638_6a7ec47e-05c8-4b70-9938-d415fb23ea65.jpg?v=1788774833",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_16463641.jpg?v=1788256897"
+      "title": "腰邊與褲口蕾絲特寫",
+      "description": "以實品照片放大蕾絲紋樣及布面接縫，呈現兩種收邊設計。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811229483075-detail-20261024.jpg?v=1792800780"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16463638_6a7ec47e-05c8-4b70-9938-d415fb23ea65.jpg?v=1788774833"
+      "title": "腰邊細緻波浪蕾絲",
+      "description": "腰頭蕾絲沿上緣形成細小波浪，下方接合素色布面。與褲口較寬的花紋蕾絲不同，腰邊以較窄的裝飾帶收尾。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811229483075-lace-waist-original-20261025.jpg"
+     },
+     {
+      "title": "較寬褲口蕾絲，呈現花紋與接縫",
+      "description": "腿部開口使用較寬的花紋蕾絲，外緣呈波浪輪廓，內緣與主體布面接合。可從特寫比較蕾絲覆蓋範圍與主體的界線。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811229483075-lace-leg-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/17.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16463638_6a7ec47e-05c8-4b70-9938-d415fb23ea65.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811229483075-detail-20261024.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-17.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_164636_aeb15439-089d-4396-a8b1-a2a3ad0ba374.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16463638_6a7ec47e-05c8-4b70-9938-d415fb23ea65.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_16463639_bc1618b9-5277-45f0-8e85-70960dfba6d0.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_16463640_a6c69760-68da-47e6-93ca-35001258ae53.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_16463641_fef864cf-47a8-466b-afff-38feb3e29048.jpg"
@@ -2960,7 +2946,7 @@
     },
     {
      "title": "極雅黑,XL（60-70kg）",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "66.0",
      "compareAtPrice": null
     },
@@ -3036,21 +3022,21 @@
    ],
    "category": {
     "id": "aa-1-6-11-2",
-    "name": "Boyshorts"
+    "name": "女性四角褲"
    },
    "seo": {
-    "title": "無痕冰絲平口女內著 絲滑涼感防磨與日常安全內搭",
-    "description": "超細冰絲涼感平口內著，純棉雙層底襠透氣防磨，無痕貼身不捲邊，居家打底與裙裝防走光首選。"
+    "title": "冰絲無痕平口安全褲 裙裝內搭",
+    "description": "平口冰絲安全褲，無痕邊緣、增加大腿上緣覆蓋，適合裙裝內搭，M–XL 尺碼（40–70 kg）。"
    },
    "availableForSale": true,
-   "totalInventory": 24,
+   "totalInventory": 67,
    "metafields": {
     "subtitle": "平口安全褲｜冰絲無痕｜裙裝內搭",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "超薄無痕熱壓收邊：穿著緊身瑜珈褲或洋裝依然平整隱形，杜絕尷尬夾臀",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "平口褲型：平口剪裁增加大腿上緣的覆蓋範圍。",
+     "裙裝內搭：適合搭配日常裙裝，依穿著習慣挑選尺寸。",
+     "冰絲無痕設計：冰絲布面搭配簡潔邊緣，作為安全褲內搭選擇。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -3095,156 +3081,153 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_1433051_13860def-7398-4b69-8935-1d3a1a77d875.jpg?v=1788774855"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "平口短褲剪裁，搭配裙裝內穿",
+      "description": "短褲式版型覆蓋到大腿上緣，適合用作裙裝內搭。選購時請同時確認腰臀圍與褲腳位置，依外層衣物長度及個人穿著習慣選擇。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/18.jpg?v=1792267593"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_1433051_1693af68-8468-43b8-bc08-eb6c654d8e99.jpg?v=1788774855"
-     },
-     {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_143306_19c13393-3923-4ecb-b7d9-a380cc49dbbf.jpg?v=1788774855"
+      "title": "裙裝內搭的平口選擇",
+      "description": "短褲式剪裁增加大腿上緣的覆蓋範圍，依穿著習慣選擇尺寸。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_143306_19c13393-3923-4ecb-b7d9-a380cc49dbbf.jpg?v=1788774855",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_1433062_04545dc5-0fe7-408f-8992-17fc5ad9b835.jpg?v=1788774855"
+      "title": "平口褲腳與內側接縫",
+      "description": "實品近照呈現平口褲腳、布面與內側接合處，選購時可搭配尺寸表確認版型。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811245015107-detail-20261024.jpg?v=1792800780"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_1433064.jpg?v=1788256649"
+      "title": "寬腰頭與平口褲身",
+      "description": "上方較寬的腰段銜接短褲式主體，與三角褲的側面輪廓不同。選購時除了腰臀圍，也請留意外層裙裝長度與褲腳位置。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811245015107-wide-waist-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/18.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_143306_19c13393-3923-4ecb-b7d9-a380cc49dbbf.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811245015107-detail-20261024.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-18.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_1433051_13860def-7398-4b69-8935-1d3a1a77d875.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_1433051_1693af68-8468-43b8-bc08-eb6c654d8e99.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_143306_19c13393-3923-4ecb-b7d9-a380cc49dbbf.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_1433062_04545dc5-0fe7-408f-8992-17fc5ad9b835.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_1433063_843ca83e-28d1-4f0d-bd2d-6a0fd68ffff2.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_1433063_843ca83e-28d1-4f0d-bd2d-6a0fd68ffff2.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811245015107-73.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811245015107-72.jpg"
    ],
    "variants": [
     {
      "title": "雪紗白,M（40-50kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "雪紗白,L（50-60kg）",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "雪紗白,XL（60-70kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "甜心粉,M（40-50kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "極雅黑,M（40-50kg）",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "極雅黑,L（50-60kg）",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "極雅黑,XL（60-70kg）",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "杏奶膚,M（40-50kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "杏奶膚,L（50-60kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "杏奶膚,XL（60-70kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "霧灰色,M（40-50kg）",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "霧灰色,L（50-60kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "霧灰色,XL（60-70kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "香芋紫,M（40-50kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "香芋紫,L（50-60kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "香芋紫,XL（60-70kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "甜心粉,L（50-60kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     },
     {
      "title": "甜心粉,XL（60-70kg）",
      "availableForSale": true,
      "price": "57.0",
-     "compareAtPrice": "69.0"
+     "compareAtPrice": null
     }
    ]
   },
@@ -3265,21 +3248,21 @@
    ],
    "category": {
     "id": "aa-1-1-6",
-    "name": "Sports Bras"
+    "name": "運動內衣"
    },
    "seo": {
     "title": "乾爽透氣運動內衣 無鋼圈 寬肩帶 可拆胸墊",
     "description": "無鋼圈女運動內衣，寬肩帶與可拆式胸墊，適合通勤、輕度運動與居家，M–XXL。"
    },
    "availableForSale": true,
-   "totalInventory": 65,
+   "totalInventory": 79,
    "metafields": {
     "subtitle": "無鋼圈｜寬肩帶｜可拆式胸墊",
     "highlights": [
-     "人體工學無鋼圈剪裁：擺脫鋼圈壓迫束縛，給予胸部最自然舒適的溫柔承托",
-     "加寬高彈減壓肩帶：分散肩頸壓力，不下滑、不勒肩，久穿依然輕鬆自在",
-     "側邊加高包覆副乳：立體雙層側翼剪裁，有效收攏副乳，打造平整背部線條",
-     "高透氣輕薄洞洞杯墊：無數微米透氣孔循環排汗，告別胸下悶熱與黏膩感"
+     "無鋼圈設計：無鋼圈款式，適合日常活動與居家穿著。",
+     "寬肩帶：寬肩帶搭配內衣剪裁，可依尺寸表選擇合適包覆。",
+     "可拆式胸墊：胸墊可拆取，方便依穿著與清洗需要調整。",
+     "請依下胸圍與尺寸表，選擇合適的包覆程度。"
     ],
     "size_chart": {
      "columns": [
@@ -3337,168 +3320,160 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "COMFORT 01",
-      "title": "無鋼圈點膠支撐・輕盈提托零束縛感",
-      "description": "創新軟支撐膠條技術取代傳統硬鋼圈，溫和聚攏胸型，穿著宛如未穿般自在。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_9446da05-f724-4dbc-b7ce-d1286454355a.jpg?v=1788775147"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "肩帶與背扣可調整，依胸圍選尺寸",
+      "description": "肩帶設有調節扣，背面採多排背扣，可調整至適合自己的穿著位置。先依胸圍與尺寸表選款，再調整肩帶和背扣；實品近照提供扣具位置參考。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/main-7811931373635.png?v=1792793696"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "高透氣蜂巢微孔杯・全日乾爽不悶熱",
-      "description": "杯墊密佈微米呼吸孔，迅速排出體表熱氣與汗水，炎夏穿著依然透氣清爽。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_7be539ae-fd06-4df8-a32a-645e9558ba4b.jpg?v=1788775147"
-     },
-     {
-      "badge": "SILHOUETTE 03",
-      "title": "立體收攏副乳・塑造流暢優美美背線條",
-      "description": "側翼加高加寬撫平背部贅肉，穿著貼身衣物時不顯勒痕，展現優雅姿態。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_e9be31a4-def0-4a80-83ae-2d1f8871acf5.jpg?v=1788775147"
+      "title": "日常衣著的簡約內搭",
+      "description": "依胸圍與尺寸表挑選，肩帶與背扣調整至適合自己的位置。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_e9be31a4-def0-4a80-83ae-2d1f8871acf5.jpg?v=1788775147",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "無痕貼合熱壓收邊・親膚平滑無摩擦",
-      "description": "採用無縫點膠熱壓工藝取代車縫線，減少紅印與摩擦感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_21d13fbb-be93-4f0b-b32f-6b6fb3e8b76a.jpg?v=1788775147"
-     },
-     {
-      "category": "面料工藝",
-      "title": "高彈力絲滑面料・回彈性佳不易變形",
-      "description": "高比例彈性纖維混紡，耐拉伸洗滌不易變形，全天候緊密貼合女性曲線。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_ef79afd8-d771-4b2d-928e-0a3b87ccbe53.jpg?v=1788775147"
+      "title": "背扣與肩帶調節",
+      "description": "放大實品背面，可見多排背扣與肩帶調節扣的位置。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811931373635-detail-20261024.jpg?v=1792800780"
      }
     ]
    },
    "images": [
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/19.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-19.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_9446da05-f724-4dbc-b7ce-d1286454355a.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_7be539ae-fd06-4df8-a32a-645e9558ba4b.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/main-7811931373635.png",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_e9be31a4-def0-4a80-83ae-2d1f8871acf5.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811931373635-detail-20261024.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-19.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_7be539ae-fd06-4df8-a32a-645e9558ba4b.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_21d13fbb-be93-4f0b-b32f-6b6fb3e8b76a.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_ef79afd8-d771-4b2d-928e-0a3b87ccbe53.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_ef79afd8-d771-4b2d-928e-0a3b87ccbe53.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811931373635-77.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811931373635-78.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7811931373635-79.jpg"
    ],
    "variants": [
     {
      "title": "暗海綠 / M",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "暗海綠 / L",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "暗海綠 / XL",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "暗海綠 / XXL",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "黑羽優雅 / M",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "黑羽優雅 / L",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "黑羽優雅 / XL",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "黑羽優雅 / XXL",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "絲膚魅影 / M",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "絲膚魅影 / L",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "絲膚魅影 / XL",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "絲膚魅影 / XXL",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "粉嫩秘境 / M",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "粉嫩秘境 / L",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "粉嫩秘境 / XL",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "粉嫩秘境 / XXL",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "日曬色 / M",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "日曬色 / L",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "日曬色 / XL",
      "availableForSale": true,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     },
     {
      "title": "日曬色 / XXL",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "199.0",
-     "compareAtPrice": "399.0"
+     "compareAtPrice": null
     }
    ]
   },
@@ -3518,21 +3493,21 @@
    ],
    "category": {
     "id": "aa-1-6-11-3",
-    "name": "Briefs"
+    "name": "三角褲"
    },
    "seo": {
     "title": "網紗冰絲中腰三角褲 波浪切邊 涼感透氣",
     "description": "中腰冰絲女三角褲，網紗拼接與波浪切邊，涼感透氣，M–L 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 10,
+   "totalInventory": 18,
    "metafields": {
     "subtitle": "中腰｜網紗冰絲｜波浪切邊",
     "highlights": [
-     "雙層純棉底襠：天然棉料，透氣吸濕，日常穿著乾爽舒適",
-     "超薄無痕熱壓收邊：穿著緊身瑜珈褲或洋裝依然平整隱形，杜絕尷尬夾臀",
-     "人體工學立體包臀剪裁：自然托提臀部線條，告別卡檔與摩擦不適感",
-     "柔軟親膚面料：觸感細緻，日常貼身穿著舒適"
+     "中腰剪裁：中腰三角褲型，適合日常替換穿著。",
+     "網紗冰絲布面：網紗布面為簡潔款式增添紋理。",
+     "波浪切邊：腰頭與褲口以波浪邊緣勾勒線條。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
     ],
     "size_chart": {
      "columns": [
@@ -3581,6 +3556,9 @@
      "elasticity": "高彈力 (High)",
      "breathability": "極佳 (Breathable)"
     },
+    "care_specs": {
+     "texture": "主布：尼龍 52.7%、彈性纖維 47.3%；底襠：棉 100%"
+    },
     "care_instructions": [
      "建議使用 30°C 以下冷水手洗或放入細網洗衣袋機洗，保護彈性面料。",
      "請置於陰涼通風處懸掛晾乾，避免長時間烈日曝曬與高溫烘乾。",
@@ -3589,108 +3567,104 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "雙層純棉底襠・細心呵護私密處",
-      "description": "襠部採用純棉材質，透氣吸濕，日常穿著乾爽舒適。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-20.jpg?v=1792306412"
-     },
-     {
-      "badge": "TEXTURE 02",
-      "title": "透氣親膚立體面料・宛如第二層肌膚",
-      "description": "柔軟觸感與高延展彈力，無論日常行走、運動或睡眠皆能享受無拘束的親膚著感。",
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "網紗織紋搭配波浪邊緣",
+      "description": "布面可見交錯橢圓紋樣，邊緣以波浪輪廓收尾。整件外觀提供中腰三角版型參考，局部近照則呈現網紗與收邊；選購時依腰臀圍確認尺寸。",
       "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/20.jpg?v=1792267884"
      },
      {
-      "badge": "SAFETY 03",
-      "title": "耐穿耐洗彈力持久・無痕收邊不易勒肉",
-      "description": "彈性面料搭配無痕收邊，貼身穿著平整服貼。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-20.jpg?v=1792306412"
+      "title": "衣櫃裡的輕巧內搭",
+      "description": "素色網紗搭配波浪邊緣，日常換穿時依尺寸挑選。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7812559405123.png",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "剪裁工藝",
-      "title": "人體工學立體剪裁・服貼包臀不夾襠",
-      "description": "依據亞洲女性身型輪廓打造，包臀剪裁自然托提曲線，全日動作靈活不位移。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/20.jpg?v=1792267884"
+      "title": "網紗織紋與波浪邊",
+      "description": "放大交錯橢圓紋樣及邊緣弧線，呈現這款布面的細節。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7812559405123.png"
      },
      {
-      "category": "衛生工藝",
-      "title": "精緻平整車縫收邊・減少肌膚摩擦感",
-      "description": "細密平縫工藝，腰頭與褲腳平滑服貼，減少摩擦與勒痕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-20.jpg?v=1792306412"
+      "title": "中央布片與網紗紋樣交界",
+      "description": "中央布片的紋理與兩側網紗不同，接合邊界在實品近照中清楚可見。近看可比較交錯橢圓紋樣、中央布片與褲口邊緣的分布。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7812559405123-panel-junction-original-20261025.jpg"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/20.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7812559405123.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7812559405123.png",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-20.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_4057ca40-928a-47c4-850b-cb30afbb6b64.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_b2ae4d76-f75f-478c-bca5-9ff2d823ba25.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_f6192b8f-6ca3-49b6-923f-b46d5028c7f2.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_f2bc8485-3cfa-4b61-b8ec-c9b5ccf29ac5.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_54b547fd-2315-4138-abdf-e6eea4caa283.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_54b547fd-2315-4138-abdf-e6eea4caa283.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/nas-7812559405123-86.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_b2ae4d76-f75f-478c-bca5-9ff2d823ba25.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_f6192b8f-6ca3-49b6-923f-b46d5028c7f2.jpg"
    ],
    "variants": [
     {
      "title": "雪紗白 / M (適合體重 40-50kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "111.0",
-     "compareAtPrice": "174.0"
+     "compareAtPrice": null
     },
     {
      "title": "杏奶膚 / L (適合體重 50-65kg)",
      "availableForSale": false,
      "price": "111.0",
-     "compareAtPrice": "174.0"
+     "compareAtPrice": null
     },
     {
      "title": "雪紗白 / L (適合體重 50-65kg)",
      "availableForSale": true,
      "price": "111.0",
-     "compareAtPrice": "174.0"
+     "compareAtPrice": null
     },
     {
      "title": "粉紅色 / M (適合體重 40-50kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "111.0",
-     "compareAtPrice": "174.0"
+     "compareAtPrice": null
     },
     {
      "title": "粉紅色 / L (適合體重 50-65kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "111.0",
-     "compareAtPrice": "174.0"
+     "compareAtPrice": null
     },
     {
      "title": "極雅黑 / M (適合體重 40-50kg)",
      "availableForSale": true,
      "price": "111.0",
-     "compareAtPrice": "174.0"
+     "compareAtPrice": null
     },
     {
      "title": "極雅黑 / L (適合體重 50-65kg)",
      "availableForSale": true,
      "price": "111.0",
-     "compareAtPrice": "174.0"
+     "compareAtPrice": null
     },
     {
      "title": "杏奶膚 / M (適合體重 40-50kg)",
      "availableForSale": true,
      "price": "111.0",
-     "compareAtPrice": "174.0"
+     "compareAtPrice": null
     },
     {
      "title": "極海藍 / M (適合體重 40-50kg)",
      "availableForSale": true,
      "price": "111.0",
-     "compareAtPrice": "174.0"
+     "compareAtPrice": null
     },
     {
      "title": "極海藍 / L (適合體重 50-65kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "111.0",
-     "compareAtPrice": "174.0"
+     "compareAtPrice": null
     }
    ]
   },
@@ -3710,14 +3684,14 @@
    ],
    "category": {
     "id": "hb-3-8-7",
-    "name": "Feminine Intimate Wash"
+    "name": "女性私密處洗潔劑"
    },
    "seo": {
-    "title": "Saengak 私密潔淨慕斯 弱酸性 pH 5.5 無香料",
+    "title": "Saengak 私密處清潔慕斯 弱酸性 pH 5.5 無香料",
     "description": "韓國製 Saengak 私密潔淨慕斯，弱酸性 pH 5.5、無香料泡沫，清潔私密部位外部，160 ml／30 ml。"
    },
-   "availableForSale": false,
-   "totalInventory": 0,
+   "availableForSale": true,
+   "totalInventory": 78,
    "metafields": {
     "subtitle": "韓國製造｜弱酸性 pH 5.5｜無香料泡沫潔淨",
     "highlights": [
@@ -3727,10 +3701,10 @@
      "無香料配方，早晚沐浴皆可使用"
     ],
     "fit_guide": {
-     "fit": "私密潔淨慕斯 (Intimate Mousse)",
-     "thickness": "綿密微米泡沫 (Micro Foam)",
-     "elasticity": "弱酸親膚 (pH 4.5)",
-     "breathability": "溫和淨味 (Purifying)"
+     "fit": "私密部位外部清潔",
+     "thickness": "泡沫質地",
+     "elasticity": "弱酸性 pH 5.5",
+     "breathability": "無香料"
     },
     "care_specs": {
      "volume": "160 ml／30 ml",
@@ -3747,58 +3721,55 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CLEAN 01",
-      "title": "細緻泡沫・溫柔洗淨",
-      "description": "按壓即出綿密泡沫，輕柔清潔私密部位外部，減少搓揉摩擦。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_24c28a84-e7ba-4012-bc2e-5a5788591234.jpg?v=1788773588"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "弱酸性 pH 5.5，無香料泡沫潔淨",
+      "description": "泡沫型配方用於私密部位外部的日常清潔，原廠資料標示弱酸性 pH 5.5、無香料。按壓取用泡沫後輕柔清潔，再以清水沖洗；完整成分列於下方規格資訊。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/21.jpg?v=1792267927"
      },
      {
-      "badge": "BALANCE 02",
-      "title": "弱酸性 pH 5.5・洗後不乾澀",
-      "description": "弱酸性配方搭配甘油等保濕成分，洗後觸感舒適不緊繃。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_5481c8ab-d251-4408-aa7f-57a0c3026bb1.jpg?v=1788773588"
+      "kind": "feature",
+      "badge": "特色 02",
+      "title": "160 ml 居家瓶與 30 ml 隨身瓶",
+      "description": "兩個容量採相同品項的泡沫潔淨配方。160 ml 可放在日常沐浴空間，30 ml 小瓶方便短程外宿攜帶；購買時請在上方選擇所需容量。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak-foam-30ml-actual-20261024.jpg?v=1792797784"
      },
      {
-      "badge": "GENTLE 03",
-      "title": "無香料配方・早晚日常使用",
-      "description": "不添加香料，含乳酸桿菌與雙歧桿菌發酵產物萃取，適合每天早晚沐浴時使用。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_1b5a2511-b236-48a5-ac02-d246c8cff422.jpg?v=1788773588"
+      "title": "沐浴時的日常潔淨",
+      "description": "取適量泡沫輕柔清潔私密部位外部肌膚，再以清水沖洗。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_24c28a84-e7ba-4012-bc2e-5a5788591234.jpg?v=1788773588",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "瓶器設計",
-      "title": "按壓式泡沫瓶・一按即出泡沫",
-      "description": "按壓即出細緻泡沫，不需另外搓揉起泡。",
+      "title": "按壓出泡的瓶口",
+      "description": "按壓瓶口即可取出泡沫，照片呈現實際出泡與泡沫外觀。",
       "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_ef9a931c-83a3-4c94-bba1-e885efaea94b.jpg?v=1788773588"
-     },
-     {
-      "category": "配方設計",
-      "title": "蛇床子萃取與甘草酸二鉀・溫和潔淨",
-      "description": "以胺基酸系與甜菜鹼系溫和界面活性劑潔淨，搭配蛇床子萃取與甘草酸二鉀。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_e95335cf-c9c4-4d79-947b-674e60a91ae0.jpg?v=1788773588"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/21.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-21.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_24c28a84-e7ba-4012-bc2e-5a5788591234.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_ef9a931c-83a3-4c94-bba1-e885efaea94b.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-21.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_5481c8ab-d251-4408-aa7f-57a0c3026bb1.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_1b5a2511-b236-48a5-ac02-d246c8cff422.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_ef9a931c-83a3-4c94-bba1-e885efaea94b.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_e95335cf-c9c4-4d79-947b-674e60a91ae0.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_e95335cf-c9c4-4d79-947b-674e60a91ae0.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak-foam-30ml-actual-20261024.jpg"
    ],
    "variants": [
     {
      "title": "標準瓶裝 (160ml)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "645.0",
      "compareAtPrice": null
     },
     {
      "title": "平衡調理私密潔淨慕斯 (30 ml)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "321.0",
      "compareAtPrice": null
     }
@@ -3820,14 +3791,14 @@
    ],
    "category": {
     "id": "hb-3-8-9",
-    "name": "Feminine Wipes"
+    "name": "女性私密擦巾"
    },
    "seo": {
     "title": "Saengak 益生菌私密養膚濕巾 單片獨立包裝",
     "description": "韓國製 Saengak 私密濕巾，弱酸性 pH 5.5、可沖散材質，單片獨立包裝，經期與外出隨身用。"
    },
    "availableForSale": true,
-   "totalInventory": 557,
+   "totalInventory": 172,
    "metafields": {
     "subtitle": "韓國製造｜弱酸性 pH 5.5｜可沖散濕巾",
     "highlights": [
@@ -3857,44 +3828,33 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "益生菌發酵成分・溫和擦拭",
-      "description": "含乳酸桿菌與雙歧桿菌發酵產物萃取，擦拭清潔的同時帶來保濕感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_00d17e59-e019-405d-bd0b-5041ff0e0eb4.jpg?v=1788773643"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "單片獨立包裝，外出按需取用",
+      "description": "每片各自封裝，外出時可依需要攜帶數量，使用時再拆開。展開巾布後輕柔擦拭外部肌膚，用後丟棄；每片為一次性使用。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/22-single.jpg?v=1792269506"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "可沖散材質・用完直接沖掉",
-      "description": "柔軟的可沖散不織布，使用後可直接丟入馬桶。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c3f3ce3d-1932-4d25-a30b-3676806eb44d.jpg?v=1788773643"
-     },
-     {
-      "badge": "PACK 03",
-      "title": "弱酸性 pH 5.5・單片獨立包裝",
-      "description": "弱酸性配方，單片獨立包裝方便放入包包，經期與外出都好用。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_e240cc3d-2e21-45c0-adb5-bd709a381e72.jpg?v=1788773643"
+      "title": "外出時的隨身擦拭",
+      "description": "單片獨立包裝，依需要隨身攜帶，拆封後取用於外部肌膚。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_00d17e59-e019-405d-bd0b-5041ff0e0eb4.jpg?v=1788773643",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "面料設計",
-      "title": "柔軟可沖散不織布・擦拭不拉扯",
-      "description": "柔軟、遇水可分散的不織布材質，擦拭時不拉扯肌膚。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_8987cd3e-01a4-412e-837b-3221a7477ec4.jpg?v=1788773643"
-     },
-     {
-      "category": "包裝設計",
-      "title": "單片獨立包裝・方便攜帶",
-      "description": "每片獨立包裝，隨身攜帶不佔空間，隨時取用。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/22-single.jpg?v=1792269506"
+      "title": "單片包裝與巾布",
+      "description": "拆開獨立包裝即可取用巾布，方便依當下需求隨身攜帶。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c3f3ce3d-1932-4d25-a30b-3676806eb44d.jpg?v=1788773643"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/22-single.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_8987cd3e-01a4-412e-837b-3221a7477ec4.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_00d17e59-e019-405d-bd0b-5041ff0e0eb4.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c3f3ce3d-1932-4d25-a30b-3676806eb44d.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_8987cd3e-01a4-412e-837b-3221a7477ec4.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_e240cc3d-2e21-45c0-adb5-bd709a381e72.jpg"
    ],
    "variants": [
@@ -3902,6 +3862,12 @@
      "title": "單片獨立包裝 (1片入)",
      "availableForSale": true,
      "price": "20.0",
+     "compareAtPrice": null
+    },
+    {
+     "title": "盒裝 (15片入)",
+     "availableForSale": true,
+     "price": "300.0",
      "compareAtPrice": null
     }
    ]
@@ -3923,14 +3889,14 @@
    ],
    "category": {
     "id": "hb-3-8-8",
-    "name": "Feminine Moisturizers & Oils"
+    "name": "女性保濕及油品"
    },
    "seo": {
     "title": "Saengak 私密雙層修護精華噴霧 30 ml",
     "description": "韓國製 Saengak 水油雙層噴霧，含荷荷芭籽油與玻尿酸鈉，不添加合成香料，30 ml 隨身補充保濕。"
    },
-   "availableForSale": false,
-   "totalInventory": 0,
+   "availableForSale": true,
+   "totalInventory": 29,
    "metafields": {
     "subtitle": "韓國製造｜水油雙層｜不添加合成香料",
     "highlights": [
@@ -3960,52 +3926,41 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "水油雙層・搖勻即用",
-      "description": "保濕油相與水相雙層配方，使用前搖勻，輕噴即可補充保濕。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_e7742379-2812-46ac-9cb2-de9072a99053.jpg?v=1788327263"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "油水雙層配方，使用前先搖勻",
+      "description": "靜置時瓶內呈現油相與水相分層，使用前充分搖勻，使兩層混合後再取用。30 ml 瓶裝方便放入隨身包袋，使用後蓋好瓶蓋。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/23.jpg?v=1792268027"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "細緻噴霧・清爽不黏膩",
-      "description": "細霧均勻附著，可噴於內褲底襠或私密部位外部，觸感清爽。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_6e536597-5069-4606-b90d-a169c2b27691.jpg?v=1788327263"
-     },
-     {
-      "badge": "FRESH 03",
-      "title": "聖羅勒葉萃取・清新淡雅",
-      "description": "不添加合成香料，以聖羅勒葉萃取與木糖醇帶來清新、微涼的使用感。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_c1583ff0-2b41-4b6f-8ea1-ef005e76aa80.jpg?v=1788770407"
+      "title": "外出前，整理隨身保養",
+      "description": "將日常保養用品與隨身小物一起整理，依瓶身使用方式取用。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7819995545667-scene-fit-20261024.jpg?v=1792801913",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "瓶器設計",
-      "title": "隨身噴霧瓶・輕巧好攜帶",
-      "description": "30 ml 輕巧瓶身，放進包包隨時使用。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_86c1bb87-1875-4b19-a280-d622d3fe8fd9.jpg?v=1788770407"
-     },
-     {
-      "category": "配方設計",
-      "title": "水油雙相配方・使用前搖勻",
-      "description": "油相與水相分層保存，使用前搖勻即可混合。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/10_a99d31c8-7881-404f-859e-e88d42a477b9.png?v=1788768534"
+      "title": "瓶身中的雙層配方",
+      "description": "近照可見瓶內分層外觀，使用前搖勻使油相與水相混合。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7819995545667-detail-20261024.jpg?v=1792800780"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/23.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7819995545667-scene-fit-20261024.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7819995545667-detail-20261024.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-23.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_e7742379-2812-46ac-9cb2-de9072a99053.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_6e536597-5069-4606-b90d-a169c2b27691.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_c1583ff0-2b41-4b6f-8ea1-ef005e76aa80.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_86c1bb87-1875-4b19-a280-d622d3fe8fd9.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/10_a99d31c8-7881-404f-859e-e88d42a477b9.png"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_86c1bb87-1875-4b19-a280-d622d3fe8fd9.jpg"
    ],
    "variants": [
     {
      "title": "隨身精華噴霧 (30ml)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "689.0",
      "compareAtPrice": null
     }
@@ -4031,14 +3986,14 @@
    ],
    "category": {
     "id": "hb-3-8-8",
-    "name": "Feminine Moisturizers & Oils"
+    "name": "女性保濕及油品"
    },
    "seo": {
-    "title": "Saengak 益生菌女性私密舒緩修護凝膠 溫和弱酸保濕護理 1.8g",
-    "description": "韓國原裝 Saengak 益生菌私密舒緩保濕凝膠，單支 1.8g 獨立密封，維持私密弱酸平衡與長效水潤。"
+    "title": "Saengak 益生菌私密凝膠 單支 1.8 g 無香料",
+    "description": "Saengak 私密保養凝膠，單支 1.8g 獨立包裝，無香料、無色凝膠質地，供私密部位外部肌膚日常保濕。"
    },
-   "availableForSale": false,
-   "totalInventory": 0,
+   "availableForSale": true,
+   "totalInventory": 356,
    "metafields": {
     "subtitle": "韓國製造｜益生菌發酵成分｜無香料・無色凝膠",
     "highlights": [
@@ -4048,10 +4003,10 @@
      "單支獨立包裝推管，外出攜帶方便衛生"
     ],
     "fit_guide": {
-     "fit": "私密護理凝膠 (Intimate Care)",
-     "thickness": "水潤凝膠 (Hydro-Gel)",
-     "elasticity": "溫和無刺激 (Mild & Safe)",
-     "breathability": "清爽保濕 (Hydrating)"
+     "fit": "私密部位外部肌膚保養",
+     "thickness": "凝膠質地",
+     "elasticity": "無香料、無色",
+     "breathability": "日常保濕"
     },
     "care_specs": {
      "volume": "單支 1.8 g（原廠盒裝 7 支）",
@@ -4068,55 +4023,50 @@
     ],
     "lifestyle_showcase": [
      {
-      "badge": "CARE 01",
-      "title": "益生菌發酵成分・溫和日常保養",
-      "description": "含乳酸桿菌、乳酸乳球菌與雙歧桿菌三種發酵溶胞產物，搭配甘草酸二鉀，為私密部位外部肌膚提供溫和的日常保養。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_01_hero.jpg?v=1788856971"
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "無香料凝膠，清潔後的外部保養",
+      "description": "原廠資料標示無香料、無色凝膠質地，用於清潔後的外部肌膚保養。使用前洗淨雙手，依包裝說明取用；本品用於外部肌膚，不作陰道內使用。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-24.jpg?v=1792381288"
      },
      {
-      "badge": "TEXTURE 02",
-      "title": "玻尿酸鈉保濕・清爽不黏膩",
-      "description": "以玻尿酸鈉、大豆胜肽與寡胜肽-191 補充水分，無香料、無色的凝膠質地好推開，觸感清爽。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_04_texture.jpg?v=1788856982"
-     },
-     {
-      "badge": "PACK 03",
-      "title": "單支獨立包裝・隨開即用",
-      "description": "每支獨立包裝，一次一支用完即丟，出差旅行放進包包也方便。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_05_sachet.jpg?v=1788856986"
+      "title": "獨立包裝，按需要取用",
+      "description": "單支包裝方便整理，開封後依包裝說明使用於外部肌膚。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/desc_05_2782c078-dae2-4fda-b8f4-6d9c34f3ce42.jpg?v=1788853807",
+      "kind": "usage",
+      "badge": "情境 01"
      }
     ],
     "craft_details": [
      {
-      "category": "包裝設計",
-      "title": "圓弧推管前端・附保護蓋",
-      "description": "推管前端圓滑，出廠附保護蓋，取下即可使用。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_02_applicator_cap.jpg?v=1788856974"
-     },
-     {
-      "category": "配方設計",
-      "title": "蛇床子萃取與甘草酸二鉀・無香料配方",
-      "description": "原廠配方含蛇床子萃取與甘草酸二鉀，不添加香料與色素。",
-      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_06_botanical.jpg?v=1788856990"
+      "title": "推管與保護蓋",
+      "description": "實品照片呈現推管與前端護蓋，請依各單品包裝說明操作。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7828435107907-detail-20261024.jpg?v=1792800780"
      }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-24.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/desc_05_2782c078-dae2-4fda-b8f4-6d9c34f3ce42.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7828435107907-detail-20261024.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-second-24.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_01_hero_ad375310-b3bf-4e4d-82a9-023c6a38c5d9.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_04_texture_5aff662f-1190-4c7f-99bb-a4a6e223c95c.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_05_sachet_e9971a89-b081-49d1-b1f5-c89297fd351f.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_02_applicator_cap_9cb467c9-dd8d-4dec-afab-34512e398ad7.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_06_botanical_d00f1a55-8c6b-4cde-8210-701295780c48.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_03_unboxing_ce1bad10-aad6-4804-9438-49b767c1cd5f.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_06_botanical_d00f1a55-8c6b-4cde-8210-701295780c48.jpg"
    ],
    "variants": [
     {
      "title": "單支裝 (1.8g)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "89.0",
-     "compareAtPrice": "109.0"
+     "compareAtPrice": null
+    },
+    {
+     "title": "盒裝 (1.8g × 7支)",
+     "availableForSale": true,
+     "price": "623.0",
+     "compareAtPrice": null
     }
    ]
   },
@@ -4136,35 +4086,75 @@
    ],
    "category": {
     "id": "hb-3-8",
-    "name": "Feminine Sanitary Supplies"
+    "name": "女性衛生用品"
    },
    "seo": {
     "title": "Saengak 益生菌舒緩養膚組 凝膠×1＋濕巾×2",
     "description": "Saengak 組合：私密舒緩凝膠 1.8 g ×1、私密養膚濕巾 ×2，清潔與保濕一次備齊。"
    },
-   "availableForSale": false,
-   "totalInventory": 0,
+   "availableForSale": true,
+   "totalInventory": 50,
    "metafields": {
     "subtitle": "舒緩凝膠 1.8 g ×1＋養膚濕巾 ×2",
     "highlights": [
-     "益生菌微生態雙效守護：凝膠深層修護＋濕巾隨身潔淨",
-     "單支無菌密封推管＋單片獨立包裝，乾淨衛生好攜帶",
-     "天然弱酸親膚配方，溫柔安撫嬌嫩肌膚乾澀不適",
-     "通過多重皮膚耐受測試，敏弱肌日常安心使用"
+     "舒緩凝膠 1.8 g ×1＋養膚濕巾 ×2",
+     "依日常清潔與保濕需要搭配使用。",
+     "凝膠與濕巾採獨立包裝，方便取用。",
+     "僅供私密部位外部肌膚使用，依各單品包裝說明操作。"
+    ],
+    "care_specs": {
+     "volume": "舒緩凝膠 1.8 g × 1 支＋養膚濕巾 單片 × 2 片",
+     "texture": "舒緩凝膠：無香料、無色凝膠精華；養膚濕巾：可沖散不織布濕巾（弱酸性 pH 5.5）",
+     "application": "女性私密部位外部（凝膠不可置入陰道內）",
+     "origin": "韓國",
+     "ingredients": "舒緩凝膠：水、丁二醇、1,2-己二醇、蛇床子萃取、甲基丙二醇、羥乙基纖維素、丙二醇、玉米糖膠、甘油、羥苯乙酮、玻尿酸鈉、檸檬酸、檸檬酸鈉、腺苷、乳酸桿菌發酵溶胞產物、乳酸乳球菌發酵溶胞產物、雙歧桿菌發酵溶胞產物、寡胜肽-191、甘草酸二鉀、大豆胜肽；養膚濕巾：水、丁二醇、1,2-己二醇、甘油、二丙二醇、羥苯乙酮、蛇床子萃取、檸檬酸、辛甘醇、椰油基甜菜鹼、乳酸桿菌發酵產物萃取、雙歧桿菌發酵產物萃取、氯化鈉、甘草酸二鉀、苯甲酸鈉"
+    },
+    "care_instructions": [
+     "清潔後：洗淨雙手，撕開舒緩凝膠包裝、取下推管前端保護蓋，將凝膠塗於私密部位外部肌膚，再輕拭多餘凝膠。",
+     "外出、經期或運動後：撕開單片養膚濕巾，由前往後輕柔擦拭私密部位外部；用後可丟入馬桶沖掉，每次一片。",
+     "僅供私密部位外部使用，請勿灌洗陰道內部，凝膠不可置入陰道內；如有紅腫或不適，請停止使用並諮詢醫師。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "凝膠與濕巾，分別對應保養和擦拭",
+      "description": "組合包含舒緩凝膠一支、養膚濕巾兩片。凝膠用於清潔後的外部肌膚保養，濕巾則便於外出按需擦拭；各單品請依自己的包裝說明使用。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-25.jpg?v=1792381483"
+     },
+     {
+      "title": "保濕與隨身擦拭，一起備好",
+      "description": "組合包含舒緩凝膠一支、養膚濕巾兩片，依當下需要選用。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-second-25.jpg?v=1792381493",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "推管與保護蓋",
+      "description": "實品照片呈現推管與前端護蓋，請依各單品包裝說明操作。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7828435107907-detail-20261024.jpg?v=1792800780"
+     },
+     {
+      "title": "單片包裝與巾布",
+      "description": "拆開獨立包裝即可取用巾布，方便依當下需求隨身攜帶。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c3f3ce3d-1932-4d25-a30b-3676806eb44d.jpg?v=1788773643"
+     }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-25.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-second-25.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/bundle_01_gel_wipes.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7828435107907-detail-20261024.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c3f3ce3d-1932-4d25-a30b-3676806eb44d.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_showcase_01_box_0153059a-2fac-41fa-a650-608460f34290.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_f4d3016f-9336-41ab-87d4-bfc4ce727149.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_a4afb0ca-15c6-450b-a410-0811dd7c944a.jpg"
    ],
    "variants": [
     {
      "title": "Default Title",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "109.0",
      "compareAtPrice": "129.0"
     }
@@ -4186,35 +4176,75 @@
    ],
    "category": {
     "id": "hb-3-8",
-    "name": "Feminine Sanitary Supplies"
+    "name": "女性衛生用品"
    },
    "seo": {
     "title": "Saengak 潔淨調理舒緩組 慕斯＋凝膠×1",
     "description": "Saengak 組合：私密潔淨慕斯 160 ml ×1、私密舒緩凝膠 1.8 g ×1，沐浴清潔後接續保濕。"
    },
-   "availableForSale": false,
-   "totalInventory": 0,
+   "availableForSale": true,
+   "totalInventory": 30,
    "metafields": {
     "subtitle": "潔淨慕斯 160 ml ×1＋舒緩凝膠 1.8 g ×1",
     "highlights": [
-     "微米綿密細緻泡沫：溫和深層淨化異味與分泌物困擾",
-     "高滲透益生菌水感凝露：一觸即化長效保濕鎖水",
-     "清潔與修護雙重步驟，打造健康弱酸平衡微生態",
-     "原裝正品官方直營，全系列無添加刺激性香精"
+     "潔淨慕斯 160 ml ×1＋舒緩凝膠 1.8 g ×1",
+     "慕斯用於日常外部清潔，凝膠用於外部肌膚保濕。",
+     "凝膠採單支獨立包裝，開封後立即使用。",
+     "依各單品包裝說明操作。"
+    ],
+    "care_specs": {
+     "volume": "潔淨慕斯 160 ml × 1 瓶＋舒緩凝膠 1.8 g × 1 支",
+     "texture": "潔淨慕斯：泡沫潔淨露（弱酸性 pH 5.5，無香料）；舒緩凝膠：無香料、無色凝膠精華",
+     "application": "女性私密部位外部（凝膠不可置入陰道內）",
+     "origin": "韓國",
+     "ingredients": "潔淨慕斯：水、丁二醇、甘油、1,2-己二醇、椰油基甜菜鹼、椰油醯蘋果胺基酸鈉、氯化鈉、二丙二醇、己二醇、蛇床子萃取、羥苯乙酮、檸檬酸、辛甘醇、乳酸桿菌發酵產物萃取、谷氨酸二乙酸四鈉、雙歧桿菌發酵產物萃取、甘草酸二鉀、苯甲酸鈉；舒緩凝膠：水、丁二醇、1,2-己二醇、蛇床子萃取、甲基丙二醇、羥乙基纖維素、丙二醇、玉米糖膠、甘油、羥苯乙酮、玻尿酸鈉、檸檬酸、檸檬酸鈉、腺苷、乳酸桿菌發酵溶胞產物、乳酸乳球菌發酵溶胞產物、雙歧桿菌發酵溶胞產物、寡胜肽-191、甘草酸二鉀、大豆胜肽"
+    },
+    "care_instructions": [
+     "沐浴時：潔淨慕斯使用前搖勻，按壓適量泡沫輕柔按摩私密部位外部，再以清水徹底沖淨。",
+     "清潔後：洗淨雙手，撕開舒緩凝膠包裝、取下推管前端保護蓋，將凝膠塗於私密部位外部肌膚，再輕拭多餘凝膠。",
+     "僅供私密部位外部使用，請勿灌洗陰道內部，凝膠不可置入陰道內；如有紅腫或不適，請停止使用並諮詢醫師。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "泡沫清潔與凝膠保養，依步驟選用",
+      "description": "組合包含潔淨慕斯一瓶、舒緩凝膠一支。慕斯用於外部清潔後需以清水沖洗，凝膠依單品說明於清潔後使用，兩種質地對應不同的日常步驟。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-26.jpg?v=1792381588"
+     },
+     {
+      "title": "從日常清潔到清潔後保濕",
+      "description": "組合包含潔淨慕斯一瓶、舒緩凝膠一支，依各單品說明使用。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-second-26.jpg?v=1792381597",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "按壓出泡的瓶口",
+      "description": "按壓瓶口即可取出泡沫，照片呈現實際出泡與泡沫外觀。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_ef9a931c-83a3-4c94-bba1-e885efaea94b.jpg?v=1788773588"
+     },
+     {
+      "title": "推管與保護蓋",
+      "description": "實品照片呈現推管與前端護蓋，請依各單品包裝說明操作。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7828435107907-detail-20261024.jpg?v=1792800780"
+     }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-26.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-second-26.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/bundle_02_mousse_gel.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_ef9a931c-83a3-4c94-bba1-e885efaea94b.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7828435107907-detail-20261024.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_ce86c211-f019-4de9-b14c-c24795343f67.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_b1baf329-f37d-409f-93c0-cb3cf1e45f0f.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_6d4a7797-6e63-40d4-acbb-c996672ac6e0.jpg"
    ],
    "variants": [
     {
      "title": "Default Title",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "650.0",
      "compareAtPrice": "734.0"
     }
@@ -4236,27 +4266,75 @@
    ],
    "category": {
     "id": "hb-3-8",
-    "name": "Feminine Sanitary Supplies"
+    "name": "女性衛生用品"
    },
    "seo": {
     "title": "Saengak 全效微生態修護組 慕斯＋凝膠×2＋濕巾×3",
     "description": "Saengak 組合：潔淨慕斯 160 ml ×1、舒緩凝膠 1.8 g ×2、養膚濕巾 ×3，居家與外出照護一次備齊。"
    },
-   "availableForSale": false,
-   "totalInventory": 0,
+   "availableForSale": true,
+   "totalInventory": 30,
    "metafields": {
     "subtitle": "潔淨慕斯 160 ml ×1＋舒緩凝膠 1.8 g ×2＋養膚濕巾 ×3",
     "highlights": [
-     "日常清潔＋夜間修護＋外出隨身，一套備齊完整護理",
-     "慕斯細緻洗淨、凝膠深度滋養、濕巾即時安撫",
-     "全品項添加高活性益生菌精粹與天然草本舒緩配方",
-     "送禮自用兩相宜，享受頂級私密微生態奢寵饗宴"
+     "潔淨慕斯 160 ml ×1＋舒緩凝膠 1.8 g ×2＋養膚濕巾 ×3",
+     "依日常清潔與保濕需要搭配使用。",
+     "凝膠與濕巾採獨立包裝，方便取用。",
+     "僅供私密部位外部肌膚使用，依各單品包裝說明操作。"
+    ],
+    "care_specs": {
+     "volume": "潔淨慕斯 160 ml × 1 瓶＋舒緩凝膠 1.8 g × 2 支＋養膚濕巾 單片 × 3 片",
+     "texture": "潔淨慕斯：泡沫潔淨露（弱酸性 pH 5.5，無香料）；舒緩凝膠：無香料、無色凝膠精華；養膚濕巾：可沖散不織布濕巾（弱酸性 pH 5.5）",
+     "application": "女性私密部位外部（凝膠不可置入陰道內）",
+     "origin": "韓國",
+     "ingredients": "潔淨慕斯：水、丁二醇、甘油、1,2-己二醇、椰油基甜菜鹼、椰油醯蘋果胺基酸鈉、氯化鈉、二丙二醇、己二醇、蛇床子萃取、羥苯乙酮、檸檬酸、辛甘醇、乳酸桿菌發酵產物萃取、谷氨酸二乙酸四鈉、雙歧桿菌發酵產物萃取、甘草酸二鉀、苯甲酸鈉；舒緩凝膠：水、丁二醇、1,2-己二醇、蛇床子萃取、甲基丙二醇、羥乙基纖維素、丙二醇、玉米糖膠、甘油、羥苯乙酮、玻尿酸鈉、檸檬酸、檸檬酸鈉、腺苷、乳酸桿菌發酵溶胞產物、乳酸乳球菌發酵溶胞產物、雙歧桿菌發酵溶胞產物、寡胜肽-191、甘草酸二鉀、大豆胜肽；養膚濕巾：水、丁二醇、1,2-己二醇、甘油、二丙二醇、羥苯乙酮、蛇床子萃取、檸檬酸、辛甘醇、椰油基甜菜鹼、乳酸桿菌發酵產物萃取、雙歧桿菌發酵產物萃取、氯化鈉、甘草酸二鉀、苯甲酸鈉"
+    },
+    "care_instructions": [
+     "沐浴時：潔淨慕斯使用前搖勻，按壓適量泡沫輕柔按摩私密部位外部，再以清水徹底沖淨。",
+     "清潔後：洗淨雙手，撕開舒緩凝膠包裝、取下推管前端保護蓋，將凝膠塗於私密部位外部肌膚，再輕拭多餘凝膠。",
+     "外出、經期或運動後：撕開單片養膚濕巾，由前往後輕柔擦拭私密部位外部；用後可丟入馬桶沖掉，每次一片。",
+     "僅供私密部位外部使用，請勿灌洗陰道內部，凝膠不可置入陰道內；如有紅腫或不適，請停止使用並諮詢醫師。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "居家清潔、外部保養與隨身擦拭",
+      "description": "組合包含潔淨慕斯一瓶、舒緩凝膠兩支、養膚濕巾三片。慕斯用於清潔並沖洗，凝膠用於清潔後保養，獨立包裝濕巾方便外出按需取用。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-27.jpg?v=1792381663"
+     },
+     {
+      "title": "居家與外出用品一起整理",
+      "description": "組合包含潔淨慕斯一瓶、舒緩凝膠兩支、養膚濕巾三片。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-second-27.jpg?v=1792381672",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "按壓出泡的瓶口",
+      "description": "按壓瓶口即可取出泡沫，照片呈現實際出泡與泡沫外觀。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_ef9a931c-83a3-4c94-bba1-e885efaea94b.jpg?v=1788773588"
+     },
+     {
+      "title": "推管與保護蓋",
+      "description": "實品照片呈現推管與前端護蓋，請依各單品包裝說明操作。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7828435107907-detail-20261024.jpg?v=1792800780"
+     },
+     {
+      "title": "單片包裝與巾布",
+      "description": "拆開獨立包裝即可取用巾布，方便依當下需求隨身攜帶。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c3f3ce3d-1932-4d25-a30b-3676806eb44d.jpg?v=1788773643"
+     }
     ]
    },
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-27.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-second-27.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/bundle_03_all_trio.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_ef9a931c-83a3-4c94-bba1-e885efaea94b.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7828435107907-detail-20261024.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c3f3ce3d-1932-4d25-a30b-3676806eb44d.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_6ac2ceef-84af-4d28-a404-8c113fd2051e.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_dbe363c3-901c-403c-8c0f-8854c5da1fe6.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_855ba780-a5d8-4f9d-b39e-91115d6cdeb0.jpg"
@@ -4264,9 +4342,116 @@
    "variants": [
     {
      "title": "Default Title",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "769.0",
      "compareAtPrice": "883.0"
+    }
+   ]
+  },
+  {
+   "id": "15432470888515",
+   "handle": "velvet-travel-pouch",
+   "title": "絨面收納包",
+   "productType": "隨身收納",
+   "vendor": "LUCISSI",
+   "tags": [
+    "Beauty",
+    "care-onboarding-20261023",
+    "生理期照護",
+    "隨身收納"
+   ],
+   "category": {
+    "id": "lb-3-3",
+    "name": "化妝包"
+   },
+   "seo": {
+    "title": "絨面收納包 格紋車縫 拉鍊隨身小物包",
+    "description": "絨面格紋車縫收納包，約 18×10×8 公分，可收濕巾與隨身小物，通勤旅行一包帶走，五色可選。"
+   },
+   "availableForSale": true,
+   "totalInventory": 19,
+   "metafields": {
+    "subtitle": "絨面格紋車縫｜拉鍊開口｜約 18×10×8 cm",
+    "highlights": [
+     "拉鍊開口，把濕巾、補妝用品等隨身小物集中收好",
+     "短絨布面搭配格紋車縫",
+     "約 18 × 10 × 8 公分，可放進日常包袋",
+     "五色可選：雪紗白、櫻花粉、極海藍、魅力紫、海軍藍"
+    ],
+    "care_specs": {
+     "volume": "約長 18 × 高 10 × 深 8 公分；收納包 1 個",
+     "texture": "絨面布料、格紋車縫、拉鍊開口",
+     "application": "濕巾、補妝用品等隨身小物收納"
+    },
+    "care_instructions": [
+     "將濕巾、補妝用品與隨身小物分類放入，拉好拉鍊後即可攜帶。",
+     "避免過度裝填，讓拉鍊保留順暢開合的空間。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "拉鍊開口，集中整理隨身小物",
+      "description": "以拉鍊開合袋口，將濕巾、補妝用品等零散小物集中收好，放入日常包袋中便於取用。袋身採短絨外觀與格紋車縫，可依習慣選擇配色。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/pouch-color-0-nas.jpg?v=1792752995"
+     },
+     {
+      "title": "出門前，把小物收在一起",
+      "description": "將隨身濕巾、補妝用品與零散小物集中整理，通勤或旅行時方便從包袋中取用。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-15432470888515.png",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "絨面與格紋車縫",
+      "description": "近看短絨布面與格紋車縫，搭配拉鍊開口，保留簡單俐落的收納外觀。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/pouch-fabric-detail.jpg?v=1792758279"
+     }
+    ]
+   },
+   "images": [
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/pouch-color-0-nas.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-15432470888515.png",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/pouch-fabric-detail.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/pouch-nas.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/pouch-color-4-nas.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/pouch-color-3-nas.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/pouch-color-2-nas.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/pouch-daylight-linen.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/pouch-color-1-nas.jpg"
+   ],
+   "variants": [
+    {
+     "title": "雪紗白",
+     "availableForSale": true,
+     "price": "35.0",
+     "compareAtPrice": null
+    },
+    {
+     "title": "櫻花粉",
+     "availableForSale": true,
+     "price": "35.0",
+     "compareAtPrice": null
+    },
+    {
+     "title": "極海藍",
+     "availableForSale": true,
+     "price": "35.0",
+     "compareAtPrice": null
+    },
+    {
+     "title": "魅力紫",
+     "availableForSale": true,
+     "price": "35.0",
+     "compareAtPrice": null
+    },
+    {
+     "title": "海軍藍",
+     "availableForSale": true,
+     "price": "35.0",
+     "compareAtPrice": null
     }
    ]
   }

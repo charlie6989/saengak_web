@@ -1,41 +1,58 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { heroImageSrc, homeHero } from '../../../content/homeHero';
+import { shippingHeadline } from '../../../domain/shippingMethods';
+import { useShippingMethods } from '../../../lib/shippingMethods';
 
-const heroSlides = [
-  { image: 'home-welcome', position: 'right center', label: 'LUCISSI CARE · BY LUCISSI', title: '貼近身體的日常照護。', description: 'LUCISSI 的日常照護系列：\n私密保養、舒適內搭，與生理期的每一天。', link: '/products', action: '開始選購', alt: '將隨身護理用品放入收納包的日常片刻' },
-  { image: 'home-care', position: 'right center', label: 'INTIMATE CARE', title: '私密保養，從溫和開始', description: '清潔、舒緩與修護，為每天的私密日常，多一點安心。', link: '/products?category=私密保養', action: '認識私密保養', alt: 'Saengak 潔淨慕斯與修護噴霧的透光展示' },
-  { image: 'home-wear', position: 'right center', label: 'EVERYDAY COMFORT', title: '貼身的，更要舒服', description: '從無痕、純棉到生理期內搭，每天都穿得自在。', link: '/products?category=舒適內搭', action: '探索舒適內搭', alt: '棉質內著自然垂放於柔軟座凳' },
-];
-
+// 首頁主視覺（店主 2026-12-04：參考 LUCISSI 母站現在的 banner，不輪播）。
+// 桌機左半照片、右半與頁面同色的象牙色塊（店主：顏色要融入網頁、不突兀；照片右緣本身接近象牙色）：英文斜體小標、大字標題、一句說明、白色分類按鈕、一行免運底線連結。
+// 手機照片在上、色塊在下。平板寬度（768–1023）色塊只有一半寬，標題縮小、按鈕兩欄，避免斷行。
 export default function HeroSection() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-
+  const shipping = useShippingMethods();
   return (
-    <section aria-label="LUCISSI CARE 日常照護主題" aria-roledescription="輪播" className="relative h-[650px] md:h-[640px] overflow-hidden bg-[#F7F6F3]">
-      {heroSlides.map((slide, index) => {
-        // 只有第一張是頁面主標題（h1），其餘輪播標題用 h2，避免首頁出現多個 h1
-        const Heading = index === 0 ? 'h1' : 'h2';
-        return (
-        <div key={slide.image} aria-hidden={index !== currentSlide} inert={index !== currentSlide} className={`absolute inset-0 flex flex-col md:block ${index === currentSlide ? 'opacity-100 z-10' : 'opacity-0'}`}>
-          <div className="h-[330px] shrink-0 md:h-full">
-            <img src={`/images/lucissi-v5/${slide.image}.webp`} alt={slide.alt} width={1920} height={1080} fetchPriority={index === 0 ? 'high' : 'auto'} loading={index === 0 ? 'eager' : 'lazy'} className="h-full w-full object-cover md:object-contain" style={{ objectPosition: slide.position }} />
-          </div>
-          <div className="hidden md:block absolute inset-0 bg-linear-to-r/srgb from-[#F7F6F3] from-35% via-[#F7F6F3]/60 via-48% to-transparent to-65%" />
-          <div className="relative px-7 pt-7 pb-16 md:absolute md:inset-0 md:flex md:items-center md:px-[8%] md:py-16">
-            <div className="max-w-[540px]">
-              <p className="text-xs tracking-[0.22em] text-brand mb-3">{slide.label}</p>
-              <Heading className="text-[28px] md:text-5xl md:leading-none font-semibold leading-snug text-brand" style={{ textWrap: 'balance' }}>{slide.title}</Heading>
-              <p className="mt-3 md:mt-5 text-sm md:text-lg md:leading-7 leading-relaxed whitespace-pre-line text-[#5C5552]">{slide.description}</p>
-              <Link to={slide.link} className="inline-flex mt-5 md:mt-7 border-b border-brand pb-1 text-sm font-medium text-brand">{slide.action}<span aria-hidden="true" className="ml-4">→</span></Link>
-            </div>
-          </div>
+    <section aria-label="LUCISSI CARE 日常照護主題">
+      <div className="grid overflow-hidden md:h-[min(78vh,640px)] md:grid-cols-2 md:grid-rows-1">
+        <img
+          src={heroImageSrc(homeHero.image)}
+          alt={homeHero.alt}
+          width={930}
+          height={1072}
+          fetchPriority="high"
+          decoding="async"
+          className="aspect-8/7 w-full object-cover md:aspect-auto md:h-full md:min-h-0"
+          style={{ objectPosition: homeHero.position }}
+        />
+        <div className="flex flex-col items-center justify-center bg-ivory px-6 py-10 text-center text-charcoal md:px-10 md:py-12">
+          <p className="font-display text-xl font-normal italic text-mauve md:text-[26px]">{homeHero.eyebrow}</p>
+          <h1 className="mt-2 whitespace-nowrap font-serif font-normal text-brand text-[32px] leading-[1.2] tracking-[0.04em] md:mt-3 md:text-[30px] lg:text-[44px] xl:text-[56px]">
+            {homeHero.title}
+          </h1>
+          <p className="mt-3 max-w-[520px] text-balance text-[13px] leading-6 tracking-[0.06em] text-gray-500 md:mt-4 md:text-base md:leading-7">
+            {/* 只在「：」「，」後換行，避免詞語被拆開或最後一兩個字單獨一行（正式站 1440 寬度曾剩「天。」） */}
+            {homeHero.line.split(/(?<=[：，])/).map((phrase) => (
+              <span key={phrase} className="inline-block">{phrase}</span>
+            ))}
+          </p>
+          <nav aria-label="主視覺分類" className="mt-7 w-full max-w-[560px] md:mt-9">
+            <ul className="grid grid-cols-2 gap-2 md:gap-2.5 lg:grid-cols-3">
+              {homeHero.links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    to={link.href}
+                    className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-xs border border-border bg-white px-3 text-sm tracking-[0.06em] text-charcoal transition-colors hover:border-brand hover:text-brand md:text-[15px]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <Link
+            to="/faq"
+            className="mt-5 inline-flex min-h-11 items-center text-[13px] tracking-[0.06em] text-brand underline decoration-brand/40 underline-offset-[6px] md:mt-7 md:text-sm"
+          >
+            {shippingHeadline(shipping)}
+          </Link>
         </div>
-        );
-      })}
-      <div className="absolute bottom-5 inset-x-0 z-20 flex items-center justify-center gap-4">
-        <button onClick={() => setCurrentSlide(prev => (prev - 1 + heroSlides.length) % heroSlides.length)} aria-label="上一張品牌圖片" className="h-9 w-9 rounded-full bg-white/90 text-brand">←</button>
-        {heroSlides.map((slide, index) => <button key={slide.image} onClick={() => setCurrentSlide(index)} aria-label={`顯示第 ${index + 1} 張品牌圖片`} aria-pressed={index === currentSlide} className="h-8 px-1"><span className={`block h-1.5 rounded-full bg-brand transition-all ${index === currentSlide ? 'w-7' : 'w-2 opacity-35'}`} /></button>)}
-        <button onClick={() => setCurrentSlide(prev => (prev + 1) % heroSlides.length)} aria-label="下一張品牌圖片" className="h-9 w-9 rounded-full bg-white/90 text-brand">→</button>
       </div>
     </section>
   );
