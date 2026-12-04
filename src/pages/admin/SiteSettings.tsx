@@ -44,6 +44,19 @@ const SETTINGS_KEY_MAP: Record<keyof OperationalSettings, string> = {
 
 const SETTINGS_FIELDS = Object.keys(SETTINGS_KEY_MAP) as Array<keyof OperationalSettings>;
 
+/**
+ * 儲存前檢查超商取貨免運門檻。前台（fetchStorePickupSettings、resolveShippingMethods）把 0 或無效值
+ * 當作沒有設定、改用程式預設值 NT$699，所以這裡也不接受 0、空白與小數，避免後台顯示與前台不一致。
+ */
+export function validatePickupFreeShippingThreshold(
+  settings: Pick<OperationalSettings, 'freeShippingThreshold' | 'pickupFreeShippingThreshold'>,
+): string {
+  const pickup = settings.pickupFreeShippingThreshold;
+  if (!Number.isInteger(pickup) || pickup <= 0) return '超商取貨免運門檻須為大於 0 的整數。';
+  if (pickup > settings.freeShippingThreshold) return '超商取貨免運門檻不能高於宅配免運門檻。';
+  return '';
+}
+
 export const SiteSettings: React.FC = () => {
   const { user } = useAuth();
   const [settings, setSettings] = useState<OperationalSettings>(DEFAULT_SETTINGS);
@@ -106,8 +119,9 @@ export const SiteSettings: React.FC = () => {
       return;
     }
 
-    if (settings.pickupFreeShippingThreshold > settings.freeShippingThreshold) {
-      setErrorMessage('超商取貨免運門檻不能高於宅配免運門檻。');
+    const thresholdError = validatePickupFreeShippingThreshold(settings);
+    if (thresholdError) {
+      setErrorMessage(thresholdError);
       return;
     }
 
@@ -216,8 +230,9 @@ export const SiteSettings: React.FC = () => {
                   </span>
                   <input
                     type="number"
-                    min="0"
+                    min="1"
                     step="1"
+                    required
                     value={settings.pickupFreeShippingThreshold}
                     onChange={(e) => handleChange('pickupFreeShippingThreshold', Number(e.target.value))}
                     className="w-full pl-10 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:border-brand focus:outline-hidden"

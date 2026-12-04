@@ -13,7 +13,7 @@ import { AdminGuard } from '../src/router/AdminGuard';
 import { Dashboard } from '../src/pages/admin/Dashboard';
 import { ProductList } from '../src/pages/admin/ProductList';
 import { OrderList } from '../src/pages/admin/OrderList';
-import { SiteSettings } from '../src/pages/admin/SiteSettings';
+import { SiteSettings, validatePickupFreeShippingThreshold } from '../src/pages/admin/SiteSettings';
 
 describe('LUCISSI CARE 後台管理系統與權限隔離測試 (Admin Portal & Role Isolation)', () => {
   describe('1. 角色權限判定與資安不變量 (Auth Role & Invariants)', () => {
@@ -259,6 +259,15 @@ describe('LUCISSI CARE 後台管理系統與權限隔離測試 (Admin Portal & R
       expect(html).toContain('搜尋訂單編號或 Shopify GID');
       expect(html).not.toContain('Idempotency Key');
       expect(html).not.toContain('transaction_logs');
+    });
+
+    it('超商取貨免運門檻須為正整數且不高於宅配門檻（前台把 0 當作未設定）', () => {
+      expect(validatePickupFreeShippingThreshold({ freeShippingThreshold: 1500, pickupFreeShippingThreshold: 699 })).toBe('');
+      expect(validatePickupFreeShippingThreshold({ freeShippingThreshold: 1500, pickupFreeShippingThreshold: 1500 })).toBe('');
+      expect(validatePickupFreeShippingThreshold({ freeShippingThreshold: 1500, pickupFreeShippingThreshold: 0 })).toContain('大於 0');
+      expect(validatePickupFreeShippingThreshold({ freeShippingThreshold: 1500, pickupFreeShippingThreshold: Number('') })).toContain('大於 0');
+      expect(validatePickupFreeShippingThreshold({ freeShippingThreshold: 1500, pickupFreeShippingThreshold: 699.5 })).toContain('整數');
+      expect(validatePickupFreeShippingThreshold({ freeShippingThreshold: 1500, pickupFreeShippingThreshold: 1600 })).toContain('不能高於');
     });
 
     it('SiteSettings 頁面呈現 Shopify Checkout 現況、真實運費設定，不再宣稱已失效的 CheckoutReleaseEnabled', () => {
