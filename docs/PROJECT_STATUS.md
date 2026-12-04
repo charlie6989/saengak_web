@@ -6,7 +6,8 @@
 - 程式：`api/promotions/lucissi-member-perk.ts` 移除 `checkLucissiMembership`，條件改為已登入、Email 已驗證、在 CARE 沒有付款訂單（仍先認領同 Email 訪客訂單）。Shopify 折扣名稱前綴「LUCISSI 會員首單免運」、`LC` 代碼格式、60 天、限用一次、綁定本人與 webhook 結算都不變，已發出的代碼照常結算。`checkLucissiMembership` 與 `/api/partner/member-status` 保留未刪。
 - 文案：領取卡片（優惠頁、會員中心）改「MEMBER PERK／會員首單免運／還沒在 LUCISSI CARE 下過單？…」、按鈕「領取免運代碼」、未登入「註冊／登入後領取」、底部「需先完成 Email 驗證。兩站會員帳號與訂單各自獨立」；首頁區塊改「加入會員即可領取／登入後領取專屬免運代碼／註冊／登入領取代碼」；購物車輸入到領券處的提示改「這是會員首單免運專屬代碼」。隱私權政策「與 LUCISSI 的會員資格互認」改為「與 LUCISSI 官網的關係」（不再向官網查詢會員資格），最後更新改 2026年12月5日。
 - 驗證（本機）：Vitest 951 項、`npm run typecheck`、build、`verify:content` 通過；新增測試確認領取流程不呼叫母站、有付款訂單回 `NOT_FIRST_ORDER`。本機預覽（旗標開啟、未接 Supabase）1440／375：首頁區塊、優惠頁卡片、隱私權段落文字正確，無水平捲動。
-- 未驗證：正式站以非 LUCISSI 會員的新帳號實際領取（需真實登入）。
+- 上線（同日店主說「好，合併後回報」）：PR #263 合併為 `57e07e3`，Vercel `saengak-web-d2ux` 正式部署 READY。正式站檢查（Chrome，未登入，1728 寬）：`/promotion` 卡片「MEMBER PERK／會員首單免運／還沒在 LUCISSI CARE 下過單？…／註冊／登入後領取」；首頁區塊「首單免運／加入會員即可領取／登入後領取專屬免運代碼／註冊／登入領取代碼」；`/privacy` 已無「資格互認」，顯示「與 LUCISSI 官網的關係」、最後更新 2026年12月5日；均無水平捲動。未登入 POST `/api/promotions/lucissi-member-perk` 回 401 `MEMBER_LOGIN_REQUIRED`，只代表端點存在：登入檢查在伺服器旗標 `LUCISSI_MEMBER_PERK_ENABLED` 與憑證檢查之前，無法據此確認旗標開啟（Codex 審查 PR #264 指出）。
+- 未驗證：正式站以非 LUCISSI 會員的新帳號實際領取（需真實登入）；正式伺服器旗標 `LUCISSI_MEMBER_PERK_ENABLED` 本輪未回讀（前台卡片顯示只代表 `VITE_PUBLIC_LUCISSI_MEMBER_PERK_ENABLED` 開啟）。
 
 ## 免運功能測試與文案完善（2026-12-05，店主說「請協助測試還有完善整個功能 包含文案」，分支 `claude/free-shipping-polish`，PR #260）
 
