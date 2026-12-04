@@ -51,6 +51,7 @@ import {
   type HomeMethodId,
 } from '../../domain/shippingMethods';
 import PickupPointSelector from './PickupPointSelector';
+import { compareAtPriceLabel } from '../../domain/solutionSection';
 import { trackAddShippingInfo, trackBeginCheckout, trackGuestCheckoutStart, type FunnelItem } from '../../lib/funnelEvents';
 
 export default function CartSidebar() {
@@ -594,8 +595,8 @@ export default function CartSidebar() {
                           {formatTwd(item.price)}
                         </span>
                         {item.originalPrice && item.originalPrice > item.price && (
-                          <span className="text-[11px] text-gray-500 line-through" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                            {formatTwd(item.originalPrice)}
+                          <span className={`text-[11px] text-gray-500 ${compareAtPriceLabel(item).struck ? 'line-through' : ''}`} style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
+                            {compareAtPriceLabel(item).prefix}{formatTwd(item.originalPrice)}
                           </span>
                         )}
                       </div>

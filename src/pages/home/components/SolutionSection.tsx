@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { loadHomeProducts } from '../../../lib/homeProducts';
 import { deriveCatalogSignals } from '../../../domain/algorithms';
-import { isBundleProduct, selectSolutionView, type SolutionTab } from '../../../domain/solutionSection';
+import { compareAtPriceLabel, isBundleProduct, selectSolutionView, type SolutionTab } from '../../../domain/solutionSection';
 import { captureExceptionSafe } from '../../../lib/sentry';
 import { shopifyImageUrl } from '../../../lib/shopifyImage';
 import { isNonSaengakOwnBrandProduct, resolveDisplayVendor } from '../../../lib/brandOwnership';
@@ -344,8 +344,8 @@ export default function SolutionSection() {
                             <div className="flex items-center justify-between">
                               <div className="flex flex-col gap-1">
                                 {product.originalPrice && product.originalPrice > product.price ? (
-                                  <span className="text-sm text-gray-500 line-through" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                                    NT${product.originalPrice.toLocaleString()}
+                                  <span className={`text-sm text-gray-500 ${compareAtPriceLabel(product).struck ? 'line-through' : ''}`} style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
+                                    {compareAtPriceLabel(product).prefix}NT${product.originalPrice.toLocaleString()}
                                   </span>
                                 ) : (
                                   <div className="h-5"></div>
