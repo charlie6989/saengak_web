@@ -1,0 +1,130 @@
+{
+ "date": "2026-12-04",
+ "decision": "店主說「好，拿掉」：移除 13 件單品的劃線價（另清掉雲朵、側邊細帶兩件等於售價、前台本來不顯示的劃線價）；售價不變；3 個組合包保留（劃線價＝單品售價加總）。",
+ "reason": "找不到劃線價曾為實際售價的紀錄：本站 2026-11 上線即以折扣價販售；LUCISSI 母站同 SKU 也以折扣價販售、22 筆訂單不含這些 SKU；本機 Shopee 資料只有數量沒有價格，NAS 資料庫密碼被拒。",
+ "method": "專案 Shopify App client credentials，Admin API productVariantsBulkUpdate（compareAtPrice: null）；寫入前備份全部規格的售價與劃線價（本檔即寫入前的值，可據此還原）。",
+ "result": "177 個規格清除，售價全部不變、無錯誤。Storefront 回讀只剩 3 個組合包有劃線價。",
+ "products": [
+  {
+   "productId": "7811020030019",
+   "title": "雙細帶高衩純棉三角褲",
+   "variantsCleared": 24,
+   "priceBefore→compareAtBefore": [
+    "85.00/122.00"
+   ]
+  },
+  {
+   "productId": "7811021570115",
+   "title": "螺紋低腰純棉比基尼褲",
+   "variantsCleared": 8,
+   "priceBefore→compareAtBefore": [
+    "76.00/119.00"
+   ]
+  },
+  {
+   "productId": "7811040182339",
+   "title": "法式蕾絲滾邊純棉三角褲",
+   "variantsCleared": 12,
+   "priceBefore→compareAtBefore": [
+    "62.00/97.00"
+   ]
+  },
+  {
+   "productId": "7811041820739",
+   "title": "蕾絲邊高腰純棉三角褲",
+   "variantsCleared": 9,
+   "priceBefore→compareAtBefore": [
+    "67.00/88.00"
+   ]
+  },
+  {
+   "productId": "7811043393603",
+   "title": "冰絲無痕中腰三角褲",
+   "variantsCleared": 18,
+   "priceBefore→compareAtBefore": [
+    "54.00/100.00"
+   ]
+  },
+  {
+   "productId": "7811049881667",
+   "title": "純棉高腰舒適內褲",
+   "variantsCleared": 12,
+   "priceBefore→compareAtBefore": [
+    "66.00/120.00"
+   ]
+  },
+  {
+   "productId": "7811057942595",
+   "title": "純棉高腰防漏生理褲",
+   "variantsCleared": 12,
+   "priceBefore→compareAtBefore": [
+    "69.00/120.00"
+   ]
+  },
+  {
+   "productId": "7811130785859",
+   "title": "MEDION 女性私密護理凝膠",
+   "variantsCleared": 1,
+   "priceBefore→compareAtBefore": [
+    "99.00/127.00"
+   ]
+  },
+  {
+   "productId": "7811216998467",
+   "title": "冰絲無痕波浪邊三角褲",
+   "variantsCleared": 6,
+   "priceBefore→compareAtBefore": [
+    "38.00/76.00"
+   ]
+  },
+  {
+   "productId": "7811245015107",
+   "title": "冰絲無痕平口安全褲",
+   "variantsCleared": 18,
+   "priceBefore→compareAtBefore": [
+    "57.00/69.00"
+   ]
+  },
+  {
+   "productId": "7811931373635",
+   "title": "乾爽透氣運動內衣",
+   "variantsCleared": 20,
+   "priceBefore→compareAtBefore": [
+    "199.00/399.00"
+   ]
+  },
+  {
+   "productId": "7812559405123",
+   "title": "網紗冰絲中腰三角褲",
+   "variantsCleared": 10,
+   "priceBefore→compareAtBefore": [
+    "111.00/174.00"
+   ]
+  },
+  {
+   "productId": "7828435107907",
+   "title": "Saengak 益生菌私密舒緩凝膠",
+   "variantsCleared": 2,
+   "priceBefore→compareAtBefore": [
+    "623.00/763.00",
+    "89.00/109.00"
+   ]
+  },
+  {
+   "productId": "7810527723587",
+   "title": "雲朵純棉中腰三角褲",
+   "variantsCleared": 15,
+   "priceBefore→compareAtBefore": [
+    "109.00/109.00"
+   ]
+  },
+  {
+   "productId": "7811017441347",
+   "title": "側邊細帶純棉三角褲",
+   "variantsCleared": 10,
+   "priceBefore→compareAtBefore": [
+    "109.00/109.00"
+   ]
+  }
+ ]
+}
