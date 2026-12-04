@@ -873,8 +873,9 @@ export async function getShopifyCollectionByHandle(
 
 /**
  * 取得官方部落格文章列表 (含展示備案)
+ * `withContent: false` 不取本文，給只顯示標題與摘要的文章卡片用（例如分類頁）。
  */
-export async function getShopifyArticles(first: number = 6): Promise<ShopifyArticle[]> {
+export async function getShopifyArticles(first: number = 6, { withContent = true }: { withContent?: boolean } = {}): Promise<ShopifyArticle[]> {
   try {
     const gqlQuery = `
       query GetArticles($first: Int!) {
@@ -885,7 +886,7 @@ export async function getShopifyArticles(first: number = 6): Promise<ShopifyArti
               title
               handle
               excerpt
-              contentHtml
+              ${withContent ? 'contentHtml' : ''}
               publishedAt
               image {
                 url

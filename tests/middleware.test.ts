@@ -630,6 +630,40 @@ describe('home, listing and article pages', () => {
     expect(offline.html).toContain('<h1>全部商品</h1>');
   });
 
+  it('lists the same related articles as the category page, after its products', async () => {
+    const listing = { nodes: [{ id: 'gid://shopify/Product/2', title: '純棉內褲', productType: '舒適內搭', tags: [] }] };
+    const article = (handle: string, title: string, tags: string[]) => ({ handle, title, excerpt: `${title}的摘要`, tags: ['公開', ...tags] });
+    const articles = { nodes: [
+      article('vaginal-discharge-normal-changes', '白帶變化', ['健康知識', '私密護理']),
+      article('seamless-underwear-pros-cons', '無痕內褲優缺點', ['生活美學', '選購指南']),
+      article('safety-shorts-underwear', '安全褲怎麼選', ['生活美學', '選購指南']),
+      article('cotton-vs-ice-silk-underwear', '純棉與冰絲', ['生活美學', '選購指南']),
+      { handle: 'private-draft', title: '未公開', excerpt: '未公開的摘要', tags: [] },
+    ] };
+    const comfort = `/products?category=${encodeURIComponent('舒適內搭')}`;
+    const { html } = await render(comfort, { listing, articles });
+    const section = html.slice(html.indexOf('<section>'), html.indexOf('</section>'));
+    expect(section).toContain('<h2>更多舒適內搭的日常</h2><p>挑選之前，先從這幾篇文章認識怎麼選、怎麼照顧。</p>');
+    // 依 carePillars 指定順序，不是 Shopify 回傳順序
+    expect(section).toContain([
+      '<h3><a href="/blog/cotton-vs-ice-silk-underwear">純棉與冰絲</a></h3><p>純棉與冰絲的摘要</p>',
+      '<h3><a href="/blog/seamless-underwear-pros-cons">無痕內褲優缺點</a></h3><p>無痕內褲優缺點的摘要</p>',
+      '<h3><a href="/blog/safety-shorts-underwear">安全褲怎麼選</a></h3><p>安全褲怎麼選的摘要</p>',
+    ].join(''));
+    expect(section).toContain('<p><a href="/community">閱讀更多 LUCISSI Talk</a></p>');
+    expect(section).not.toContain('vaginal-discharge');
+    expect(html).not.toContain('private-draft');
+    expect(html.indexOf('<section>')).toBeLessThan(html.indexOf('<a href="/product/2">'));
+
+    // 文章讀取失敗：與頁面相同改用站內精選文章；商品讀不到：頁面不顯示文章，這裡也不列
+    const curated = await render(comfort, { listing, articles: new Error('offline') });
+    expect(curated.html).toContain('<a href="/blog/how-to-choose-seamless-underwear">');
+    const noProducts = await render(comfort, { listing: new Error('timeout'), articles });
+    expect(noProducts.html).not.toContain('<section>');
+    const all = await render('/products', { listing, articles });
+    expect(all.html).not.toContain('<section>');
+  });
+
   it('renders curated articles with BlogPosting data when Shopify has no public article', async () => {
     for (const articles of [{ nodes: [] }, new Error('offline')]) {
       const { response, html } = await render('/blog/daily-feminine-care-guide', { articles });

@@ -1,10 +1,22 @@
 # 項目狀態
 
+## 分類頁一律列相關文章（2026-12-04，店主說「好，做分類頁」）
+
+- 原因：同日健檢，三個照護分類頁的伺服器 HTML 只有標題、一句介紹與商品名稱（舒適內搭約 260 字）；分類頁原本只在商品少於 4 件時才顯示 LUCISSI Talk 文章，三頁都沒有顯示。
+- 程式（本 PR）：
+  - 分類頁（`src/pages/search/page.tsx`）商品之後一律顯示 3 篇相關文章；有商品時的引言改為「挑選之前，先從這幾篇文章認識怎麼選、怎麼照顧。」（原本是「選品陸續增加中」）。
+  - 文章改為每個分類指定（`CARE_PILLARS[].articleHandles`）：私密保養＝清潔產品怎麼挑、越洗越不舒服、除毛；舒適內搭＝純棉與冰絲、無痕內褲缺點、安全褲；生理期照護＝生理褲、生理期清潔、清潔產品怎麼挑。原本依標籤挑選，舒適內搭會選到前 12 篇以外拿不到的文章。挑選與文字放在 `src/domain/pillarArticles.ts`，頁面與 middleware 共用。
+  - 頁面讀文章改取 50 篇且不取本文（`getShopifyArticles(50, { withContent: false })`）；目前 14 篇，除毛與生理期清潔排在第 13、14 篇。
+  - 爬蟲備援（`middleware.ts`）：分類頁加同樣的標題、引言、3 篇文章（標題連到文章、附摘要）與「閱讀更多 LUCISSI Talk」；商品清單讀不到時不列（頁面那時也不顯示文章）。
+- 判斷：沿用已上線文章的標題與摘要，沒有新文案或功效宣稱。商品頁 meta description（30～60 個中文字）不影響排名、只影響點擊率，健檢時說「對排名吃虧」不正確，不改。
+- 驗證（本機）：`tests/middleware.test.ts` 加分類頁文章測試（指定順序、未公開文章不列、文章讀取失敗用站內精選、商品讀取失敗不列、全部商品頁不列），`src/domain/pillarArticles.test.ts` 4 項；Vitest 939 項、build 通過，typecheck 改動檔案沒有新錯誤。本機 dev server 三個分類頁都顯示指定的 3 篇文章，無 console 錯誤。正式站要合併部署後確認（未驗證）。
+
 ## 爬蟲備援的使用／洗滌說明加標題（2026-12-04，店主說「好，修」）
 
 - 原因：#242 部署後以 GPTBot 抓正式站，規格清單後面直接接使用或洗滌說明，中間沒有標題，爬蟲會把「使用前先洗淨雙手」這類步驟讀成規格。
 - 程式（本 PR）：`src/domain/productSpecs.ts` 新增 `careInstructionsTitle`（服飾「洗滌與保養說明 (Care Instructions)」，其他「使用方式與保存注意事項 (Usage & Storage)」），商品頁與 `productFallbackBlocks` 共用；有說明時才加標題。
-- 驗證（本機）：`tests/middleware.test.ts` 更新順序測試並加服飾案例；Vitest、build 通過。正式站要合併部署後確認（未驗證）。
+- 驗證（本機）：`tests/middleware.test.ts` 更新順序測試並加服飾案例；Vitest、build 通過。
+- 正式站已確認（2026-12-04，#243 合併部署後，GPTBot UA）：MEDION 凝膠與內衣洗衣袋在規格卡之後有「使用方式與保存注意事項 (Usage & Storage)」，純棉高腰內褲在「基本商品資訊」之後有「洗滌與保養說明 (Care Instructions)」。
 - #242 正式站已確認（2026-12-04，GPTBot／Googlebot UA）：純棉高腰內褲有材質（未填產地故無製造國別），MEDION 凝膠有完整規格卡與成分，內衣洗衣袋有通用規格卡；凝膠的 `hasMerchantReturnPolicy` 帶 `itemCondition: NewCondition`，內褲與洗衣袋為一般 7 日政策。
 
 ## AI 爬蟲規格與密封護理品退貨結構化資料（2026-12-04，店主說「好，一起修」）
@@ -15,7 +27,7 @@
   - 伺服器商品查詢加取 `custom.care_specs`，`productFallbackBlocks` 在使用情境之後輸出商品頁同樣的規格區塊（標題與欄位同頁面，只列實際填寫的值）。
   - 結構化資料：密封護理品改標同一份 7 日免運費退貨政策，加 `itemCondition: NewCondition`。店主 11/07 決定是「拆除衛生密封後不適用 7 日解除權」，未拆封仍可退，所以不標「不接受退貨」。
 - 驗證（本機）：`tests/middleware.test.ts` 加規格備援測試（服飾、保養品、配件、未填）並改退貨政策測試；Vitest 934 項、build 通過。正式站已確認（見上一節）；Search Console 警告要等 Google 重新檢索，可在「商家資訊」按驗證修正。
-- 健檢其他結果（未改）：sitemap 55 個網址正常；2 篇 404 文章（`how-to-choose-seamless-underwear`、`how-we-review-products-and-content`）是 Shopify 讀取失敗時才用的站內備用文章，現行頁面已不連結；4 個商品頁「Google 選了別的標準網址」，原因未確認（Search Console 網址檢查未能開啟）；Merchant Center 後台未查（Chrome 未登入 company@lucissi.com）。
+- 健檢其他結果（未改）：sitemap 55 個網址正常；2 篇 404 文章（`how-to-choose-seamless-underwear`、`how-we-review-products-and-content`）是 Shopify 讀取失敗時才用的站內備用文章，現行頁面已不連結；4 個商品頁「Google 選了別的標準網址」是收錄報表的舊資料：12/3 網址檢查這 4 頁都已收錄、Google 選的標準網址是自己（見下方「數據回查與 Merchant Center 現況」），健檢當下網址檢查沒打開才誤列為原因未確認；Merchant Center 後台未查（Chrome 未登入 company@lucissi.com）。
 
 ## 組合包劃線價改標「單買合計」（2026-12-04，店主說「好，改標」）
 
