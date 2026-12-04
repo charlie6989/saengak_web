@@ -273,7 +273,8 @@ describe('LUCISSI CARE 後台管理系統與權限隔離測試 (Admin Portal & R
       expect(html).toContain('全域營運參數與安全設定');
       expect(html).toContain('Shopify Checkout');
       expect(html).toContain('app_metadata.role = &#x27;admin&#x27;');
-      expect(html).toContain('全館免運門檻');
+      expect(html).toContain('宅配免運門檻');
+      expect(html).toContain('超商取貨免運門檻');
       expect(html).not.toContain('CheckoutReleaseEnabled');
     });
   });

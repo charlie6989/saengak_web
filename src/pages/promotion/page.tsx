@@ -15,6 +15,8 @@ import {
 } from '../../lib/promotions';
 import type { Promotion, UserCoupon, CouponCategory } from '../../types/promotions';
 import { siteContent } from '../../content/site';
+import { freeShippingRule } from '../../domain/shippingMethods';
+import { useShippingMethods } from '../../lib/shippingMethods';
 
 const categoryTabs: { key: CouponCategory; label: string; icon: string }[] = [
   { key: 'all', label: '全部優惠', icon: 'ri-apps-line' },
@@ -42,6 +44,10 @@ const faqs = [
     a: '若整筆訂單於付款前取消，系統將自動把已使用的折價券歸還至您的會員錢包，可再次使用；若為已完成付款後的退款或部分退貨，退款金額與是否歸還優惠券請洽 LINE 官方客服協助確認。',
   },
   {
+    q: '免運需要領券嗎？',
+    a: '不需要。運費達門檻時結帳頁會自動免運，不必輸入代碼；門檻依配送方式不同，請見本頁「免運專區」或常見問題的運費說明。使用折扣碼時，免運資格以折扣後的商品金額計算。',
+  },
+  {
     q: '優惠券有使用期限嗎？',
     a: '部分優惠券設有明確的有效起訖日期，請以票券卡片標示之到期日為準，已標示期限者逾期將自動失效且無法延長；標示「未設定截止日」者，實際可否使用以結帳頁為準。',
   },
@@ -50,6 +56,7 @@ const faqs = [
 export default function PromotionPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const shippingMethods = useShippingMethods(true);
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [userCoupons, setUserCoupons] = useState<UserCoupon[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<CouponCategory>('all');
@@ -285,7 +292,22 @@ export default function PromotionPage() {
               <div className="inline-block h-10 w-10 animate-spin rounded-full border-3 border-brand border-t-transparent"></div>
               <p className="mt-4 text-sm text-gray-500">載入優惠活動中...</p>
             </div>
-          ) : filteredPromotions.length === 0 ? (
+          ) : null}
+          {!loading && (selectedCategory === 'all' || selectedCategory === 'shipping') && (
+            <div className="mb-8 flex items-start gap-4 rounded-2xl border border-blush bg-white p-5 sm:p-6" data-testid="auto-free-shipping-note">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand">
+                <i className="ri-truck-line text-xl" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-gray-900">自動免運，不必領券</h3>
+                <p className="mt-1 text-sm leading-6 text-gray-600">
+                  {freeShippingRule(shippingMethods)}，結帳頁自動計算運費。使用折扣碼時，免運資格以折扣後的商品金額計算。
+                </p>
+              </div>
+            </div>
+          )}
+          {loading ? null : filteredPromotions.length === 0 ? (
+            selectedCategory === 'shipping' ? null : (
             <div className="rounded-2xl border border-gray-200 bg-white p-12 text-center">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-gray-400">
                 <i className="ri-coupon-line text-2xl"></i>
@@ -293,6 +315,7 @@ export default function PromotionPage() {
               <h3 className="text-lg font-bold text-gray-900">目前尚無此分類活動</h3>
               <p className="mt-1 text-sm text-gray-500">請切換其他分類或稍後再來查看最新提案。</p>
             </div>
+            )
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {filteredPromotions.map((promo) => {

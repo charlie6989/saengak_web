@@ -16,7 +16,8 @@ describe('promotion visibility', () => {
     expect(isPublicPromotionCode('SAVE15')).toBe(false);
     expect(isPublicPromotionCode(' special30 ')).toBe(false);
     expect(isPublicPromotionCode('WELCOME100')).toBe(true);
-    expect(isPublicPromotionCode('FREESHIP')).toBe(true);
+    // 自動免運（超商 NT$699、宅配 NT$1,500）上線後 FREESHIP 沒有額外效果，網站不再列出
+    expect(isPublicPromotionCode('freeship')).toBe(false);
   });
 });
 

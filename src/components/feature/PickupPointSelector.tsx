@@ -22,8 +22,12 @@ interface PickupPointSelectorProps {
   /** 目前可用的配送方式與運費（resolveShippingMethods）；pickupMethods 為空代表超商取貨未開放 */
   shippingMethods: ShippingMethods;
   homeMethod: HomeMethodId;
-  /** 已達免運：運費顯示刪除線與 NT$0 */
-  isFreeShipping?: boolean;
+  /**
+   * 宅配、超商取貨各自是否已免運（門檻不同：超商 NT$699、宅配 NT$1,500，或用了免運券）。
+   * 已免運的運費顯示刪除線與 NT$0。
+   */
+  homeFree?: boolean;
+  pickupFree?: boolean;
   onMethodChange: (method: DeliveryMethod) => void;
   onHomeMethodChange: (method: HomeMethodId) => void;
   onPickupPointChange: (point: PickupPoint | null) => void;
@@ -51,7 +55,8 @@ export default function PickupPointSelector({
   pickupPoint,
   shippingMethods,
   homeMethod,
-  isFreeShipping = false,
+  homeFree = false,
+  pickupFree = false,
   onMethodChange,
   onHomeMethodChange,
   onPickupPointChange,
@@ -122,16 +127,17 @@ export default function PickupPointSelector({
 
   const lowestHomeFee = homeMethods[0]?.fee ?? 0;
   const lowestPickupFee = pickupAvailable ? Math.min(...pickupMethods.map((item) => item.fee)) : 0;
-  const feeHint = (fee: number, many: boolean) =>
-    isFreeShipping ? '已達免運門檻，運費 NT$0' : `運費 ${formatTwd(fee)}${many ? ' 起' : ''}，達免運門檻免運`;
+  // 兩種方式的門檻不同，按鈕各自寫出自己的門檻，未選的那一種也要正確（例如 NT$789 時超商已免運、宅配還沒）
+  const feeHint = (fee: number, many: boolean, free: boolean, threshold: number) =>
+    free ? '已免運，運費 NT$0' : `運費 ${formatTwd(fee)}${many ? ' 起' : ''}，滿 ${formatTwd(threshold)} 免運`;
 
   return (
     <div className="space-y-3 pt-4 pb-2 border-t border-gray-100" data-testid="delivery-method-section">
       <h3 className="text-sm font-bold text-gray-900" style={fontStyle}>配送方式</h3>
       {pickupAvailable && (
         <div className="flex gap-2" role="radiogroup" aria-label="配送方式">
-          {methodButton('home', '宅配到府', feeHint(lowestHomeFee, homeMethods.length > 1 && homeMethods[0].fee !== homeMethods[homeMethods.length - 1].fee))}
-          {methodButton('pickup', '超商取貨', feeHint(lowestPickupFee, false))}
+          {methodButton('home', '宅配到府', feeHint(lowestHomeFee, homeMethods.length > 1 && homeMethods[0].fee !== homeMethods[homeMethods.length - 1].fee, homeFree, shippingMethods.freeShippingThreshold))}
+          {methodButton('pickup', '超商取貨', feeHint(lowestPickupFee, false, pickupFree, shippingMethods.pickupFreeShippingThreshold))}
         </div>
       )}
 
@@ -151,7 +157,7 @@ export default function PickupPointSelector({
                 data-testid={`home-method-${item.id}`}
               >
                 <span>{item.label}</span>
-                <FeeLabel fee={item.fee} isFree={isFreeShipping} />
+                <FeeLabel fee={item.fee} isFree={homeFree} />
               </button>
             ))}
           </div>
@@ -201,7 +207,7 @@ export default function PickupPointSelector({
                     }`}
                   >
                     <span className="block">{PICKUP_CARRIER_LABELS[item.carrier]}</span>
-                    <span className="block text-[11px] font-normal"><FeeLabel fee={item.fee} isFree={isFreeShipping} /></span>
+                    <span className="block text-[11px] font-normal"><FeeLabel fee={item.fee} isFree={pickupFree} /></span>
                   </button>
                 ))}
               </div>

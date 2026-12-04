@@ -2,11 +2,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { siteContent } from '../../content/site';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { captureExceptionSafe } from '../../lib/sentry';
-import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../../domain/shipping';
+import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../../domain/shipping';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface OperationalSettings {
   freeShippingThreshold: number;
+  pickupFreeShippingThreshold: number;
   defaultShippingFee: number;
   lowStockThreshold: number;
   maintenanceMode: boolean;
@@ -18,6 +19,7 @@ interface OperationalSettings {
 
 const DEFAULT_SETTINGS: OperationalSettings = {
   freeShippingThreshold: DEFAULT_FREE_SHIPPING_THRESHOLD,
+  pickupFreeShippingThreshold: DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD,
   defaultShippingFee: DEFAULT_SHIPPING_FEE,
   lowStockThreshold: 5,
   maintenanceMode: false,
@@ -30,6 +32,7 @@ const DEFAULT_SETTINGS: OperationalSettings = {
 // 對應 public.site_settings 表之 key（見 supabase/migrations/20260820000002、20260822000001）
 const SETTINGS_KEY_MAP: Record<keyof OperationalSettings, string> = {
   freeShippingThreshold: 'free_shipping_threshold',
+  pickupFreeShippingThreshold: 'pickup_free_shipping_threshold',
   defaultShippingFee: 'default_shipping_fee',
   lowStockThreshold: 'low_stock_threshold',
   maintenanceMode: 'maintenance_mode',
@@ -100,6 +103,11 @@ export const SiteSettings: React.FC = () => {
 
     if (!isSupabaseConfigured) {
       setErrorMessage('尚未連接 Supabase（本機開發環境缺少金鑰），無法寫入營運參數。');
+      return;
+    }
+
+    if (settings.pickupFreeShippingThreshold > settings.freeShippingThreshold) {
+      setErrorMessage('超商取貨免運門檻不能高於宅配免運門檻。');
       return;
     }
 
@@ -178,7 +186,7 @@ export const SiteSettings: React.FC = () => {
             <div className="mt-4 grid gap-6 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-semibold text-gray-700">
-                  全館免運門檻 (TWD)
+                  宅配免運門檻 (TWD)
                 </label>
                 <div className="mt-1 relative rounded-md">
                   <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500 text-xs">
@@ -194,7 +202,29 @@ export const SiteSettings: React.FC = () => {
                   />
                 </div>
                 <p className="mt-1 text-[11px] text-gray-500">
-                  當購物車金額達到此門檻時，自動折抵宅配運費。須與 Shopify 運費設定一致。
+                  黑貓宅配、順豐宅配的免運門檻。須與 Shopify 兩個宅配運費的免運條件一致。
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700">
+                  超商取貨免運門檻 (TWD)
+                </label>
+                <div className="mt-1 relative rounded-md">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500 text-xs">
+                    NT$
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={settings.pickupFreeShippingThreshold}
+                    onChange={(e) => handleChange('pickupFreeShippingThreshold', Number(e.target.value))}
+                    className="w-full pl-10 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:border-brand focus:outline-hidden"
+                  />
+                </div>
+                <p className="mt-1 text-[11px] text-gray-500">
+                  7-11取貨、全家取貨、萊爾富取貨的免運門檻，不能高於宅配門檻。須與 Shopify 三個超商運費的免運條件一致；頂部公告列用程式預設值，改這裡時也要改程式。
                 </p>
               </div>
 
