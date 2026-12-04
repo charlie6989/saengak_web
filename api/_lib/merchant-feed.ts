@@ -44,7 +44,7 @@ const SPEC_LABELS: Array<[keyof CareSpecFields, string]> = [
   ['shelf_life', '保存與更換'],
 ];
 
-/** 商品名稱，後面接副標（以「｜」分隔）裡名稱還沒有的詞，例如「雲朵純棉中腰三角褲 純棉雙層底襠 蝴蝶結腰頭」。 */
+/** 商品名稱，後面接副標（以「｜」分隔）裡名稱還沒有的詞，例如「蕾絲邊中腰棉質三角褲 純棉雙層底襠 M–XL」。 */
 export function feedTitle(name: string, subtitle?: string): string {
   const base = flatten(name);
   const extras = flatten(subtitle)

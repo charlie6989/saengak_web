@@ -324,8 +324,8 @@ export default function Search() {
           case '無痕收腹內褲':
           case '舒適純棉內褲': {
             if (pType && pType !== '舒適穿著' && ['每日清潔', '女性護理', '深層修護'].includes(pType)) return false;
-            const wearTypes = ['舒適穿著', '內褲', '生理褲', '純棉內褲', '無痕內褲', '收腹內褲', '內著'];
-            const wearKeywords = ['內褲', '生理褲', '防漏褲', '安全褲', '純棉內褲', '無痕內褲', '收腹內褲', '生理內褲', '平口褲', '三角褲', 'underwear', 'panties'];
+            const wearTypes = ['舒適穿著', '內褲', '生理褲', '棉質內褲', '無痕內褲', '收腹內褲', '內著'];
+            const wearKeywords = ['內褲', '生理褲', '防漏褲', '安全褲', '棉質內褲', '無痕內褲', '收腹內褲', '生理內褲', '平口褲', '三角褲', 'underwear', 'panties'];
             if (wearTypes.some(wt => pType.includes(wt.toLowerCase()))) return true;
             if (pTags.some(tag => wearKeywords.some(kw => tag.includes(kw)))) return true;
             if (wearKeywords.some(kw => pName.includes(kw))) return true;

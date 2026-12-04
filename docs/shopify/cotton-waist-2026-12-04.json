@@ -1,0 +1,1001 @@
+{
+ "createdAt": "2026-12-04T09:14:18.032Z",
+ "note": "純棉→棉質、860/861 高腰→中腰。before 為寫入前 Admin API 現值。",
+ "products": {
+  "7811021570115": {
+   "title": "螺紋低腰純棉比基尼褲",
+   "before": {
+    "title": "螺紋低腰純棉比基尼褲",
+    "tags": [
+     "低腰內褲",
+     "半包臀",
+     "女性內著",
+     "性感內褲",
+     "抗菌內褲",
+     "純棉內褲",
+     "細帶內褲",
+     "舒適穿著",
+     "螺紋內褲",
+     "透氣親膚"
+    ],
+    "seo": {
+     "title": "螺紋低腰純棉比基尼褲 純棉雙層底襠",
+     "description": "低腰比基尼女內褲，螺紋布面柔軟有彈性，純棉雙層底襠，L–XL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>螺紋布面搭配低腰比基尼剪裁，以簡單的紋理豐富日常內搭。雙層棉質底襠，方便每天替換穿著。</p>\n<p>適合偏好低腰線與比基尼褲型的日常選擇。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_a62456bb-85fe-4a1f-a387-0b479e2c6245.jpg?v=1788773911\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_7510c392-7756-4177-9535-4f1347539d38.jpg?v=1788773915\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_e51b1135-c14b-432e-aa94-f83aed507654.jpg?v=1788773919\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04_8ce69902-15f1-477d-8881-d6835c2ec67b.jpg?v=1788773922\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_33b5ef24-c198-493f-bb20-0c34ac4d0a6b.jpg?v=1788773940\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_cd921e0d-eb34-4b02-ae2b-f6c2bcc261f6.jpg?v=1788773944\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_07.jpg?v=1788773926\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_08.jpg?v=1788773930\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_09.jpg?v=1788773933\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_10.jpg?v=1788773937\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "低腰比基尼｜螺紋布面｜純棉雙層底襠",
+    "highlights": [
+     "低腰比基尼剪裁：較低的腰線與比基尼褲型，適合偏好低腰內搭的穿著習慣。",
+     "螺紋布面：布面以螺紋呈現細節，讓素色款式多一點變化。",
+     "雙層棉質底襠：襠部採雙層棉質設計，清洗後請充分晾乾。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "低腰三角剪裁，搭配直向螺紋",
+      "description": "較低腰線與三角褲口構成簡潔的比基尼輪廓，布面帶有直向螺紋。選購時依腰臀圍確認尺寸，再以腰線與褲口形狀比較自己習慣的內搭版型。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811021570115-main-20261024.jpg?v=1792800781"
+     },
+     {
+      "kind": "feature",
+      "badge": "特色 02",
+      "title": "背面穿著，確認臀部覆蓋位置",
+      "description": "背面穿著照呈現後片覆蓋與褲口走向，可和正面的低腰三角輪廓一起比較。照片為穿著參考，實際包覆位置請依自己的腰臀圍及尺寸判斷。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_9d1f3b7a-4829-445b-9232-0e49813b61fc.jpg?v=1788773909"
+     },
+     {
+      "title": "低腰比基尼褲型",
+      "description": "較低腰線搭配三角剪裁，換穿時依個人穿著習慣選擇尺寸。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811021570115.png",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "螺紋布面與腰邊",
+      "description": "直向螺紋延伸至褲口，平整腰邊與車縫細節在近照中清楚呈現。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811021570115.png"
+     },
+     {
+      "title": "螺紋延伸至褲口，弧線收邊",
+      "description": "直向螺紋在褲口附近仍清楚可見，腿部開口沿弧線收邊。近照呈現布面與邊緣的差別，讓低腰版型以外的細節也看得清楚。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811021570115-leg-rib-original-20261025.jpg"
+     }
+    ]
+   },
+   "metafieldTypes": {
+    "subtitle": "single_line_text_field",
+    "highlights": "list.single_line_text_field",
+    "lifestyle_showcase": "json",
+    "craft_details": "json"
+   },
+   "after": {
+    "title": "螺紋低腰棉質比基尼褲",
+    "tags": [
+     "低腰內褲",
+     "半包臀",
+     "女性內著",
+     "性感內褲",
+     "抗菌內褲",
+     "棉質內褲",
+     "細帶內褲",
+     "舒適穿著",
+     "螺紋內褲",
+     "透氣親膚"
+    ],
+    "seo": {
+     "title": "螺紋低腰棉質比基尼褲 純棉雙層底襠",
+     "description": "低腰比基尼女內褲，螺紋布面柔軟有彈性，純棉雙層底襠，L–XL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>螺紋布面搭配低腰比基尼剪裁，以簡單的紋理豐富日常內搭。雙層棉質底襠，方便每天替換穿著。</p>\n<p>適合偏好低腰線與比基尼褲型的日常選擇。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_a62456bb-85fe-4a1f-a387-0b479e2c6245.jpg?v=1788773911\" alt=\"細帶棉質無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_7510c392-7756-4177-9535-4f1347539d38.jpg?v=1788773915\" alt=\"細帶棉質無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_e51b1135-c14b-432e-aa94-f83aed507654.jpg?v=1788773919\" alt=\"細帶棉質無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04_8ce69902-15f1-477d-8881-d6835c2ec67b.jpg?v=1788773922\" alt=\"細帶棉質無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_33b5ef24-c198-493f-bb20-0c34ac4d0a6b.jpg?v=1788773940\" alt=\"細帶棉質無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_cd921e0d-eb34-4b02-ae2b-f6c2bcc261f6.jpg?v=1788773944\" alt=\"細帶棉質無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_07.jpg?v=1788773926\" alt=\"細帶棉質無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_08.jpg?v=1788773930\" alt=\"細帶棉質無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_09.jpg?v=1788773933\" alt=\"細帶棉質無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_10.jpg?v=1788773937\" alt=\"細帶棉質無痕女內褲 細節展示\" loading=\"lazy\">\n</div>"
+   }
+  },
+  "7811040182339": {
+   "title": "法式蕾絲滾邊純棉三角褲",
+   "before": {
+    "title": "法式蕾絲滾邊純棉三角褲",
+    "tags": [
+     "三角褲",
+     "女性內著",
+     "抗菌內褲",
+     "法式內褲",
+     "無痕內褲",
+     "純棉內褲",
+     "舒適穿著",
+     "透氣親膚"
+    ],
+    "seo": {
+     "title": "法式蕾絲滾邊純棉三角褲 純棉雙層底襠",
+     "description": "腰頭與褲口蕾絲滾邊的女三角褲，純棉雙層底襠，M–XL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>腰頭與褲口加入蕾絲滾邊，為三角褲型添上細緻線條。搭配雙層棉質底襠，讓日常內搭多一點變化。</p>\n<p>提供 M 至 XL，選購前可依腰圍與臀圍對照尺寸表。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04_8bf4f1c7-3926-4e43-bb46-240253698943.jpg?v=1788773956\" alt=\"透氣親膚純棉三角褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "蕾絲滾邊腰頭與褲口｜純棉雙層底襠｜M–XL",
+    "highlights": [
+     "蕾絲滾邊：腰頭與褲口的蕾絲滾邊，勾勒出細緻線條。",
+     "三角褲型：日常三角剪裁，搭配蕾絲細節。",
+     "雙層棉質底襠：襠部採雙層棉質設計，提供 M 至 XL 尺寸。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "素色三角褲型，腰邊與褲口加入蕾絲",
+      "description": "腰頭及褲口以蕾絲滾邊收尾，中央飾結與素色主體形成搭配。挑選時可從整件外觀確認蕾絲分布，再用近照查看邊緣紋樣與接合位置。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_51bd0a6e-4aa0-4f0e-8d14-ef6897443691.jpg?v=1792266905"
+     },
+     {
+      "title": "素色內搭的蕾絲點綴",
+      "description": "三角褲型搭配腰頭與褲口的蕾絲滾邊，方便日常替換搭配。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811040182339.png",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "蕾絲滾邊與小巧飾結",
+      "description": "放大腰頭蕾絲、中央飾結與布面接合處，呈現這款內搭的細緻線條。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811040182339.png"
+     },
+     {
+      "title": "蕾絲沿著腿部開口延伸",
+      "description": "褲口蕾絲沿圓弧連接主體布面，與腰頭的蕾絲形成呼應。這款的裝飾集中在邊緣，中央仍保留較大面積的素色布面。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811040182339-lace-leg-original-20261025.jpg"
+     },
+     {
+      "title": "主體布面與蕾絲的接合",
+      "description": "實品近照呈現素色布面與蕾絲相接的縫線，兩種紋理有清楚分界。洗滌時依洗護說明使用細網洗衣袋，避免蕾絲勾到其他衣物。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811040182339-lace-body-original-20261025.jpg"
+     }
+    ]
+   },
+   "metafieldTypes": {
+    "subtitle": "single_line_text_field",
+    "highlights": "list.single_line_text_field",
+    "lifestyle_showcase": "json",
+    "craft_details": "json"
+   },
+   "after": {
+    "title": "法式蕾絲滾邊棉質三角褲",
+    "tags": [
+     "三角褲",
+     "女性內著",
+     "抗菌內褲",
+     "法式內褲",
+     "無痕內褲",
+     "棉質內褲",
+     "舒適穿著",
+     "透氣親膚"
+    ],
+    "seo": {
+     "title": "法式蕾絲滾邊棉質三角褲 純棉雙層底襠",
+     "description": "腰頭與褲口蕾絲滾邊的女三角褲，純棉雙層底襠，M–XL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>腰頭與褲口加入蕾絲滾邊，為三角褲型添上細緻線條。搭配雙層棉質底襠，讓日常內搭多一點變化。</p>\n<p>提供 M 至 XL，選購前可依腰圍與臀圍對照尺寸表。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04_8bf4f1c7-3926-4e43-bb46-240253698943.jpg?v=1788773956\" alt=\"透氣親膚棉質三角褲 細節展示\" loading=\"lazy\">\n</div>"
+   }
+  },
+  "7811049881667": {
+   "title": "純棉高腰舒適內褲",
+   "before": {
+    "title": "純棉高腰舒適內褲",
+    "tags": [
+     "印花內褲",
+     "女內褲",
+     "女生內褲",
+     "無縫內褲",
+     "純棉內褲",
+     "舒適穿著",
+     "高腰內褲"
+    ],
+    "seo": {
+     "title": "純棉高腰舒適內褲 無縫 素色與印花",
+     "description": "高腰純棉女內褲，無縫剪裁包覆舒適，素色與印花多款，M–XL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>高腰剪裁增加腹部包覆，提供素色與印花款式，方便搭配不同的日常穿著。</p>\n<p>可依腰圍、臀圍與喜歡的鬆緊程度，對照尺寸表選購。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_15392715.jpg?v=1788774012\" alt=\"純棉高腰舒適內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "高腰｜純棉無縫｜素色與印花",
+    "highlights": [
+     "高腰包覆：較高的腰線增加腹部覆蓋範圍。",
+     "素色與印花：依喜好選擇素色或印花，為每天的內搭做變化。",
+     "日常內搭：可依腰圍與臀圍，對照尺寸表挑選合適尺寸。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "高腰與寬腰頭，覆蓋腹部",
+      "description": "高腰剪裁搭配寬腰頭，增加腹部的覆蓋範圍。腰頭與主體的接縫可由細節圖查看；選購時請依腰臀圍對照尺寸，並保留日常活動所需的穿著空間。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/08.jpg?v=1792267059"
+     },
+     {
+      "kind": "feature",
+      "badge": "特色 02",
+      "title": "後側包覆，從穿著角度比較",
+      "description": "後側穿著照呈現高腰腰線、側片高度及後片覆蓋位置。與正面外觀一起查看，較容易判斷是否符合自己偏好的包覆程度；實際位置會隨身形與尺寸不同。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/aiease_1788248732541_154618_236d6fe1-110e-4159-a4e2-ed50e687f914.jpg?v=1788774010"
+     },
+     {
+      "title": "高腰內搭，旅行也好整理",
+      "description": "出門前將替換內搭分開收好，高腰剪裁增加腹部包覆範圍。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811049881667.png",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "寬腰頭與接縫",
+      "description": "實品近照可見寬腰頭、布面與腰部接縫，選購時請依尺寸表挑選。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-actual-7811049881667.png"
+     },
+     {
+      "title": "褲口與中央布片交界",
+      "description": "淺色實品讓腿部開口及中央布片的接縫更容易辨認，與黑色款的寬腰頭近照互相補充。依腰臀圍選擇尺寸，避免褲口過緊。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811049881667-leg-junction-original-20261025.jpg"
+     }
+    ]
+   },
+   "metafieldTypes": {
+    "subtitle": "single_line_text_field",
+    "highlights": "list.single_line_text_field",
+    "lifestyle_showcase": "json",
+    "craft_details": "json"
+   },
+   "after": {
+    "title": "棉質高腰舒適內褲",
+    "tags": [
+     "印花內褲",
+     "女內褲",
+     "女生內褲",
+     "無縫內褲",
+     "棉質內褲",
+     "舒適穿著",
+     "高腰內褲"
+    ],
+    "seo": {
+     "title": "棉質高腰舒適內褲 無縫 素色與印花",
+     "description": "高腰棉質女內褲，無縫剪裁包覆舒適，素色與印花多款，M–XL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>高腰剪裁增加腹部包覆，提供素色與印花款式，方便搭配不同的日常穿著。</p>\n<p>可依腰圍、臀圍與喜歡的鬆緊程度，對照尺寸表選購。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_15392715.jpg?v=1788774012\" alt=\"棉質高腰舒適內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "高腰｜棉質無縫｜素色與印花"
+   }
+  },
+  "7811057942595": {
+   "title": "純棉高腰防漏生理褲",
+   "before": {
+    "title": "純棉高腰防漏生理褲",
+    "tags": [
+     "安全褲",
+     "生理內褲",
+     "純棉內褲",
+     "舒適穿著",
+     "衛生褲",
+     "防漏內褲",
+     "高腰內褲"
+    ],
+    "seo": {
+     "title": "純棉高腰防漏生理褲 前後加長防漏層 搭配衛生棉使用",
+     "description": "高腰純棉生理褲，前後加長防漏層，經期與夜間穿著，L–XXL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>高腰褲型搭配前後加長防漏層，作為生理期間的內搭選擇。</p>\n<p>請搭配適合的生理用品使用，並依流量與穿著狀況適時更換。提供 L 至 XXL，可先參考尺寸表。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_cd81a67f-8332-4909-8aa3-1bd51a93d397.jpg?v=1788774044\" alt=\"純棉高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_10b9288c-bcf3-47ae-8ff7-b82c9214a85f.jpg?v=1788774047\" alt=\"純棉高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_754f6180-37ce-403b-a261-a58579e333f6.jpg?v=1788774050\" alt=\"純棉高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04_17065c49-d522-42fa-b977-cd263a3f2645.jpg?v=1788774054\" alt=\"純棉高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_05_e7dd6532-ac44-4108-8e62-253d5ad914be.jpg?v=1788774058\" alt=\"純棉高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_152118.jpg?v=1788774065\" alt=\"純棉高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_06.jpg?v=1788774061\" alt=\"純棉高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/07_f48d000f-ee4a-4219-85e4-abc63ff07d10.jpg?v=1788774068\" alt=\"純棉高腰防漏生理褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "高腰｜前後加長防漏層｜L–XXL",
+    "highlights": [
+     "高腰褲型：較高的腰線增加腹部覆蓋範圍，作為生理期間的內搭選擇。",
+     "前後加長防漏層：前後加長的防漏層設計，請搭配適合的生理用品使用。",
+     "L 至 XXL：依腰圍與臀圍選擇尺寸，並隨流量與穿著狀況適時更換。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "高腰版型與向後延伸的內側布片",
+      "description": "高腰主體搭配向後片延伸的內側布片，接合位置可由內側特寫查看。生理期請搭配適合的生理用品，依流量與穿著狀況更換，不以內褲取代生理用品。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/09.jpg?v=1792267086"
+     },
+     {
+      "title": "備好生理期的日常替換",
+      "description": "搭配適合的生理用品使用，依流量與穿著狀況適時更換。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811057942595.png",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "內側加長布片",
+      "description": "翻開內側可見延伸至後片的布片與接縫位置，搭配高腰剪裁使用。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/07_f48d000f-ee4a-4219-85e4-abc63ff07d10.jpg?v=1788774068"
+     },
+     {
+      "title": "寬腰段與主體的接縫",
+      "description": "高腰上方保留一段較寬的腰部布面，下緣接合主體。近照同時呈現腰段高度與腿部開口，便於和一般中腰款比較。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811057942595-wide-waist-original-20261025.jpg"
+     },
+     {
+      "title": "加長內片的邊緣車縫",
+      "description": "內側淺灰布片沿邊緣與深色主體接合，特寫可查看布片邊界與縫線。生理期請搭配適合的生理用品，依流量與穿著狀況更換。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811057942595-rear-panel-seam-original-20261025.jpg"
+     }
+    ]
+   },
+   "metafieldTypes": {
+    "subtitle": "single_line_text_field",
+    "highlights": "list.single_line_text_field",
+    "lifestyle_showcase": "json",
+    "craft_details": "json"
+   },
+   "after": {
+    "title": "棉質高腰防漏生理褲",
+    "tags": [
+     "安全褲",
+     "生理內褲",
+     "棉質內褲",
+     "舒適穿著",
+     "衛生褲",
+     "防漏內褲",
+     "高腰內褲"
+    ],
+    "seo": {
+     "title": "棉質高腰防漏生理褲 前後加長防漏層 搭配衛生棉使用",
+     "description": "高腰棉質生理褲，前後加長防漏層，經期與夜間穿著，L–XXL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>高腰褲型搭配前後加長防漏層，作為生理期間的內搭選擇。</p>\n<p>請搭配適合的生理用品使用，並依流量與穿著狀況適時更換。提供 L 至 XXL，可先參考尺寸表。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_cd81a67f-8332-4909-8aa3-1bd51a93d397.jpg?v=1788774044\" alt=\"棉質高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_10b9288c-bcf3-47ae-8ff7-b82c9214a85f.jpg?v=1788774047\" alt=\"棉質高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_754f6180-37ce-403b-a261-a58579e333f6.jpg?v=1788774050\" alt=\"棉質高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04_17065c49-d522-42fa-b977-cd263a3f2645.jpg?v=1788774054\" alt=\"棉質高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_05_e7dd6532-ac44-4108-8e62-253d5ad914be.jpg?v=1788774058\" alt=\"棉質高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_152118.jpg?v=1788774065\" alt=\"棉質高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_06.jpg?v=1788774061\" alt=\"棉質高腰防漏生理褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/07_f48d000f-ee4a-4219-85e4-abc63ff07d10.jpg?v=1788774068\" alt=\"棉質高腰防漏生理褲 細節展示\" loading=\"lazy\">\n</div>"
+   }
+  },
+  "7811041820739": {
+   "title": "蕾絲邊高腰純棉三角褲",
+   "before": {
+    "title": "蕾絲邊高腰純棉三角褲",
+    "tags": [
+     "三角褲",
+     "女性內著",
+     "抗菌內褲",
+     "純棉內褲",
+     "舒適穿著",
+     "蕾絲內褲",
+     "透氣親膚",
+     "高腰內褲"
+    ],
+    "seo": {
+     "title": "蕾絲邊高腰純棉三角褲 純棉雙層底襠",
+     "description": "高腰女三角褲，側邊蕾絲點綴、純棉雙層底襠，包覆完整，M–XL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>高腰剪裁搭配蕾絲邊，兼顧腹部包覆與細節裝飾。襠部採雙層棉質設計。</p>\n<p>喜歡較高腰線的款式，可依尺寸表挑選適合自己的尺寸。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16271033.jpg?v=1788773984\" alt=\"性感蕾絲女三角內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_16271034.jpg?v=1788773988\" alt=\"性感蕾絲女三角內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "高腰｜蕾絲邊｜純棉雙層底襠",
+    "highlights": [
+     "高腰剪裁：較高的腰線增加腹部包覆，適合喜歡高腰內搭的穿著習慣。",
+     "蕾絲邊細節：蕾絲邊為簡單褲型添上裝飾線條。",
+     "雙層棉質底襠：襠部採雙層棉質設計，作為日常替換選擇。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "高腰剪裁，增加腹部覆蓋範圍",
+      "description": "腰線較高，腹部覆蓋範圍較低腰款多；側腰拼接花紋蕾絲，腰邊帶有波浪輪廓。正面實照可比較蕾絲分布與褲口大小，尺寸請依腰臀圍挑選。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_0795954c-f363-449f-a734-04bbaa5c2926.jpg?v=1792266990"
+     },
+     {
+      "title": "高腰版型，整理每日內搭",
+      "description": "較高的腰線增加腹部包覆範圍，依尺寸與日常衣著選擇搭配。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811041820739.png",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "側腰蕾絲與波浪腰邊",
+      "description": "近看側腰花紋拼接、白色腰邊與中央蝴蝶結，呈現不同部位的收邊細節。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811041820739.png"
+     },
+     {
+      "title": "褲口小波浪，連接側邊蕾絲",
+      "description": "腿部開口以小波浪邊收尾，向側腰延伸後與花紋蕾絲拼接。腰頭、側腰與褲口使用不同的細節，搭配高腰三角輪廓。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811041820739-scallop-leg-original-20261025.jpg"
+     }
+    ]
+   },
+   "metafieldTypes": {
+    "subtitle": "single_line_text_field",
+    "highlights": "list.single_line_text_field",
+    "lifestyle_showcase": "json",
+    "craft_details": "json"
+   },
+   "after": {
+    "title": "蕾絲邊中腰棉質三角褲",
+    "tags": [
+     "三角褲",
+     "女性內著",
+     "抗菌內褲",
+     "棉質內褲",
+     "舒適穿著",
+     "蕾絲內褲",
+     "透氣親膚",
+     "中腰內褲"
+    ],
+    "seo": {
+     "title": "蕾絲邊中腰棉質三角褲 純棉雙層底襠",
+     "description": "中腰女三角褲，側邊蕾絲點綴、純棉雙層底襠，M–XL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>中腰剪裁搭配蕾絲邊細節裝飾。襠部採雙層棉質設計。</p>\n<p>可依尺寸表挑選適合自己的尺寸。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16271033.jpg?v=1788773984\" alt=\"性感蕾絲女三角內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_16271034.jpg?v=1788773988\" alt=\"性感蕾絲女三角內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "中腰｜蕾絲邊｜純棉雙層底襠",
+    "highlights": [
+     "中腰剪裁：腰線位於中腰位置，適合日常內搭。",
+     "蕾絲邊細節：蕾絲邊為簡單褲型添上裝飾線條。",
+     "雙層棉質底襠：襠部採雙層棉質設計，作為日常替換選擇。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "中腰剪裁，側腰蕾絲拼接",
+      "description": "腰線位於中腰位置；側腰拼接花紋蕾絲，腰邊帶有波浪輪廓。正面實照可比較蕾絲分布與褲口大小，尺寸請依腰臀圍挑選。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_0795954c-f363-449f-a734-04bbaa5c2926.jpg?v=1792266990"
+     },
+     {
+      "title": "中腰版型，整理每日內搭",
+      "description": "中腰褲型搭配日常衣著，依尺寸表選擇合適的尺寸。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811041820739.png",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "側腰蕾絲與波浪腰邊",
+      "description": "近看側腰花紋拼接、白色腰邊與中央蝴蝶結，呈現不同部位的收邊細節。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811041820739.png"
+     },
+     {
+      "title": "褲口小波浪，連接側邊蕾絲",
+      "description": "腿部開口以小波浪邊收尾，向側腰延伸後與花紋蕾絲拼接。腰頭、側腰與褲口使用不同的細節，搭配中腰三角輪廓。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811041820739-scallop-leg-original-20261025.jpg"
+     }
+    ]
+   }
+  },
+  "7810527723587": {
+   "title": "雲朵純棉中腰三角褲",
+   "before": {
+    "title": "雲朵純棉中腰三角褲",
+    "tags": [
+     "中腰內褲",
+     "包臀內褲",
+     "女三角褲",
+     "女性內著",
+     "抗菌內褲",
+     "棉質內著",
+     "純棉內褲",
+     "舒適穿著",
+     "舒適貼身",
+     "透氣親膚"
+    ],
+    "seo": {
+     "title": "雲朵純棉中腰三角褲 蝴蝶結腰頭 純棉雙層底襠",
+     "description": "中腰純棉女三角褲，蝴蝶結腰頭、純棉雙層底襠，親膚透氣，M–XL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>中腰三角剪裁，搭配蝴蝶結腰頭與雙層棉質底襠，為日常內搭添一點細節。</p>\n<p>挑選尺寸時，可先對照腰圍與臀圍，找到適合自己的包覆程度。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_9a280992-06b0-4bcf-9f0f-0ac832044663.jpg?v=1788773836\" alt=\"透氣親膚純棉三角褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_c46efaf3-c340-4f89-ad1b-b414020ea6f3.jpg?v=1788773841\" alt=\"透氣親膚純棉三角褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_da3845e0-67d7-4098-b365-d873b09993ea.jpg?v=1788773845\" alt=\"透氣親膚純棉三角褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06.jpg?v=1788773849\" alt=\"透氣親膚純棉三角褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "中腰｜純棉雙層底襠｜蝴蝶結腰頭",
+    "highlights": [
+     "中腰三角剪裁：中腰線與三角褲型，適合日常替換穿著。",
+     "蝴蝶結腰頭：小巧蝴蝶結點綴腰頭，為素色內搭添上細節。",
+     "雙層棉質底襠：襠部採雙層棉質設計，清洗後請充分晾乾。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "中腰三角版型，日常替換好搭配",
+      "description": "中腰腰線搭配三角褲口，正面為較寬的腹部布片，腰頭加上小巧蝴蝶結。可先比較腰線與腿部開口，再依腰臀圍對照尺寸表。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_e54798dd-4fc7-4c5d-9ed4-9f75680cf138.jpg?v=1792265726"
+     },
+     {
+      "title": "每天換穿的中腰褲型",
+      "description": "中腰三角剪裁，出門前依衣物與尺寸選擇適合的內搭。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7810527723587.png",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "蝴蝶結與腰頭收邊",
+      "description": "小巧蝴蝶結點綴腰頭，近看可見包邊車縫與布面的小花紋理。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7810527723587.png"
+     },
+     {
+      "title": "圓弧褲口，沿邊包覆車縫",
+      "description": "褲口以窄包邊沿弧線收尾，與中央布片的接合位置一併呈現。選擇尺寸時，除了腰圍，也要留意腿圍處的貼合感。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7810527723587-leg-binding-original-20261025.jpg"
+     }
+    ]
+   },
+   "metafieldTypes": {
+    "subtitle": "single_line_text_field",
+    "highlights": "list.single_line_text_field",
+    "lifestyle_showcase": "json",
+    "craft_details": "json"
+   },
+   "after": {
+    "title": "雲朵棉混紡中腰三角褲",
+    "tags": [
+     "中腰內褲",
+     "包臀內褲",
+     "女三角褲",
+     "女性內著",
+     "抗菌內褲",
+     "棉混紡內褲",
+     "舒適穿著",
+     "舒適貼身",
+     "透氣親膚"
+    ],
+    "seo": {
+     "title": "雲朵棉混紡中腰三角褲 蝴蝶結腰頭 雙層底襠",
+     "description": "中腰棉混紡女三角褲，蝴蝶結腰頭、雙層底襠，親膚透氣，M–XL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>中腰三角剪裁，搭配蝴蝶結腰頭與雙層底襠，為日常內搭添一點細節。</p>\n<p>挑選尺寸時，可先對照腰圍與臀圍，找到適合自己的包覆程度。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_9a280992-06b0-4bcf-9f0f-0ac832044663.jpg?v=1788773836\" alt=\"透氣親膚棉混紡三角褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_c46efaf3-c340-4f89-ad1b-b414020ea6f3.jpg?v=1788773841\" alt=\"透氣親膚棉混紡三角褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_da3845e0-67d7-4098-b365-d873b09993ea.jpg?v=1788773845\" alt=\"透氣親膚棉混紡三角褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06.jpg?v=1788773849\" alt=\"透氣親膚棉混紡三角褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "中腰｜雙層底襠｜蝴蝶結腰頭",
+    "highlights": [
+     "中腰三角剪裁：中腰線與三角褲型，適合日常替換穿著。",
+     "蝴蝶結腰頭：小巧蝴蝶結點綴腰頭，為素色內搭添上細節。",
+     "雙層底襠：襠部採雙層設計，清洗後請充分晾乾。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ]
+   }
+  },
+  "7811017441347": {
+   "title": "側邊細帶純棉三角褲",
+   "before": {
+    "title": "側邊細帶純棉三角褲",
+    "tags": [
+     "半包臀",
+     "女性內著",
+     "性感內褲",
+     "抗菌內褲",
+     "棉質內褲",
+     "純棉內褲",
+     "細帶內褲",
+     "舒適穿著",
+     "舒適貼身",
+     "透氣親膚"
+    ],
+    "seo": {
+     "title": "側邊細帶純棉三角褲 低腰半包臀",
+     "description": "低腰半包臀女三角褲，側邊細帶設計、純棉雙層底襠，貼身透氣，M–L 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>低腰半包臀剪裁，搭配側邊細帶，呈現簡潔的腰側線條。雙層棉質底襠，適合日常替換穿著。</p>\n<p>喜歡較低腰線、較少臀部包覆的款式，可以從這件開始挑選。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_15531920.jpg?v=1788773861\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_15531921.jpg?v=1788773865\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04_155320.jpg?v=1788773868\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_15532022.jpg?v=1788773871\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "低腰半包臀｜側邊細帶｜純棉雙層底襠",
+    "highlights": [
+     "低腰半包臀：較低的腰線搭配半包臀剪裁，呈現俐落褲型。",
+     "側邊細帶：腰側以細帶連接，讓側面線條更簡潔。",
+     "雙層棉質底襠：襠部採雙層棉質設計，作為日常內搭選擇。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "低腰與側邊細帶，保留俐落線條",
+      "description": "較低的腰線搭配側邊細帶與半包臀剪裁，側腰的覆蓋範圍較少。選擇時可一起參考外層褲裝腰線、腰臀圍與自己習慣的包覆程度。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_45f7b315-6c9a-4ab9-917d-0f54f37230b2.jpg?v=1792266373"
+     },
+     {
+      "kind": "feature",
+      "badge": "特色 02",
+      "title": "側腰留空，穿著位置較低",
+      "description": "實際穿著照片呈現細帶在側腰的間距，以及褲口向上延伸的位置。側面覆蓋較少，適合喜歡低腰、細帶輪廓的穿著習慣；實際位置會隨身形與尺寸不同。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_155319.jpg?v=1788773858"
+     },
+     {
+      "title": "低腰剪裁，整理日常內搭",
+      "description": "較低的腰線搭配半包臀剪裁，讓日常替換有更多搭配選擇。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811017441347.png",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "側邊細帶連接",
+      "description": "放大側腰細帶與螺紋布面的連接部位，清楚呈現包邊與接縫。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811017441347.png"
+     },
+     {
+      "title": "翻開內側，看底襠的形狀與收邊",
+      "description": "內側灰色布片與外層螺紋布面分開呈現，近照可見布片上緣及兩側接合。清洗時將內側一併洗淨，充分晾乾後再收納。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811017441347-inner-panel-original-20261025.jpg"
+     }
+    ]
+   },
+   "metafieldTypes": {
+    "subtitle": "single_line_text_field",
+    "highlights": "list.single_line_text_field",
+    "lifestyle_showcase": "json",
+    "craft_details": "json"
+   },
+   "after": {
+    "title": "側邊細帶三角褲",
+    "tags": [
+     "半包臀",
+     "女性內著",
+     "性感內褲",
+     "抗菌內褲",
+     "細帶內褲",
+     "舒適穿著",
+     "舒適貼身",
+     "透氣親膚"
+    ],
+    "seo": {
+     "title": "側邊細帶三角褲 低腰半包臀",
+     "description": "低腰半包臀女三角褲，側邊細帶設計、雙層底襠，貼身透氣，M–L 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>低腰半包臀剪裁，搭配側邊細帶，呈現簡潔的腰側線條。雙層底襠，適合日常替換穿著。</p>\n<p>喜歡較低腰線、較少臀部包覆的款式，可以從這件開始挑選。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_15531920.jpg?v=1788773861\" alt=\"細帶無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_15531921.jpg?v=1788773865\" alt=\"細帶無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04_155320.jpg?v=1788773868\" alt=\"細帶無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/06_15532022.jpg?v=1788773871\" alt=\"細帶無痕女內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "低腰半包臀｜側邊細帶｜雙層底襠",
+    "highlights": [
+     "低腰半包臀：較低的腰線搭配半包臀剪裁，呈現俐落褲型。",
+     "側邊細帶：腰側以細帶連接，讓側面線條更簡潔。",
+     "雙層底襠：襠部採雙層設計，作為日常內搭選擇。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ]
+   }
+  },
+  "7811020030019": {
+   "title": "雙細帶高衩純棉三角褲",
+   "before": {
+    "title": "雙細帶高衩純棉三角褲",
+    "tags": [
+     "半包臀",
+     "女性內著",
+     "性感內褲",
+     "抗菌內褲",
+     "純棉內褲",
+     "舒適穿著",
+     "透氣親膚",
+     "雙細帶內褲",
+     "高衩內褲"
+    ],
+    "seo": {
+     "title": "雙細帶高衩純棉三角褲 高衩半包臀",
+     "description": "高衩半包臀女三角褲，雙細帶側腰、純棉雙層底襠，S–XL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>雙細帶側腰搭配高衩半包臀剪裁，讓腰側與腿部線條更俐落。襠部採雙層棉質設計。</p>\n<p>選購前請對照尺寸表，依平常偏好的包覆程度挑選。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_151847.jpg?v=1788773882\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_1518471.jpg?v=1788773886\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_1518472.jpg?v=1788773889\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04_1518473.jpg?v=1788773892\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_15101919.jpg?v=1788773899\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_05_1518474.jpg?v=1788773896\" alt=\"細帶純棉無痕女內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "高衩半包臀｜雙細帶側腰｜純棉雙層底襠",
+    "highlights": [
+     "高衩半包臀：高衩褲口搭配半包臀剪裁，增加腿部外露範圍。",
+     "雙細帶側腰：腰側雙細帶設計，為簡潔褲型添上層次。",
+     "雙層棉質底襠：襠部採雙層棉質設計，方便日常替換穿著。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "高衩褲口搭配雙細帶",
+      "description": "褲口向兩側上提，搭配側腰雙細帶，呈現較高的腿部開口。完整外觀與環扣近照分別呈現版型和連接方式，便於比較不同款式的覆蓋範圍。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_4f3d215b-89a8-46a8-9d14-e53b63389e16.jpg?v=1792266570"
+     },
+     {
+      "title": "高衩三角剪裁",
+      "description": "高衩褲口與側腰雙細帶，適合依個人穿著習慣挑選日常內搭。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/scene-7811020030019.png",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "雙細帶如何連到環扣",
+      "description": "側腰兩條細帶在環扣處連接，近看可辨識細帶包邊、環扣與布片的交界。雙帶之間留出空隙，形成這款的側腰線條。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811020030019-ring-join-original-20261025.jpg"
+     },
+     {
+      "title": "前片弧形接縫，銜接高衩褲口",
+      "description": "前片兩側的弧形縫線向底部集中，與高衩褲口形成不同的線條。這張實品特寫保留螺紋布面與接合方式，方便辨認款式。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811020030019-front-seams-original-20261025.jpg"
+     }
+    ]
+   },
+   "metafieldTypes": {
+    "subtitle": "single_line_text_field",
+    "highlights": "list.single_line_text_field",
+    "lifestyle_showcase": "json",
+    "craft_details": "json"
+   },
+   "after": {
+    "title": "雙細帶高衩三角褲",
+    "tags": [
+     "半包臀",
+     "女性內著",
+     "性感內褲",
+     "抗菌內褲",
+     "舒適穿著",
+     "透氣親膚",
+     "雙細帶內褲",
+     "高衩內褲"
+    ],
+    "seo": {
+     "title": "雙細帶高衩三角褲 高衩半包臀",
+     "description": "高衩半包臀女三角褲，雙細帶側腰、雙層底襠，S–XL 尺碼。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>雙細帶側腰搭配高衩半包臀剪裁，讓腰側與腿部線條更俐落。襠部採雙層設計。</p>\n<p>選購前請對照尺寸表，依平常偏好的包覆程度挑選。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_151847.jpg?v=1788773882\" alt=\"細帶無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_1518471.jpg?v=1788773886\" alt=\"細帶無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_1518472.jpg?v=1788773889\" alt=\"細帶無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04_1518473.jpg?v=1788773892\" alt=\"細帶無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_15101919.jpg?v=1788773899\" alt=\"細帶無痕女內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_05_1518474.jpg?v=1788773896\" alt=\"細帶無痕女內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "高衩半包臀｜雙細帶側腰｜雙層底襠",
+    "highlights": [
+     "高衩半包臀：高衩褲口搭配半包臀剪裁，增加腿部外露範圍。",
+     "雙細帶側腰：腰側雙細帶設計，為簡潔褲型添上層次。",
+     "雙層底襠：襠部採雙層設計，方便日常替換穿著。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ]
+   }
+  },
+  "7811155198019": {
+   "title": "舒適純棉透氣內褲",
+   "before": {
+    "title": "舒適純棉透氣內褲",
+    "tags": [
+     "半露臀",
+     "女性內著",
+     "提臀美型",
+     "純棉底襠",
+     "舒適穿著"
+    ],
+    "seo": {
+     "title": "字母寬腰頭女內褲 純棉雙層底襠",
+     "description": "字母寬腰頭女內褲，純棉雙層底襠，單一尺寸 M（40–55 kg）。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>字母寬腰頭搭配雙層棉質底襠，以簡單細節搭配日常穿著。</p>\n<p>本款為單一尺寸 M；選購前請對照平量尺寸，確認適合自己的腰圍與臀圍。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_c87843f6-c5eb-48c0-b1bf-68b9ac7d4471.jpg?v=1788774119\" alt=\"舒適純棉透氣內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_34f1777e-6dc7-49b3-8dbd-0deceed13787.jpg?v=1788774123\" alt=\"舒適純棉透氣內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_c387d95e-3f96-48b1-914e-1bb47bd8b130.jpg?v=1788774127\" alt=\"舒適純棉透氣內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04_276f9739-1aff-46a2-9371-98c2c78441fc.jpg?v=1788774131\" alt=\"舒適純棉透氣內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "字母寬腰頭｜純棉雙層底襠｜單一尺寸 M（40–55 kg）",
+    "highlights": [
+     "字母寬腰頭：字母圖樣搭配寬腰頭，為日常內搭加入細節。",
+     "雙層棉質底襠：襠部採雙層棉質設計，方便日常替換穿著。",
+     "單一尺寸 M：選購前請對照平量尺寸，確認適合自己的腰圍與臀圍。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "素色三角褲型，搭配字母寬腰頭",
+      "description": "寬腰頭帶有字母圖樣，與素色褲身形成配色。完整外觀可比較腰線與褲口，近照則可查看織帶和布面的接合位置；尺寸以腰臀圍為選購依據。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/13.jpg?v=1792267253"
+     },
+     {
+      "title": "色彩內搭，整理每天的換穿",
+      "description": "字母腰頭搭配素色三角褲型，依衣著與穿著習慣選擇。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_c8471f50-a554-46ab-925c-f12ee4d6a779.jpg?v=1788774117",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "字母寬腰頭",
+      "description": "放大腰頭字母、織帶與布面接合處，清楚呈現配色與車縫。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/detail-7811155198019.png"
+     },
+     {
+      "title": "側片接縫與褲口包邊",
+      "description": "側腰保留一段素色布面，接縫向褲口延伸；腿部開口另以窄邊收尾。這些部位與字母寬腰頭分開呈現，方便確認整件的收邊方式。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811155198019-side-seam-original-20261025.jpg"
+     },
+     {
+      "title": "中央布片與兩側弧線",
+      "description": "正面下方可見中央布片與左右褲口交會的縫線，弧線由兩側向中央集中。與側片近照一起查看，可比較不同部位的接合方式。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811155198019-front-junction-original-20261025.jpg"
+     }
+    ]
+   },
+   "metafieldTypes": {
+    "subtitle": "single_line_text_field",
+    "highlights": "list.single_line_text_field",
+    "lifestyle_showcase": "json",
+    "craft_details": "json"
+   },
+   "after": {
+    "title": "舒適透氣內褲",
+    "tags": [
+     "半露臀",
+     "女性內著",
+     "提臀美型",
+     "舒適穿著"
+    ],
+    "seo": {
+     "title": "字母寬腰頭女內褲 雙層底襠",
+     "description": "字母寬腰頭女內褲，雙層底襠，單一尺寸 M（40–55 kg）。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>字母寬腰頭搭配雙層底襠，以簡單細節搭配日常穿著。</p>\n<p>本款為單一尺寸 M；選購前請對照平量尺寸，確認適合自己的腰圍與臀圍。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_01_c87843f6-c5eb-48c0-b1bf-68b9ac7d4471.jpg?v=1788774119\" alt=\"舒適透氣內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_34f1777e-6dc7-49b3-8dbd-0deceed13787.jpg?v=1788774123\" alt=\"舒適透氣內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_c387d95e-3f96-48b1-914e-1bb47bd8b130.jpg?v=1788774127\" alt=\"舒適透氣內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_04_276f9739-1aff-46a2-9371-98c2c78441fc.jpg?v=1788774131\" alt=\"舒適透氣內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "字母寬腰頭｜雙層底襠｜單一尺寸 M（40–55 kg）",
+    "highlights": [
+     "字母寬腰頭：字母圖樣搭配寬腰頭，為日常內搭加入細節。",
+     "雙層底襠：襠部採雙層設計，方便日常替換穿著。",
+     "單一尺寸 M：選購前請對照平量尺寸，確認適合自己的腰圍與臀圍。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ]
+   }
+  },
+  "7811043393603": {
+   "title": "冰絲無痕中腰三角褲",
+   "before": {
+    "title": "冰絲無痕中腰三角褲",
+    "tags": [
+     "中腰三角褲",
+     "冰絲內褲",
+     "女生內褲",
+     "無痕內褲",
+     "純棉檔",
+     "舒適穿著"
+    ],
+    "seo": {
+     "title": "冰絲無痕中腰三角褲 無痕切邊 平滑布面",
+     "description": "中腰冰絲女三角褲，無痕切邊、布面平滑，適合搭配日常褲裝，M–XL 尺碼（40–77.5 kg）。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>中腰三角褲型搭配無痕切邊，適合搭配日常褲裝。冰絲布面呈現平滑的外觀與觸感。</p>\n<p>提供 M 至 XL，請以腰圍、臀圍與個人穿著習慣選擇尺寸。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_02_6813c6dc-835b-4025-8469-d8527da8da76.jpg?v=1788774001\" alt=\"涼感冰絲無痕內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "中腰｜冰絲無痕切邊｜M–XL（至 77.5 kg）",
+    "highlights": [
+     "中腰剪裁：中腰三角褲型，適合搭配日常褲裝。",
+     "無痕切邊：以簡潔切邊呈現腰頭與褲口輪廓。",
+     "冰絲布面：平滑的布面外觀與觸感，提供 M 至 XL 尺寸。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "中腰版型搭配簡潔褲口",
+      "description": "中腰三角輪廓搭配平整的褲口邊緣，外側帶有小花圖樣。內側底襠另有布片與接縫，可透過內外兩面的照片確認結構，再依尺寸表挑選。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/07_3d574a5d-e705-473a-ae1c-34c01a4a5698.jpg?v=1792267016"
+     },
+     {
+      "title": "洗後晾乾，再整理收納",
+      "description": "溫和清洗後充分晾乾，依每日換穿需要整理不同顏色。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_6a21c35b-3d8c-4bf6-ad1a-e5b64d3bcce7.jpg?v=1788773998",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "俐落褲口與小花點綴",
+      "description": "近看褲口切邊與小花圖樣，呈現簡潔的中腰三角輪廓。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/SKU_03_1bd715a0-cc28-422b-a663-9bcbcc7bf1d2.jpg?v=1788773999"
+     },
+     {
+      "title": "內側底襠布片",
+      "description": "翻開內側可見底襠布片與周邊接縫，清洗後請充分晾乾。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_0f32e7c3-854d-468e-82c0-436b8d8b493d.jpg?v=1788773999"
+     },
+     {
+      "title": "中腰側片與平直腰邊",
+      "description": "從側腰近照可見平直腰邊與向下延伸的側片，布面以素色呈現。這款的小花位於外側，選購時可一起比較腰邊高度與褲口形狀。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811043393603-waist-side-original-20261025.jpg"
+     }
+    ]
+   },
+   "metafieldTypes": {
+    "subtitle": "single_line_text_field",
+    "highlights": "list.single_line_text_field",
+    "lifestyle_showcase": "json",
+    "craft_details": "json"
+   },
+   "after": {
+    "tags": [
+     "中腰三角褲",
+     "冰絲內褲",
+     "女生內褲",
+     "無痕內褲",
+     "舒適穿著"
+    ]
+   }
+  },
+  "7811229483075": {
+   "title": "高腰蕾絲無痕內褲",
+   "before": {
+    "title": "高腰蕾絲無痕內褲",
+    "tags": [
+     "女性內著",
+     "無痕包臀",
+     "舒適穿著",
+     "蕾絲內褲",
+     "高腰內著"
+    ],
+    "seo": {
+     "title": "高腰蕾絲無痕內褲 腹部包覆 雙層底襠",
+     "description": "高腰女內褲，蕾絲邊點綴、加強腹部包覆，雙層底襠，M–XL 尺碼（40–70 kg）。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>高腰剪裁搭配蕾絲邊，增加腹部包覆，也為日常內搭添上裝飾細節。襠部採雙層設計。</p>\n<p>可依腰圍、臀圍與喜歡的包覆程度挑選尺寸。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16463638.jpg?v=1788774835\" alt=\"高腰無痕收腹內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_16463639.jpg?v=1788774838\" alt=\"高腰無痕收腹內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_16463640.jpg?v=1788774842\" alt=\"高腰無痕收腹內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_16463641.jpg?v=1788774845\" alt=\"高腰無痕收腹內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "高腰｜蕾絲邊｜雙層底襠",
+    "highlights": [
+     "高腰剪裁：較高的腰線增加腹部包覆，適合偏好高腰款式的穿著習慣。",
+     "蕾絲邊：蕾絲為腰部線條添上細節，搭配日常三角褲型。",
+     "雙層底襠：襠部採雙層設計，清洗後請充分晾乾。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "高腰覆蓋與蕾絲收邊",
+      "description": "高腰輪廓搭配腰邊與褲口蕾絲，形成不同於一般平直褲口的邊緣線條。可依腰臀圍與喜歡的包覆範圍選擇尺寸，近照提供蕾絲紋樣與接縫參考。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/17.jpg?v=1792267555"
+     },
+     {
+      "title": "高腰剪裁與蕾絲搭配",
+      "description": "素色布面搭配腰部與褲口蕾絲，依喜歡的包覆程度挑選尺寸。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16463638_6a7ec47e-05c8-4b70-9938-d415fb23ea65.jpg?v=1788774833",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ],
+    "craft_details": [
+     {
+      "title": "腰邊與褲口蕾絲特寫",
+      "description": "以實品照片放大蕾絲紋樣及布面接縫，呈現兩種收邊設計。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811229483075-detail-20261024.jpg?v=1792800780"
+     },
+     {
+      "title": "腰邊細緻波浪蕾絲",
+      "description": "腰頭蕾絲沿上緣形成細小波浪，下方接合素色布面。與褲口較寬的花紋蕾絲不同，腰邊以較窄的裝飾帶收尾。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811229483075-lace-waist-original-20261025.jpg"
+     },
+     {
+      "title": "較寬褲口蕾絲，呈現花紋與接縫",
+      "description": "腿部開口使用較寬的花紋蕾絲，外緣呈波浪輪廓，內緣與主體布面接合。可從特寫比較蕾絲覆蓋範圍與主體的界線。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811229483075-lace-leg-original-20261025.jpg"
+     }
+    ]
+   },
+   "metafieldTypes": {
+    "subtitle": "single_line_text_field",
+    "highlights": "list.single_line_text_field",
+    "lifestyle_showcase": "json",
+    "craft_details": "json"
+   },
+   "after": {
+    "title": "中腰蕾絲無痕內褲",
+    "tags": [
+     "女性內著",
+     "無痕包臀",
+     "舒適穿著",
+     "蕾絲內褲",
+     "中腰內著"
+    ],
+    "seo": {
+     "title": "中腰蕾絲無痕內褲 蕾絲邊 雙層底襠",
+     "description": "中腰女內褲，腰邊與褲口蕾絲點綴，雙層底襠，M–XL 尺碼（40–70 kg）。"
+    },
+    "descriptionHtml": "<div class=\"editorial-preface\">\n<p>中腰剪裁搭配蕾絲邊，為日常內搭添上裝飾細節。襠部採雙層設計。</p>\n<p>可依腰圍與臀圍挑選尺寸。</p>\n</div>\n<div class=\"product-description-images\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16463638.jpg?v=1788774835\" alt=\"中腰蕾絲無痕內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/03_16463639.jpg?v=1788774838\" alt=\"中腰蕾絲無痕內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/04_16463640.jpg?v=1788774842\" alt=\"中腰蕾絲無痕內褲 細節展示\" loading=\"lazy\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_16463641.jpg?v=1788774845\" alt=\"中腰蕾絲無痕內褲 細節展示\" loading=\"lazy\">\n</div>",
+    "subtitle": "中腰｜蕾絲邊｜雙層底襠",
+    "highlights": [
+     "中腰剪裁：腰線位於中腰位置，適合日常內搭。",
+     "蕾絲邊：蕾絲為腰部線條添上細節，搭配日常三角褲型。",
+     "雙層底襠：襠部採雙層設計，清洗後請充分晾乾。",
+     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+    ],
+    "lifestyle_showcase": [
+     {
+      "kind": "feature",
+      "badge": "特色 01",
+      "title": "中腰輪廓與蕾絲收邊",
+      "description": "中腰輪廓搭配腰邊與褲口蕾絲，形成不同於一般平直褲口的邊緣線條。可依腰臀圍選擇尺寸，近照提供蕾絲紋樣與接縫參考。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/17.jpg?v=1792267555"
+     },
+     {
+      "title": "中腰剪裁與蕾絲搭配",
+      "description": "素色布面搭配腰部與褲口蕾絲，依腰臀圍挑選尺寸。",
+      "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_16463638_6a7ec47e-05c8-4b70-9938-d415fb23ea65.jpg?v=1788774833",
+      "kind": "usage",
+      "badge": "情境 01"
+     }
+    ]
+   }
+  }
+ }
+}
