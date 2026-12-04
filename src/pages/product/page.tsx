@@ -34,6 +34,7 @@ import { NOINDEX_ROBOTS } from '../../lib/pageTitle';
 import { lookupPageState, servedDocumentFor } from '../../lib/servedDocument';
 import { isSealedCareProduct, SEALED_CARE_NOTICE } from '../../domain/returnPolicy';
 import { trackViewItem } from '../../lib/funnelEvents';
+import { compareAtPriceLabel } from '../../domain/solutionSection';
 
 interface Product {
   id: string;
@@ -519,6 +520,7 @@ export default function ProductPage() {
 
   const currentPrice = selectedVariant ? selectedVariant.price : (product?.price ?? 0);
   const currentCompareAtPrice = selectedVariant?.compareAtPrice ?? product?.originalPrice;
+  const mainCompareAt = compareAtPriceLabel({ name: product?.name, tags: product?.tags });
   const isAvailableForSale = selectedVariant ? selectedVariant.availableForSale : (product?.availableForSale ?? true);
   const isAllSoldOut =
     product?.availableForSale === false ||
@@ -1273,8 +1275,8 @@ export default function ProductPage() {
             {/* 3. 原價與折扣價 */}
             <div className="space-y-1 border-t border-gray-200/60 pt-4">
               {currentCompareAtPrice && currentCompareAtPrice > currentPrice && (
-                <div className="text-sm text-gray-500 line-through">
-                  原價 {formatTwd(currentCompareAtPrice)}
+                <div className={`text-sm text-gray-500 ${mainCompareAt.struck ? 'line-through' : ''}`}>
+                  {mainCompareAt.struck ? '原價 ' : mainCompareAt.prefix}{formatTwd(currentCompareAtPrice)}
                 </div>
               )}
               <div className="flex items-baseline gap-3">
@@ -1845,8 +1847,8 @@ export default function ProductPage() {
 
                             <div className="pt-2 border-t border-gray-100 space-y-0.5">
                               {item.originalPrice && item.originalPrice > item.price && (
-                                <div className="text-xs text-gray-500 line-through">
-                                  {formatTwd(item.originalPrice)}
+                                <div className={`text-xs text-gray-500 ${compareAtPriceLabel(item).struck ? 'line-through' : ''}`}>
+                                  {compareAtPriceLabel(item).prefix}{formatTwd(item.originalPrice)}
                                 </div>
                               )}
                               <div className="flex items-baseline gap-2">

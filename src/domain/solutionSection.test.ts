@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isBundleProduct, selectSolutionView } from './solutionSection';
+import { compareAtPriceLabel, isBundleProduct, selectSolutionView } from './solutionSection';
 
 const item = (name: string, availableForSale: boolean) => ({ name, availableForSale, variants: [{ availableForSale }] });
 const names = (products: { name: string }[]) => products.map((product) => product.name);
@@ -44,5 +44,17 @@ describe('selectSolutionView', () => {
     expect(isBundleProduct({ name: '舒緩組' })).toBe(true);
     expect(isBundleProduct({ name: '濕巾', tags: ['超值組合'] })).toBe(true);
     expect(isBundleProduct({ name: '濕巾' })).toBe(false);
+  });
+});
+
+describe('compareAtPriceLabel', () => {
+  it('組合包的劃線價標「單買合計」且不加刪除線', () => {
+    expect(compareAtPriceLabel({ name: 'Saengak 全效微生態修護組', tags: ['組合包'] })).toEqual({ prefix: '單買合計 ', struck: false });
+    expect(compareAtPriceLabel({ name: '任意名稱', tags: ['Shopify Bundles'] })).toEqual({ prefix: '單買合計 ', struck: false });
+  });
+
+  it('單品維持刪除線、不加前綴', () => {
+    expect(compareAtPriceLabel({ name: '乾爽透氣運動內衣', tags: ['內衣'] })).toEqual({ prefix: '', struck: true });
+    expect(compareAtPriceLabel({ name: undefined, tags: undefined })).toEqual({ prefix: '', struck: true });
   });
 });

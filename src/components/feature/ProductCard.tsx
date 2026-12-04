@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { resolveDisplayVendor } from '../../lib/brandOwnership';
 import { isProductSoldOut } from '../../domain/algorithms';
+import { compareAtPriceLabel } from '../../domain/solutionSection';
 import { shopifyImageUrl } from '../../lib/shopifyImage';
 
 interface Product {
@@ -78,6 +79,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
     if (hasHoverImage && !hoverRequested) setHoverRequested(true);
   };
   const isSoldOut = isProductSoldOut(product);
+  const compareAt = compareAtPriceLabel(product);
   const discountPercentage = product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
@@ -203,8 +205,8 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
                 {/* Left side - Old price */}
                 <div className="flex flex-col gap-1">
                   {product.originalPrice && product.originalPrice > product.price ? (
-                    <span className="text-sm text-gray-500 line-through" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                      {formatTWDPrice(product.originalPrice)}
+                    <span className={`text-sm text-gray-500 ${compareAt.struck ? 'line-through' : ''}`} style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
+                      {compareAt.prefix}{formatTWDPrice(product.originalPrice)}
                     </span>
                   ) : (
                     <div className="h-5"></div>
