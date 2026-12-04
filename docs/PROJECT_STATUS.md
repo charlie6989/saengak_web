@@ -6,7 +6,8 @@
 - 來源：NAS File Station 供應商資料夾（1688 商品頁切圖、尺碼表、吊牌、洗標照片），唯讀。1688 API（OneBound）本機沒有金鑰、未使用；NAS MySQL `Shopee` 用 stock-forecast `.env` 的密碼被拒（1045），未使用。逐件來源與原文引述在本機暫存，未進 repo。我親自核對 3 張原圖（雲朵吊牌、生理褲尺碼表、網紗尺碼表），內容相符。
 - Shopify（`custom.care_specs`，JSON）：11 件寫入 `texture`（材質，台灣慣用纖維名稱：棉、嫘縈、彈性纖維、尼龍、蠶絲），雲朵純棉中腰三角褲另寫 `origin`「中國」（吊牌 Made in China）。寫入前 11 件都沒有 `care_specs`（備份確認），所以只新增、沒有覆蓋。Shopify MCP 需重新登入，改用專案 Shopify App 的 client credentials（`write_products`）呼叫 Admin API `metafieldsSet`，無錯誤。
 - 回讀：公開 Storefront API 11 件 `texture` 與寫入值完全相同；正式站 `/merchant-feed.xml` 27 筆中 17 筆有「質地／材質」（原本 6 筆保養品），雲朵說明含「產地：中國」。正式商品頁「製造國別」已顯示「中國」。
-- 程式（本 PR）：服飾商品頁不顯示規格卡，所以 `texture` 原本不會出現。`ShopifyDescriptionViewer` 在服飾的「基本商品資訊」加「材質 (Material)」一列，只在有 `texture` 時顯示。`tests/shopify-description-viewer.test.tsx` 加 1 項、原有服飾測試加 1 個斷言；typecheck 與該測試檔通過。本機 dev server 雲朵頁桌機與手機寬度都正常換行，無新錯誤（`/api/shopify/discounts` 500 是本機原有）。正式站要合併部署後確認（未驗證）。
+- 程式（本 PR）：服飾商品頁不顯示規格卡，所以 `texture` 原本不會出現。`ShopifyDescriptionViewer` 在服飾的「基本商品資訊」加「材質 (Material)」一列，只在有 `texture` 時顯示。`tests/shopify-description-viewer.test.tsx` 加 1 項、原有服飾測試加 1 個斷言；typecheck 與該測試檔通過。本機 dev server 雲朵頁桌機與手機寬度都正常換行，無新錯誤（`/api/shopify/discounts` 500 是本機原有）。程式在 PR #237，合併前 CI 與 Codex 審查通過、無發現。
+- 正式站驗證（同日，PR #237 合併部署後）：`https://lucissicare.com/product/<id>` 的「基本商品資訊」：雲朵純棉中腰三角褲顯示材質與「製造國別：中國」；網紗冰絲中腰三角褲、純棉高腰防漏生理褲顯示材質，製造國別仍為「請見商品包裝標示」。只抽查這 3 件，其餘 8 件的資料已由 Storefront API 回讀確認，頁面未逐一開啟。
 - 未補（供應商資料沒有材質）：側邊細帶純棉三角褲、雙細帶高衩純棉三角褲、舒適純棉透氣內褲、冰絲無痕平口安全褲、乾爽透氣運動內衣。其餘 10 件沒有產地文件，商品頁仍顯示「請見商品包裝標示」。
 - 待店主決定（未處理）：
   - 「純棉」字樣：雲朵主布只有棉 46.7%，副標「純棉雙層底襠」實際是嫘縈 100%；其他「純棉」商品是棉 95～96.6% 加彈性纖維。網紗冰絲中腰三角褲只有底襠是棉。
