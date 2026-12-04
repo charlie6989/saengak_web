@@ -3,7 +3,7 @@ import { hasPublicArticleTag } from '../../src/domain/storefrontCopy.js';
 import { summarizeText, type RobotsDirective } from '../../src/lib/seo.js';
 import type { ArticleSeoSource, Crumb, JsonLd, ProductSeoSource } from '../../src/lib/structuredData.js';
 import { resolveDisplayVendor } from '../../src/lib/brandOwnership.js';
-import { productSpecSection, type SpecProduct } from '../../src/domain/productSpecs.js';
+import { careInstructionsTitle, productSpecSection, type SpecProduct } from '../../src/domain/productSpecs.js';
 import { productFallbackBlocks, type FallbackBlock, type ProductDetails } from './crawler-content.js';
 
 /**
@@ -278,6 +278,7 @@ export function productDetails(node: GraphRecord): ProductDetails {
       .map(({ kind, title, description }) => ({ kind: kind === 'feature' ? 'feature' as const : 'usage' as const, title, description })),
     crafts: cardList(metafieldValue(node.craftDetails)).map(({ title, description }) => ({ title, description })),
     careInstructions: textList(metafieldValue(node.careInstructions)),
+    careInstructionsTitle: careInstructionsTitle(specProduct(node)),
     specs: productSpecSection(specProduct(node), careSpecFields(node)),
   };
 }

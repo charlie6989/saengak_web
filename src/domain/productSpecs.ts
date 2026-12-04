@@ -47,6 +47,11 @@ export function isGenericAccessoryProduct(product: SpecProduct): boolean {
     && (isNonSaengakOwnBrandProduct(brandCandidate(product)) || /收納|剃毛器/.test(`${product.category} ${product.productName}`));
 }
 
+/** 使用／洗滌說明區塊的標題：服飾是洗滌與保養，其他商品是使用方式與保存。 */
+export function careInstructionsTitle(product: SpecProduct): string {
+  return isApparelProduct(product) ? '洗滌與保養說明 (Care Instructions)' : '使用方式與保存注意事項 (Usage & Storage)';
+}
+
 /** 規格卡（服飾以外的商品）的標題。 */
 export function specCardTitle(product: SpecProduct): string {
   return isGenericAccessoryProduct(product) ? '商品規格卡 (Product Specifications)' : '護理規格與成分參數卡 (Specifications)';
