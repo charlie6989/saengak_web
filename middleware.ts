@@ -20,6 +20,7 @@ import { resolveShippingMethods } from './src/domain/shippingMethods.js';
 import { buildFaqItems } from './src/content/faq.js';
 import { CARE_PILLARS, belongsToCarePillar, findCarePillarByName } from './src/content/carePillars.js';
 import { publicArticleSet } from './src/content/curatedArticles.js';
+import { pickPillarArticles, pillarArticlesIntro } from './src/domain/pillarArticles.js';
 import { HOME_HERO_PRELOAD_IMAGE } from './src/content/homeHero.js';
 import {
   DEFAULT_SHARE_IMAGE,
@@ -245,6 +246,33 @@ async function listingLinks(route: RouteSeo, options: StorefrontOptions): Promis
   return products.filter((product) => !pillar || belongsToCarePillar(product, pillar.id)).map(productLink);
 }
 
+/**
+ * 面向頁商品後的 LUCISSI Talk 相關文章：與頁面 PillarArticles 同樣的標題、引言與文章（標題連到文章、附摘要）。
+ * 2026-12-04 健檢：面向頁伺服器 HTML 只有標題、一句介紹與商品名稱（約 260 字）。
+ * 頁面在商品清單讀取失敗時不顯示文章；伺服器分不出讀取失敗與沒有商品，所以清單為空時都不列。
+ */
+async function pillarArticleBlocks(route: RouteSeo, options: StorefrontOptions, listing: Promise<PageLink[]>): Promise<FallbackBlock[] | undefined> {
+  const pillar = findCarePillarByName(route.category);
+  if (!pillar) return undefined;
+  const [shopify, products] = await Promise.all([fetchPublicArticles(options).catch(() => null), listing]);
+  if (!products.length) return undefined;
+  const articles = pickPillarArticles(publicArticleSet(shopify), pillar);
+  if (!articles.length) return undefined;
+  const { heading, intro } = pillarArticlesIntro(pillar, true);
+  return [
+    { kind: 'h2', inlines: [{ text: heading }] },
+    { kind: 'p', inlines: [{ text: intro }] },
+    ...articles.flatMap((article): FallbackBlock[] => {
+      const excerpt = normalizeLegacyStorefrontCopy(article.excerpt ?? '');
+      return [
+        { kind: 'h3', inlines: [{ text: articleMeta(article).heading, href: `/blog/${article.handle}` }] },
+        ...(excerpt ? [{ kind: 'p' as const, inlines: [{ text: excerpt }] }] : []),
+      ];
+    }),
+    { kind: 'p', inlines: [{ text: '閱讀更多 LUCISSI Talk', href: '/community' }] },
+  ];
+}
+
 async function articleListLinks(options: StorefrontOptions): Promise<PageLink[]> {
   const shopify = await fetchPublicArticles(options).catch(() => null);
   // 與文章列表相同：有公開的 Shopify 文章時只列 Shopify 文章
@@ -281,8 +309,11 @@ export async function documentHeadFor(url: URL, fetchImpl: typeof fetch = fetch)
           links: [...pillarLinks(), { name: 'LUCISSI Talk', url: '/community' }, ...await listingLinks(route, options)],
         },
       };
-    case 'products':
-      return { ...base, fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, links: await listingLinks(route, options) } };
+    case 'products': {
+      const links = listingLinks(route, options);
+      const [productLinks, content] = await Promise.all([links, pillarArticleBlocks(route, options, links)]);
+      return { ...base, fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, content, links: productLinks } };
+    }
     case 'articles':
       return { ...base, fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, links: await articleListLinks(options) } };
     case 'product':

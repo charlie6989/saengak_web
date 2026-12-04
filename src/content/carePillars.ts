@@ -33,7 +33,9 @@ export interface CarePillar {
   cardAlt: string;
   /** 頁內篩選的子分類。 */
   subcategories: string[];
-  /** 商品不足時，用來挑選 LUCISSI Talk 文章的標籤。 */
+  /** 分類頁「LUCISSI Talk」區塊優先列出的文章 handle（依序）；找不到時依 articleTags 補上。 */
+  articleHandles: string[];
+  /** 指定文章不足時，用來挑選 LUCISSI Talk 文章的標籤。 */
   articleTags: string[];
 }
 
@@ -60,6 +62,7 @@ export const CARE_PILLARS: CarePillar[] = [
     cardImage: '/images/lucissi-v5/home-solution-portrait.webp',
     cardAlt: '手持 Saengak 修護噴霧的日常護理情境',
     subcategories: ['每日清潔', '女性護理', '深層修護', '除毛與修整'],
+    articleHandles: ['intimate-cleanser-how-to-choose', 'intimate-cleansing-less-irritation', 'intimate-shaving-razor-guide'],
     articleTags: ['私密護理', '健康知識'],
   },
   {
@@ -75,6 +78,7 @@ export const CARE_PILLARS: CarePillar[] = [
     cardImage: '/images/lucissi-v5/home-wear.webp',
     cardAlt: '棉質內著自然垂放於柔軟座凳',
     subcategories: ['無痕內褲', '純棉內褲', '生理褲', '運動時穿著', '內搭配件'],
+    articleHandles: ['cotton-vs-ice-silk-underwear', 'seamless-underwear-pros-cons', 'safety-shorts-underwear'],
     articleTags: ['選購指南', '生活美學'],
   },
   {
@@ -90,6 +94,7 @@ export const CARE_PILLARS: CarePillar[] = [
     cardImage: '/images/lucissi-v5/social-period-square.webp',
     cardAlt: '沙發上的針織熱水袋與柔軟毯子',
     subcategories: [],
+    articleHandles: ['period-underwear-guide', 'period-cleansing-pad-change', 'intimate-cleanser-how-to-choose'],
     articleTags: ['健康知識', '私密護理'],
   },
 ];
