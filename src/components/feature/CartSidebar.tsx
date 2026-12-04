@@ -217,6 +217,10 @@ export default function CartSidebar() {
   const freeShippingDone = freeShippingStep.tier === 'all' || hasFreeShippingCoupon
     || (cartEstimate.isFreeShipping && !hasPickupFreeTier(shippingMethods));
   const freeShippingProgress = freeShippingDone ? 100 : freeShippingStep.percent;
+  // 配送方式按鈕各自判斷：門檻不同，未選的那一種也要顯示正確的運費
+  const homeShipsFree = hasFreeShippingCoupon || cartEstimate.discountedSubtotal >= shippingMethods.freeShippingThreshold;
+  const pickupShipsFree = hasFreeShippingCoupon
+    || cartEstimate.discountedSubtotal >= freeShippingThresholdFor(shippingMethods, true);
 
   const checkUserPhone = async (): Promise<boolean> => {
     if (userProfilePhone && isValidTaiwanPhone(userProfilePhone)) {
@@ -506,8 +510,10 @@ export default function CartSidebar() {
           <div className="bg-blush/70 border-b border-blush px-6 py-3">
             <div className="flex items-center justify-between text-xs mb-1.5">
               <span className="font-medium text-brand">
-                {freeShippingDone ? (
-                  <span className="text-brand font-bold">🎉 已達成免運門檻</span>
+                {hasFreeShippingCoupon ? (
+                  <span className="text-brand font-bold">已套用免運優惠，這筆訂單免運</span>
+                ) : freeShippingDone ? (
+                  <span className="text-brand font-bold">🎉 {shippingMethods.pickupMethods.length ? '宅配與超商取貨皆已免運' : '已達成免運門檻'}</span>
                 ) : freeShippingStep.tier === 'pickup' ? (
                   <span>再消費 <strong className="text-brand font-bold">{formatTwd(freeShippingStep.remaining)}</strong> 即可享<strong>超商取貨免運</strong></span>
                 ) : hasPickupFreeTier(shippingMethods) ? (
@@ -670,7 +676,7 @@ export default function CartSidebar() {
               {selectedCouponCode && discountCalculation.amount > 0 && shippingWarning.willLoseFreeShipping && (
                 <div className="flex items-start gap-1.5 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1">
                   <i className="ri-error-warning-line mt-0.5 shrink-0"></i>
-                  <span>套用此折扣後金額將低於免運門檻，還差 {formatTwd(shippingWarning.amountStillNeeded)} 才能維持免運，實際運費以結帳頁計算結果為準。</span>
+                  <span>折扣後金額低於{isPickupSelected ? '超商取貨' : '宅配'}免運門檻 {formatTwd(selectedFreeShippingThreshold)}，還差 {formatTwd(shippingWarning.amountStillNeeded)} 才能維持免運；實際運費以結帳頁計算結果為準。</span>
                 </div>
               )}
               <div className="flex items-center justify-between text-xs text-gray-600" data-testid="cart-estimated-shipping">
@@ -850,7 +856,8 @@ export default function CartSidebar() {
               pickupPoint={pickupPoint}
               shippingMethods={shippingMethods}
               homeMethod={selectedHomeMethod.id}
-              isFreeShipping={cartEstimate.isFreeShipping}
+              homeFree={homeShipsFree}
+              pickupFree={pickupShipsFree}
               onMethodChange={handleDeliveryMethodChange}
               onHomeMethodChange={handleHomeMethodChange}
               onPickupPointChange={handlePickupPointChange}

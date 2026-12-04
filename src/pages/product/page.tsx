@@ -1319,15 +1319,17 @@ export default function ProductPage() {
                 <i className="ri-truck-line text-eucalyptus mt-0.5" aria-hidden="true"></i>
                 <span>
                   {freeShippingGap.status === 'already-free' ? (
-                    <>購物車已達 {formatTwd(shippingMethods.freeShippingThreshold)}，這筆訂單免運</>
+                    <>購物車已滿 {formatTwd(shippingMethods.freeShippingThreshold)}，{storePickup?.enabled ? '宅配與超商取貨皆免運' : '這筆訂單免運'}</>
                   ) : freeShippingGap.status === 'free-after-add' ? (
-                    <>加入後即達 {formatTwd(shippingMethods.freeShippingThreshold)} 免運</>
+                    <>加入後滿 {formatTwd(shippingMethods.freeShippingThreshold)}，{storePickup?.enabled ? '宅配與超商取貨皆免運' : '這筆訂單免運'}</>
                   ) : pickupFreeShippingGap && storePickup ? (
                     <>
                       宅配運費 {formatTwd(lowestHomeFee)} 起（超商取貨 {formatTwd(storePickup.shippingFee)}），超商取貨滿{' '}
                       {formatTwd(shippingMethods.pickupFreeShippingThreshold)}、宅配滿 {formatTwd(shippingMethods.freeShippingThreshold)} 免運；
                       {pickupFreeShippingGap.status === 'short' ? (
                         <>加入後超商取貨還差 <strong className="font-semibold text-brand">{formatTwd(pickupFreeShippingGap.remaining)}</strong></>
+                      ) : pickupFreeShippingGap.status === 'already-free' ? (
+                        <>購物車已享超商取貨免運，加入後宅配還差 <strong className="font-semibold text-brand">{formatTwd(freeShippingGap.remaining)}</strong></>
                       ) : (
                         <>加入後超商取貨免運，宅配還差 <strong className="font-semibold text-brand">{formatTwd(freeShippingGap.remaining)}</strong></>
                       )}

@@ -244,7 +244,7 @@
 
 ## 營運決策（2026-10-16）
 
-- 全站免運門檻為 NT$1,500（2026-10-17 決定比照 LUCISSI 母站，原為 NT$1,499；migration `20261016195154` 已套用正式 Supabase，Shopify 運費規則與 FREESHIP 已改為 1,500）。程式碼預設值在 `src/domain/shipping.ts`（`DEFAULT_FREE_SHIPPING_THRESHOLD`），但 API 與購物車優先採用 Supabase `site_settings.free_shipping_threshold`；三處（程式碼、Supabase、Shopify 運費規則）必須一起改。2026-12-05 店主決定免運比照 lucissi.com：宅配維持 NT$1,500，超商取貨改為滿 NT$699（`DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD`、`site_settings.pickup_free_shipping_threshold`、Shopify 三個超商運費的免運條件，同樣三處一起改；頂部公告列用程式預設值，也要一起改）。
+- 全站免運門檻為 NT$1,500（2026-10-17 決定比照 LUCISSI 母站，原為 NT$1,499；migration `20261016195154` 已套用正式 Supabase，Shopify 運費規則與 FREESHIP 已改為 1,500）。程式碼預設值在 `src/domain/shipping.ts`（`DEFAULT_FREE_SHIPPING_THRESHOLD`），但 API 與購物車優先採用 Supabase `site_settings.free_shipping_threshold`；三處（程式碼、Supabase、Shopify 運費規則）必須一起改。2026-12-05 店主決定免運比照 lucissi.com：宅配維持 NT$1,500，超商取貨改為滿 NT$699（`DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD`、`site_settings.pickup_free_shipping_threshold`、Shopify 三個超商運費的免運條件，同樣三處一起改；頂部公告列用程式預設值，也要一起改）。FREESHIP（滿 NT$1,500 免運券）在自動免運下沒有額外效果，2026-12-05 店主決定網站隱藏（`HIDDEN_PROMOTION_CODES`），Shopify 折扣未動。購物車配送方式按鈕的免運顯示要各自依門檻判斷（`homeFree`／`pickupFree`），不可共用一個。
 - 未達門檻的基本運費為 NT$146（黑貓宅急便常溫宅配，參照 LUCISSI 網站）。`DEFAULT_SHIPPING_FEE` 只是後備值，顧客看到的是 Supabase `site_settings.default_shipping_fee`；改運費時程式碼、Supabase、Shopify 運費三處一起改。
 - 配送方式比照 LUCISSI（2026-10-17 讀取兩店 Shopify 後台）：兩店都只有台灣「標準」宅配（NT$146、滿 NT$1,500 免運；CARE 標示 3 至 5 個工作天、出貨地點汐止倉庫），沒有超商取貨運費；國際運費存在但國家未加入市場、實際不開放。母站設定檔已列 7-11（黑貓 NT$118）、全家（NT$65）、萊爾富（順豐 NT$82）但皆關閉。CARE 文案只寫黑貓宅急便常溫宅配，`verify:content` 擋超商取貨宣稱；開通超商取貨前須先建立 Shopify 運費與 ShipAny 門市選擇。
 - 付款方式（2026-11-07）：TapPay 信用卡、Tappay ATM、黑貓貨到付款。PayPal、LINE Pay、街口已在 Shopify 停用，等設定完成或審核通過再開。貨到付款流程見 `docs/INVOICE_STANDARD.md`。

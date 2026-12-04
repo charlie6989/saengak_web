@@ -162,7 +162,8 @@ export async function fetchUserCoupons(userId: string): Promise<UserCoupon[]> {
       return saved ? JSON.parse(saved) : [];
     }
 
-    return (data || []).map((c: any) => ({
+    // 隱藏的代碼（例如 FREESHIP）已領取的也不再出現在錢包與購物車，避免顧客用掉沒有效果的券
+    return (data || []).filter((c: any) => isPublicPromotionCode(c.promotion?.code)).map((c: any) => ({
       ...c,
       promotion: c.promotion ? {
         ...c.promotion,

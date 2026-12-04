@@ -4,10 +4,13 @@
  */
 
 /**
- * 初始種子折扣，店主確認前不公開列出，也不能經網站領券；既有代碼是否仍可在結帳使用由 Shopify 決定。
+ * 不公開列出、也不能經網站領券的代碼；既有代碼是否仍可在結帳使用由 Shopify 決定。
+ * - SAVE15、SPECIAL30：初始種子折扣，店主確認前不公開。
+ * - FREESHIP：滿 NT$1,500 免運券。2026-12-05 起超商取貨滿 NT$699、宅配滿 NT$1,500 自動免運，
+ *   這張券沒有額外效果，用了還會佔掉「每人限用一次」，店主同日決定網站隱藏（Shopify 折扣本身未動）。
  * 重新開放：店主確認文案與條件後，把代碼從這份清單移除。
  */
-export const HIDDEN_PROMOTION_CODES: ReadonlySet<string> = new Set(['SAVE15', 'SPECIAL30']);
+export const HIDDEN_PROMOTION_CODES: ReadonlySet<string> = new Set(['SAVE15', 'SPECIAL30', 'FREESHIP']);
 
 /**
  * Shopify 上的標題與副標過時時，由網站覆寫顯示。

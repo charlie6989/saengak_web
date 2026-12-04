@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom';
 import { getShopifyProducts, SHOPIFY_STORE_DOMAIN, SHOPIFY_API_VERSION } from '../../lib/shopify';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { formatTwd } from '../../domain/shippingMethods';
+import { useShippingMethods } from '../../lib/shippingMethods';
 
 export const Dashboard: React.FC = () => {
   const { user } = useAuth();
+  const shippingMethods = useShippingMethods(true);
   const [productCount, setProductCount] = useState<number | null>(null);
   const [inStockCount, setInStockCount] = useState<number | null>(null);
   const [totalUnits, setTotalUnits] = useState<number | null>(null);
@@ -242,8 +245,10 @@ export const Dashboard: React.FC = () => {
               <span className="font-semibold text-brand">強制啟動</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">免運門檻標準</span>
-              <span className="font-bold text-gray-900">NT$ 1,000</span>
+              <span className="text-sm text-gray-600">免運門檻</span>
+              <span className="font-bold text-gray-900">
+                超商 {formatTwd(shippingMethods.pickupFreeShippingThreshold)}／宅配 {formatTwd(shippingMethods.freeShippingThreshold)}
+              </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-600">測試存取閘門</span>

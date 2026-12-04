@@ -110,9 +110,30 @@ describe('PickupPointSelector', () => {
   });
 
   it('strikes the fees through once the bag ships free', () => {
-    const html = renderToStaticMarkup(<PickupPointSelector {...baseProps} method="home" isFreeShipping />);
+    const html = renderToStaticMarkup(<PickupPointSelector {...baseProps} method="home" homeFree pickupFree />);
     expect(html).toContain('line-through');
     expect(html).toContain('NT$0');
+  });
+
+  it('labels each delivery method with its own threshold', () => {
+    const html = renderToStaticMarkup(<PickupPointSelector {...baseProps} method="home" />);
+    expect(html).toContain('滿 NT$1,500 免運');
+    expect(html).toContain('滿 NT$699 免運');
+    expect(html).not.toContain('達免運門檻免運');
+  });
+
+  it('shows pickup as free while home delivery still charges (NT$699–1,499)', () => {
+    const home = renderToStaticMarkup(<PickupPointSelector {...baseProps} method="home" pickupFree />);
+    const homeButton = home.match(/data-testid="delivery-method-home"[\s\S]*?<\/button>/)![0];
+    const pickupButton = home.match(/data-testid="delivery-method-pickup"[\s\S]*?<\/button>/)![0];
+    expect(homeButton).toContain('滿 NT$1,500 免運');
+    expect(homeButton).not.toContain('NT$0');
+    expect(pickupButton).toContain('已免運，運費 NT$0');
+    expect(home).not.toContain('line-through');
+
+    const pickup = renderToStaticMarkup(<PickupPointSelector {...baseProps} method="pickup" pickupFree />);
+    expect(pickup).toContain('line-through');
+    expect(pickup.match(/data-testid="delivery-method-home"[\s\S]*?<\/button>/)![0]).toContain('滿 NT$1,500 免運');
   });
 
   it('asks for a chain and a search keyword when no store is chosen', () => {
