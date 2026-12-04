@@ -11,7 +11,7 @@ export const SITE_URL = 'https://lucissicare.com';
 export const SITE_NAME = 'LUCISSI CARE';
 /** 首頁標題：依 docs/seo/2026-11-keyword-research.md 改用搜尋者的說法（2026-11-20 店主核可）。 */
 export const SITE_TITLE = 'LUCISSI CARE｜私密處清潔保養・無痕內褲・生理褲';
-export const SITE_DESCRIPTION = 'LUCISSI CARE 是 LUCISSI 的日常照護系列，提供私密處清潔保養、無痕內褲、純棉內褲與生理褲等貼身用品，並在 LUCISSI Talk 分享私密保養與生理期照護知識。';
+export const SITE_DESCRIPTION = 'LUCISSI CARE 是 LUCISSI 的日常照護系列，提供私密處清潔保養、無痕內褲、棉質內褲與生理褲等貼身用品，並在 LUCISSI Talk 分享私密保養與生理期照護知識。';
 export const DEFAULT_SHARE_IMAGE = { url: `${SITE_URL}/images/brand/og-image.png`, width: 1200, height: 630, alt: SITE_NAME };
 /** Organization 的標誌：搜尋引擎要求點陣圖（至少 112×112）。 */
 export const SITE_LOGO_URL = `${SITE_URL}/apple-touch-icon.png`;
@@ -134,7 +134,7 @@ const STATIC_PAGES: Record<string, StaticCopy> = {
 const PRODUCTS_COPY: StaticCopy = {
   heading: '全部商品',
   seoTitle: '全部商品｜私密處清潔保養、女生內褲與生理褲',
-  description: '瀏覽 LUCISSI CARE 全部商品：私密清潔慕斯、濕巾、保養凝膠與噴霧，以及無痕內褲、純棉內褲與生理褲，依私密保養、舒適內搭、生理期照護分類挑選。',
+  description: '瀏覽 LUCISSI CARE 全部商品：私密清潔慕斯、濕巾、保養凝膠與噴霧，以及無痕內褲、棉質內褲與生理褲，依私密保養、舒適內搭、生理期照護分類挑選。',
 };
 
 const ARTICLES_COPY: StaticCopy = {

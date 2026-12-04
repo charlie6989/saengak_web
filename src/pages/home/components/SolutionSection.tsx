@@ -126,7 +126,7 @@ export default function SolutionSection() {
       eyebrow="舒適內搭 · EVERYDAY COMFORT"
       headingLevel="h2"
       title="貼身的，更要舒服"
-      description="無痕、純棉與生理期內搭，每天貼近肌膚的選擇，回到自己的舒適感受。"
+      description="無痕、棉質與生理期內搭，每天貼近肌膚的選擇，回到自己的舒適感受。"
     >
       <div className="mt-7 flex flex-wrap gap-4">
         <Link to="/products?category=舒適內搭" className="bg-brand px-6 py-3 text-sm font-semibold text-white">探索舒適內搭</Link>

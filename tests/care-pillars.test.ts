@@ -22,6 +22,8 @@ describe('LUCISSI CARE 照護入口', () => {
     expect(resolveCategoryName('舒適穿著')).toBe('舒適內搭');
     expect(resolveCategoryLink('身體保養')).toEqual({ category: '私密保養', subcategory: '除毛與修整' });
     expect(resolveCategoryLink('輕盈運動')).toEqual({ category: '舒適內搭', subcategory: '運動時穿著' });
+    expect(resolveCategoryLink('純棉內褲')).toEqual({ category: '舒適內搭', subcategory: '棉質內褲' });
+    expect(resolveCategoryLink('舒適純棉內褲')).toEqual({ category: '舒適內搭', subcategory: '棉質內褲' });
     expect(resolveCategoryLink('肌膚保養')).toEqual({ category: '', subcategory: '' });
     expect(resolveCategoryName('每日清潔')).toBe('每日清潔');
     expect(findCarePillarByName('身體保養')?.id).toBe('intimate');
@@ -64,7 +66,10 @@ describe('LUCISSI CARE 照護入口', () => {
 
   it('子分類只挑出對應商品', () => {
     expect(matchesCareSubcategory({ name: '涼感冰絲無痕內褲' }, '無痕內褲')).toBe(true);
-    expect(matchesCareSubcategory({ name: '純棉高腰防漏生理褲' }, '純棉內褲')).toBe(false);
+    expect(matchesCareSubcategory({ name: '棉質高腰防漏生理褲' }, '棉質內褲')).toBe(false);
+    expect(matchesCareSubcategory({ name: '螺紋低腰棉質比基尼褲' }, '棉質內褲')).toBe(true);
+    expect(matchesCareSubcategory({ name: '雲朵棉混紡中腰三角褲' }, '棉質內褲')).toBe(true);
+    expect(matchesCareSubcategory({ name: '側邊細帶三角褲' }, '棉質內褲')).toBe(false);
     expect(matchesCareSubcategory({ name: '純棉高腰防漏生理褲' }, '生理褲')).toBe(true);
     expect(matchesCareSubcategory({ name: '精緻內著專用清洗護衣袋' }, '內搭配件')).toBe(true);
     expect(matchesCareSubcategory({ name: '乾爽透氣運動內衣' }, '運動時穿著')).toBe(true);
