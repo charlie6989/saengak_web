@@ -11,9 +11,10 @@
   - Migration `supabase/migrations/20261205120000_pickup_free_shipping_threshold.sql`：新增公開設定 `pickup_free_shipping_threshold` = 699，更新 `pickup_shipping_fee` 說明（正式站已由店主執行 insert，見下方）。
 - 驗證（本機）：Vitest 947 項、build、`verify:content` 通過，typecheck 改動檔案沒有新錯誤。本機 1440、390 截圖：公告列、首單免運區塊（手機說明不再單字一行）、關閉權益時的滿額免運區塊正確、無水平捲動。本機讀到的超商取貨開關為關閉，所以本機主視覺連結仍是宅配單一門檻；超商開啟時的文字由單元測試確認。
 - 上線（同日店主說「好」）：Supabase MCP 與 Chrome MCP 在本工作階段一直逾時（hook 未回應），改由店主自己操作：正式 Supabase `tmqzkagkrzhioftvwbqo` SQL Editor 執行 migration 的 insert（同檔更新 `pickup_shipping_fee` 說明的 update 沒有執行，只影響後台說明文字）；Shopify `gh2xgs-zf` 一般設定檔 Domestic 的「7-11取貨」「全家取貨」「萊爾富取貨」免運條件 1,500 → 699（黑貓宅配、順豐宅配維持 1,500）。正式 migration 紀錄未經 `apply_migration` 寫入，`supabase db push` 時可能需補記錄。
-- 驗證：以網站公開金鑰讀正式 `site_settings` 回讀 `pickup_free_shipping_threshold` = 699、`free_shipping_threshold` = 1500、`store_pickup_enabled` = true、`pickup_shipping_fee` = 69。PR #252 合併為 `4a2161a`，Vercel 部署成功後，正式站無頭 Chrome 1440、390 截圖：公告列（桌機兩個門檻、手機只有超商）、主視覺連結「台灣超商取貨滿 NT$699、宅配滿 NT$1,500 免運」、首單免運區塊正確、無水平捲動；`/llms.txt` 運費列為兩個門檻。Shopify 運費條件是店主回報已改，Claude 未從後台或結帳頁回讀。
-- 未驗證：Shopify 結帳頁 NT$699–1,499 選超商取貨是否運費 0；購物車進度條在正式站的實際顯示（只有單元測試）。
-- 待辦：Shopify 運送政策頁「運費」段仍寫「單筆商品金額滿 NT$1,500 免運，任何配送方式皆適用」，建議改為「黑貓宅配 NT$146、順豐宅配 NT$130，7-11取貨、全家取貨、萊爾富取貨各 NT$69。超商取貨單筆商品金額滿 NT$699 免運，宅配單筆商品金額滿 NT$1,500 免運；使用折扣碼時，免運資格與實際運費以結帳頁計算結果為準。」（須店主在 Shopify 後台更新，或 MCP 恢復後經同意更新）。
+- 驗證：以網站公開金鑰讀正式 `site_settings` 回讀 `pickup_free_shipping_threshold` = 699、`free_shipping_threshold` = 1500、`store_pickup_enabled` = true、`pickup_shipping_fee` = 69。PR #252 合併為 `4a2161a`，Vercel 部署成功後，正式站無頭 Chrome 1440、390 截圖：公告列（桌機兩個門檻、手機只有超商）、主視覺連結「台灣超商取貨滿 NT$699、宅配滿 NT$1,500 免運」、首單免運區塊正確、無水平捲動；`/llms.txt` 運費列為兩個門檻。Shopify 運費條件當時是店主回報已改，未回讀。
+- Shopify 回讀（同日稍後，以網站同一組公開 Storefront 憑證建立不下單的測試購物車，收件地址用超商門市格式 `[110035] …`、公司欄「7-ELEVEN 7-11一勝門市」，讀 `deliveryGroups` 運費）：第一次回報「好了」後，NT$769 超商仍為 7-11取貨／全家取貨／萊爾富取貨各 NT$69、NT$1,538 才 0，代表 Shopify 未生效，網站與結帳一度不一致（PR #252 上線後約數十分鐘）。店主重新在 CARE 後台修改並儲存後再測：NT$650 超商各 69、NT$769 超商各 0、NT$1,538 超商各 0；宅配 NT$769 為順豐 130／黑貓 146、NT$1,538 為 0，與網站一致。剛好 NT$699 的邊界因沒有合適金額組合未測。
+- 未驗證：購物車進度條在正式站的實際顯示（只有單元測試）；真實結帳頁（Storefront 購物車運費與結帳頁同一套運費規則，但 Shipy 隱藏規則只在結帳頁套用）。
+- 待辦（同日回讀仍未改）：Shopify 運送政策頁「運費」段仍寫「單筆商品金額滿 NT$1,500 免運，任何配送方式皆適用」，建議改為「黑貓宅配 NT$146、順豐宅配 NT$130，7-11取貨、全家取貨、萊爾富取貨各 NT$69。超商取貨單筆商品金額滿 NT$699 免運，宅配單筆商品金額滿 NT$1,500 免運；使用折扣碼時，免運資格與實際運費以結帳頁計算結果為準。」（須店主在 Shopify 後台更新，或 MCP 恢復後經同意更新）。
 - 上一節 PR #250（免運區塊放進頁面寬度、照片改右）已於同日合併為 `9ff829f`，Vercel 部署成功後正式站 1440、820、390 截圖確認版型、照片已載入、無水平捲動。
 
 ## 首頁主視覺改版與免運區塊（2026-12-04，店主說「也加上免運 banner」、「home page banner 請參考 lucissi 現在的 banner 重新設計」）
