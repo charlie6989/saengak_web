@@ -4,7 +4,8 @@
 
 - 原因：#242 部署後以 GPTBot 抓正式站，規格清單後面直接接使用或洗滌說明，中間沒有標題，爬蟲會把「使用前先洗淨雙手」這類步驟讀成規格。
 - 程式（本 PR）：`src/domain/productSpecs.ts` 新增 `careInstructionsTitle`（服飾「洗滌與保養說明 (Care Instructions)」，其他「使用方式與保存注意事項 (Usage & Storage)」），商品頁與 `productFallbackBlocks` 共用；有說明時才加標題。
-- 驗證（本機）：`tests/middleware.test.ts` 更新順序測試並加服飾案例；Vitest、build 通過。正式站要合併部署後確認（未驗證）。
+- 驗證（本機）：`tests/middleware.test.ts` 更新順序測試並加服飾案例；Vitest、build 通過。
+- 正式站已確認（2026-12-04，#243 合併部署後，GPTBot UA）：MEDION 凝膠與內衣洗衣袋在規格卡之後有「使用方式與保存注意事項 (Usage & Storage)」，純棉高腰內褲在「基本商品資訊」之後有「洗滌與保養說明 (Care Instructions)」。
 - #242 正式站已確認（2026-12-04，GPTBot／Googlebot UA）：純棉高腰內褲有材質（未填產地故無製造國別），MEDION 凝膠有完整規格卡與成分，內衣洗衣袋有通用規格卡；凝膠的 `hasMerchantReturnPolicy` 帶 `itemCondition: NewCondition`，內褲與洗衣袋為一般 7 日政策。
 
 ## AI 爬蟲規格與密封護理品退貨結構化資料（2026-12-04，店主說「好，一起修」）
@@ -15,7 +16,7 @@
   - 伺服器商品查詢加取 `custom.care_specs`，`productFallbackBlocks` 在使用情境之後輸出商品頁同樣的規格區塊（標題與欄位同頁面，只列實際填寫的值）。
   - 結構化資料：密封護理品改標同一份 7 日免運費退貨政策，加 `itemCondition: NewCondition`。店主 11/07 決定是「拆除衛生密封後不適用 7 日解除權」，未拆封仍可退，所以不標「不接受退貨」。
 - 驗證（本機）：`tests/middleware.test.ts` 加規格備援測試（服飾、保養品、配件、未填）並改退貨政策測試；Vitest 934 項、build 通過。正式站已確認（見上一節）；Search Console 警告要等 Google 重新檢索，可在「商家資訊」按驗證修正。
-- 健檢其他結果（未改）：sitemap 55 個網址正常；2 篇 404 文章（`how-to-choose-seamless-underwear`、`how-we-review-products-and-content`）是 Shopify 讀取失敗時才用的站內備用文章，現行頁面已不連結；4 個商品頁「Google 選了別的標準網址」，原因未確認（Search Console 網址檢查未能開啟）；Merchant Center 後台未查（Chrome 未登入 company@lucissi.com）。
+- 健檢其他結果（未改）：sitemap 55 個網址正常；2 篇 404 文章（`how-to-choose-seamless-underwear`、`how-we-review-products-and-content`）是 Shopify 讀取失敗時才用的站內備用文章，現行頁面已不連結；4 個商品頁「Google 選了別的標準網址」是收錄報表的舊資料：12/3 網址檢查這 4 頁都已收錄、Google 選的標準網址是自己（見下方「數據回查與 Merchant Center 現況」），健檢當下網址檢查沒打開才誤列為原因未確認；Merchant Center 後台未查（Chrome 未登入 company@lucissi.com）。
 
 ## 組合包劃線價改標「單買合計」（2026-12-04，店主說「好，改標」）
 
