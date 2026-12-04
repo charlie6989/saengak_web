@@ -1,5 +1,13 @@
 # 項目狀態
 
+## Search Console 驗證修正與 Merchant Center 現況（2026-12-04，店主說「協助我處理」）
+
+- Search Console「商家資訊」（店主 Chrome，最後更新 12/3）：無效 0、有效 13。兩項警告都按了「驗證修正」，狀態為「Validation started」（04/12/2026）：缺少 `hasMerchantReturnPolicy` 4 項（PR #242 已改）、缺少 `deliveryTime` 3 項（現行頁面已有）。結果要等 Google 重新檢索，未確認。
+- Merchant Center（company@lucissi.com，LUCISSI CARE `5923769575`）：商品 27 項全部「審查中」，核准 0、受限 0、未核准 0；「需要處理」沒有商品問題；帳戶問題只有「沒有已連結的 Google Ads 帳戶」（只影響廣告）。商店品質尚無資料。
+- 資料來源「PRODUCTS SOURCE 2」（`/merchant-feed.xml`）上次自動擷取是 12/3 11:31 PST（台灣 12/4 03:31），早於 PR #235 的新商品名稱與說明，所以 Merchant Center 列表仍是舊名稱。已按「Update」立即擷取，最後更新變成 12/3 23:54 PST（台灣 12/4 15:54）、27 項；正式站資料已是新名稱（例如「雲朵純棉中腰三角褲 純棉雙層底襠 蝴蝶結腰頭」）。幾分鐘後回讀 Merchant Center 列表，商品名稱已是新版（例如「Saengak 益生菌私密養膚濕巾 韓國製造 弱酸性 pH 5.5 可沖散濕巾」、「冰絲無痕平口安全褲 裙裝內搭」），最後更新 Dec 3, 2026 11:54:14 PM（PST），仍全部審查中。
+- 未處理：資料來源頁提示「Google 在線上商店找到其他商品」，提供下載清單，未下載；首頁建議（自動改善圖片、客服資訊驗證、Google 顧客評論、Google Pay）未設定。
+- 操作備註：company@lucissi.com 登入在店主另一個 Chrome 設定檔（Merchant Center 網址帶 `authuser=4`），charlie.liu6989@gmail.com 那個設定檔沒有這個 Merchant Center 的權限。
+
 ## 分類頁一律列相關文章（2026-12-04，店主說「好，做分類頁」）
 
 - 原因：同日健檢，三個照護分類頁的伺服器 HTML 只有標題、一句介紹與商品名稱（舒適內搭約 260 字）；分類頁原本只在商品少於 4 件時才顯示 LUCISSI Talk 文章，三頁都沒有顯示。
@@ -9,7 +17,8 @@
   - 頁面讀文章改取 50 篇且不取本文（`getShopifyArticles(50, { withContent: false })`）；目前 14 篇，除毛與生理期清潔排在第 13、14 篇。
   - 爬蟲備援（`middleware.ts`）：分類頁加同樣的標題、引言、3 篇文章（標題連到文章、附摘要）與「閱讀更多 LUCISSI Talk」；商品清單讀不到時不列（頁面那時也不顯示文章）。
 - 判斷：沿用已上線文章的標題與摘要，沒有新文案或功效宣稱。商品頁 meta description（30～60 個中文字）不影響排名、只影響點擊率，健檢時說「對排名吃虧」不正確，不改。
-- 驗證（本機）：`tests/middleware.test.ts` 加分類頁文章測試（指定順序、未公開文章不列、文章讀取失敗用站內精選、商品讀取失敗不列、全部商品頁不列），`src/domain/pillarArticles.test.ts` 4 項；Vitest 939 項、build 通過，typecheck 改動檔案沒有新錯誤。本機 dev server 三個分類頁都顯示指定的 3 篇文章，無 console 錯誤。正式站要合併部署後確認（未驗證）。
+- 驗證（本機）：`tests/middleware.test.ts` 加分類頁文章測試（指定順序、未公開文章不列、文章讀取失敗用站內精選、商品讀取失敗不列、全部商品頁不列），`src/domain/pillarArticles.test.ts` 4 項；Vitest 939 項、build 通過，typecheck 改動檔案沒有新錯誤。本機 dev server 三個分類頁都顯示指定的 3 篇文章，無 console 錯誤。
+- 正式站已確認（2026-12-04，#244 合併部署後）：GPTBot UA 抓三個分類頁，商品清單前都有「更多○○的日常」與指定的 3 篇文章（含連結與摘要），伺服器 HTML 文字約 470～600 字（舒適內搭原本 260 字）；店主 Chrome 開生理期照護頁，5 件商品下方顯示生理褲、生理期清潔、清潔產品怎麼挑三篇。
 
 ## 爬蟲備援的使用／洗滌說明加標題（2026-12-04，店主說「好，修」）
 
