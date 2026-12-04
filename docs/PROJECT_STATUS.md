@@ -1,5 +1,12 @@
 # 項目狀態
 
+## 相依套件：framer-motion 14.14、關閉 #16、React 19.3.1（2026-12-05，店主說「好，先做 #116」「好，關掉」「好，升級 React」）
+
+- framer-motion：Dependabot #116 合併，正式站已載入 14.14.0。
+- #16（只升 react、不升 react-dom 的舊 Dependabot PR）已過時，依店主指示關閉。
+- React：PR #257 把 react 與 react-dom 升到 19.3.1、@types/react 19.3.3、@types/react-dom 19.3.0，只改 `package.json` 與 `package-lock.json`；`npm ls` 只有一份 React。合併前本機：Vitest 947 項通過、打包成功，型別檢查錯誤數與 main 相同（app 27、node 110，皆為既有錯誤，逐行比對無新增）；CI 與 Codex 審查（`56f80c3`，無問題）通過。
+- 合併（`024232d`）後正式站驗證（2026-12-05）：主程式 `index-Da-y3Ih-.js` 內含 React 19.3.1；首頁、`/products`、分類頁、`merchant-feed.xml`、`sitemap.xml` 皆回 200；商品頁 `/product/7810527723587` 在 Chrome 正常顯示標題、顏色／尺寸與加入購物車按鈕，無主控台錯誤。未在正式站實際加入購物車或結帳。
+
 ## 免運比照 lucissi.com：超商取貨滿 NT$699、首頁改會員首單免運（2026-12-05，店主說「免運請參考 lucissi.com」）
 
 - 參考：lucissi.com 正式站首頁（同日讀取）——主視覺下方信任列「台灣超商取貨滿 NT$699、宅配滿 NT$1,500 免運」，接著「Member Perk 首單免運」區塊；母站 `LUCISSI_website` 設定 `pickupFreeShippingThreshold: 699`、`freeShippingThreshold: 1500`。店主選擇比照「超商取貨 NT$699 門檻」與「首頁改首單免運區塊」，沒有選信任列。
