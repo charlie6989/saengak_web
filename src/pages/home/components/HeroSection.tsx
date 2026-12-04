@@ -4,7 +4,7 @@ import { shippingHeadline } from '../../../domain/shippingMethods';
 import { useShippingMethods } from '../../../lib/shippingMethods';
 
 // 首頁主視覺（店主 2026-12-04：參考 LUCISSI 母站現在的 banner，不輪播）。
-// 桌機左半照片、右半整塊品牌色塊：英文斜體小標、大字標題、一句說明、白色分類按鈕、一行免運底線連結。
+// 桌機左半照片、右半與頁面同色的象牙色塊（店主：顏色要融入網頁、不突兀；照片右緣本身接近象牙色）：英文斜體小標、大字標題、一句說明、白色分類按鈕、一行免運底線連結。
 // 手機照片在上、色塊在下。平板寬度（768–1023）色塊只有一半寬，標題縮小、按鈕兩欄，避免斷行。
 export default function HeroSection() {
   const shipping = useShippingMethods();
@@ -21,19 +21,24 @@ export default function HeroSection() {
           className="aspect-8/7 w-full object-cover md:aspect-auto md:h-full md:min-h-0"
           style={{ objectPosition: homeHero.position }}
         />
-        <div className="flex flex-col items-center justify-center bg-brand px-6 py-10 text-center text-ivory md:px-10 md:py-12">
-          <p className="font-display text-xl font-normal italic text-gold md:text-[26px]">{homeHero.eyebrow}</p>
-          <h1 className="mt-2 whitespace-nowrap font-serif font-normal text-ivory text-[32px] leading-[1.2] tracking-[0.04em] md:mt-3 md:text-[30px] lg:text-[44px] xl:text-[56px]">
+        <div className="flex flex-col items-center justify-center bg-ivory px-6 py-10 text-center text-charcoal md:px-10 md:py-12">
+          <p className="font-display text-xl font-normal italic text-mauve md:text-[26px]">{homeHero.eyebrow}</p>
+          <h1 className="mt-2 whitespace-nowrap font-serif font-normal text-brand text-[32px] leading-[1.2] tracking-[0.04em] md:mt-3 md:text-[30px] lg:text-[44px] xl:text-[56px]">
             {homeHero.title}
           </h1>
-          <p className="mt-3 max-w-[520px] text-[13px] leading-6 tracking-[0.06em] text-ivory/85 md:mt-4 md:text-base md:leading-7">{homeHero.line}</p>
+          <p className="mt-3 max-w-[520px] text-balance text-[13px] leading-6 tracking-[0.06em] text-gray-500 md:mt-4 md:text-base md:leading-7">
+            {/* 只在「：」「，」後換行，避免詞語被拆開或最後一兩個字單獨一行（正式站 1440 寬度曾剩「天。」） */}
+            {homeHero.line.split(/(?<=[：，])/).map((phrase) => (
+              <span key={phrase} className="inline-block">{phrase}</span>
+            ))}
+          </p>
           <nav aria-label="主視覺分類" className="mt-7 w-full max-w-[560px] md:mt-9">
             <ul className="grid grid-cols-2 gap-2 md:gap-2.5 lg:grid-cols-3">
               {homeHero.links.map((link) => (
                 <li key={link.href}>
                   <Link
                     to={link.href}
-                    className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-xs bg-white px-3 text-sm tracking-[0.06em] text-[#2A2725] transition-colors hover:bg-ivory md:text-[15px]"
+                    className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-xs border border-border bg-white px-3 text-sm tracking-[0.06em] text-charcoal transition-colors hover:border-brand hover:text-brand md:text-[15px]"
                   >
                     {link.label}
                   </Link>
@@ -43,7 +48,7 @@ export default function HeroSection() {
           </nav>
           <Link
             to="/faq"
-            className="mt-5 inline-flex min-h-11 items-center text-[13px] tracking-[0.06em] underline decoration-ivory/70 underline-offset-[6px] md:mt-7 md:text-sm"
+            className="mt-5 inline-flex min-h-11 items-center text-[13px] tracking-[0.06em] text-brand underline decoration-brand/40 underline-offset-[6px] md:mt-7 md:text-sm"
           >
             {shippingHeadline(shipping)}
           </Link>
