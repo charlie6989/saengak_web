@@ -18,6 +18,7 @@ describe('home hero (LUCISSI-style split banner)', () => {
     for (const href of ['/products?category=私密保養', '/products?category=舒適內搭', '/products?category=生理期照護', '/products', '/best-rated', '/promotion']) {
       expect(html).toContain(`href="${href}"`);
     }
+    // 讀到 site_settings 前超商取貨視為未開放
     expect(html).toContain('台灣宅配單筆滿 NT$1,500 免運');
   });
 
@@ -33,17 +34,28 @@ describe('home hero (LUCISSI-style split banner)', () => {
 });
 
 describe('home free-shipping banner', () => {
-  it('shows the default threshold and home delivery methods before settings load', () => {
-    const html = render(<FreeShippingBanner />);
-    expect(html).toContain('滿額免運</h2>');
-    expect(html).toContain('單筆滿 NT$1,500 即享免運');
-    expect(html).toContain('黑貓宅配、順豐宅配皆適用');
-    expect(html).toContain('href="/products"');
+  it('shows the LUCISSI member first-order perk like lucissi.com when the perk is on', () => {
+    const html = render(<FreeShippingBannerView methods={resolveShippingMethods({ pickupEnabled: true })} memberPerk />);
+    expect(html).toContain('Member Perk</p>');
+    expect(html).toContain('首單免運</h2>');
+    expect(html).toContain('LUCISSI 官網會員即可領取');
+    expect(html).toContain('<span class="inline-block">限本人首次購物使用一次，</span><span class="inline-block">60 天內有效</span>');
+    expect(html).toContain('href="/promotion"');
+    expect(html).toContain('登入領取代碼');
   });
 
-  it('uses the site_settings threshold and mentions pickup when it is enabled', () => {
-    const html = render(<FreeShippingBannerView methods={resolveShippingMethods({ freeShippingThreshold: 1200, pickupEnabled: true })} />);
-    expect(html).toContain('單筆滿 NT$1,200 即享免運');
-    expect(html).toContain('宅配與超商取貨皆適用');
+  it('falls back to the free-shipping thresholds when the perk is off', () => {
+    const html = render(<FreeShippingBannerView methods={resolveShippingMethods({ pickupEnabled: true })} memberPerk={false} />);
+    expect(html).toContain('滿額免運</h2>');
+    expect(html).toContain('超商取貨單筆滿 NT$699、宅配單筆滿 NT$1,500 免運');
+    expect(html).toContain('href="/products"');
+
+    const homeOnly = render(<FreeShippingBannerView methods={resolveShippingMethods({ freeShippingThreshold: 1200 })} memberPerk={false} />);
+    expect(homeOnly).toContain('單筆滿 NT$1,200 免運');
+    expect(homeOnly).toContain('<span class="inline-block">黑貓宅配、</span><span class="inline-block">順豐宅配皆適用</span>');
+  });
+
+  it('renders without crashing from site settings', () => {
+    expect(render(<FreeShippingBanner />)).toContain('id="free-shipping-title"');
   });
 });

@@ -18,6 +18,7 @@
 
 - 開放全家、7-11、萊爾富門市取件。
 - 運費 NT$60，達全站免運門檻免運（門檻存在 `site_settings.free_shipping_threshold`，目前為 NT$1,500，不是 1,499）。
+  - 2026-12-05 更新：運費已於 11/17 改 NT$69。店主決定比照 lucissi.com，超商取貨免運門檻改為 NT$699（`site_settings.pickup_free_shipping_threshold`；宅配仍為 `free_shipping_threshold` NT$1,500）。Shopify 三個超商運費的免運條件須同步改為 699，狀態見 `docs/PROJECT_STATUS.md` 最上方。
 - 同時提供取貨付款；顧客在結帳頁的付款方式選「貨到付款」。
 
 ## 為什麼要自己做選店畫面

@@ -26,7 +26,7 @@ import { shopifyImageUrl } from '../../lib/shopifyImage';
 import { fetchShippingSettings } from '../../lib/promotions';
 import { fetchStorePickupSettings, type StorePickupSettings } from '../../lib/pickupPoints';
 import { computeFreeShippingGap, DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../../domain/shipping';
-import { cheapestHomeFee, resolveShippingMethods } from '../../domain/shippingMethods';
+import { cheapestHomeFee, hasPickupFreeTier, resolveShippingMethods } from '../../domain/shippingMethods';
 import SizeChartTable from '../../components/feature/SizeChartTable';
 import type { SizeChart } from '../../domain/sizeChart';
 import { siteContent } from '../../content/site';
@@ -157,11 +157,17 @@ export default function ProductPage() {
     };
   }, []);
 
-  // 宅配最低運費（黑貓宅配、順豐宅配取低者，比照 LUCISSI 的配送方式）
-  const lowestHomeFee = cheapestHomeFee(resolveShippingMethods({
+  // 配送方式與免運門檻（比照 LUCISSI：超商取貨滿 NT$699、宅配滿 NT$1,500 免運）
+  const shippingMethods = resolveShippingMethods({
+    freeShippingThreshold: shippingSettings.freeShippingThreshold,
+    pickupFreeShippingThreshold: storePickup?.pickupFreeShippingThreshold,
     defaultShippingFee: shippingSettings.defaultShippingFee,
     sfHomeShippingFee: storePickup?.sfHomeShippingFee,
-  }));
+    pickupShippingFee: storePickup?.shippingFee,
+    pickupEnabled: storePickup?.enabled,
+  });
+  // 宅配最低運費（黑貓宅配、順豐宅配取低者）
+  const lowestHomeFee = cheapestHomeFee(shippingMethods);
 
   // 尺寸指南彈窗：Esc 關閉
   useEffect(() => {
@@ -540,11 +546,12 @@ export default function ProductPage() {
     : [];
   const activeImage = productImages[selectedImage] ?? product?.image ?? '';
 
-  const freeShippingGap = computeFreeShippingGap(
-    getTotalPrice(),
-    isAvailableForSale ? currentPrice * quantity : 0,
-    shippingSettings.freeShippingThreshold,
-  );
+  const addAmount = isAvailableForSale ? currentPrice * quantity : 0;
+  const freeShippingGap = computeFreeShippingGap(getTotalPrice(), addAmount, shippingMethods.freeShippingThreshold);
+  // 超商門檻較低時另算超商差額；未達超商門檻時先提示超商的差額
+  const pickupFreeShippingGap = hasPickupFreeTier(shippingMethods)
+    ? computeFreeShippingGap(getTotalPrice(), addAmount, shippingMethods.pickupFreeShippingThreshold)
+    : null;
   const hasSizeChart = (product?.sizeChart?.rows.length ?? 0) > 0;
 
   const discountPercentage = currentCompareAtPrice && currentCompareAtPrice > currentPrice
@@ -1312,15 +1319,25 @@ export default function ProductPage() {
                 <i className="ri-truck-line text-eucalyptus mt-0.5" aria-hidden="true"></i>
                 <span>
                   {freeShippingGap.status === 'already-free' ? (
-                    <>購物車已達 {formatTwd(shippingSettings.freeShippingThreshold)}，這筆訂單免運</>
+                    <>購物車已達 {formatTwd(shippingMethods.freeShippingThreshold)}，這筆訂單免運</>
                   ) : freeShippingGap.status === 'free-after-add' ? (
-                    <>加入後即達 {formatTwd(shippingSettings.freeShippingThreshold)} 免運</>
+                    <>加入後即達 {formatTwd(shippingMethods.freeShippingThreshold)} 免運</>
+                  ) : pickupFreeShippingGap && storePickup ? (
+                    <>
+                      宅配運費 {formatTwd(lowestHomeFee)} 起（超商取貨 {formatTwd(storePickup.shippingFee)}），超商取貨滿{' '}
+                      {formatTwd(shippingMethods.pickupFreeShippingThreshold)}、宅配滿 {formatTwd(shippingMethods.freeShippingThreshold)} 免運；
+                      {pickupFreeShippingGap.status === 'short' ? (
+                        <>加入後超商取貨還差 <strong className="font-semibold text-brand">{formatTwd(pickupFreeShippingGap.remaining)}</strong></>
+                      ) : (
+                        <>加入後超商取貨免運，宅配還差 <strong className="font-semibold text-brand">{formatTwd(freeShippingGap.remaining)}</strong></>
+                      )}
+                    </>
                   ) : (
                     <>
                       {storePickup?.enabled
                         ? <>宅配運費 {formatTwd(lowestHomeFee)} 起（超商取貨 {formatTwd(storePickup.shippingFee)}）</>
                         : <>宅配運費 {formatTwd(lowestHomeFee)} 起</>}
-                      ，滿 {formatTwd(shippingSettings.freeShippingThreshold)} 免運；加入後還差{' '}
+                      ，滿 {formatTwd(shippingMethods.freeShippingThreshold)} 免運；加入後還差{' '}
                       <strong className="font-semibold text-brand">{formatTwd(freeShippingGap.remaining)}</strong>
                     </>
                   )}

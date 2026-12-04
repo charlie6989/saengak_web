@@ -38,7 +38,7 @@ describe('llms.txt', () => {
     expect(text).toContain('https://lucissicare.com/products?category=');
     expect(text).toContain('](https://lucissicare.com/faq): ');
     expect(text).toContain('](https://lucissicare.com/return-policy): ');
-    expect(text).toMatch(/- 運費：.*NT\$146.*滿 NT\$1,500 免運/);
+    expect(text).toMatch(/- 運費：.*NT\$146.*超商取貨單筆滿 NT\$699、宅配單筆滿 NT\$1,500 免運/);
   });
 
   it('Shopify 讀不到文章時與網站相同，改列站內精選文章', () => {

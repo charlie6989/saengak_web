@@ -5,6 +5,7 @@ import {
   PICKUP_SIZE_SUMMARY,
   TRANSIT_PROMISE,
   formatTwd,
+  hasPickupFreeTier,
   shippingFeeSummary,
   type ShippingMethods,
 } from '../domain/shippingMethods.js';
@@ -71,7 +72,7 @@ export function buildFaqItems(shipping: ShippingMethods): FaqItem[] {
       id: '6',
       category: 'shipping',
       question: '配送費用如何計算？',
-      answer: `運費依配送方式計算：${shippingFeeSummary(shipping)}。單筆商品金額滿 ${formatTwd(shipping.freeShippingThreshold)} 免運，任何配送方式皆適用。${shipping.pickupMethods.length ? `超商取貨包裹限${PICKUP_SIZE_SUMMARY}。` : ''}使用折扣碼時，免運資格與實際運費以結帳頁計算的結果為準。`
+      answer: `運費依配送方式計算：${shippingFeeSummary(shipping)}。${hasPickupFreeTier(shipping) ? `超商取貨單筆商品金額滿 ${formatTwd(shipping.pickupFreeShippingThreshold)}、宅配單筆商品金額滿 ${formatTwd(shipping.freeShippingThreshold)} 免運。` : `單筆商品金額滿 ${formatTwd(shipping.freeShippingThreshold)} 免運，任何配送方式皆適用。`}${shipping.pickupMethods.length ? `超商取貨包裹限${PICKUP_SIZE_SUMMARY}。` : ''}使用折扣碼時，免運資格與實際運費以結帳頁計算的結果為準。`
     },
     {
       id: '7',

@@ -15,6 +15,8 @@ export interface StorePickupSettings {
   shippingFee: number;
   /** 順豐宅配運費（site_settings.sf_home_shipping_fee）；沒有設定時用程式預設值 */
   sfHomeShippingFee?: number;
+  /** 超商取貨免運門檻（site_settings.pickup_free_shipping_threshold）；沒有設定時用程式預設值 */
+  pickupFreeShippingThreshold?: number;
 }
 
 const DISABLED: StorePickupSettings = { enabled: false, shippingFee: DEFAULT_PICKUP_SHIPPING_FEE };
@@ -29,7 +31,7 @@ export function isStorePickupPreviewEnabled(
 }
 
 /**
- * 讀取公開設定 site_settings.store_pickup_enabled、pickup_shipping_fee、sf_home_shipping_fee；讀取失敗一律視為關閉。
+ * 讀取公開設定 site_settings.store_pickup_enabled、pickup_shipping_fee、sf_home_shipping_fee、pickup_free_shipping_threshold；讀取失敗一律視為關閉。
  * 預覽部署可用 isStorePickupPreviewEnabled 開啟（見 src/domain/pickupPoints.ts）。
  * 建立結帳時伺服器會再檢查一次開關並以門市清單確認門市。
  */
@@ -39,15 +41,17 @@ export async function fetchStorePickupSettings(previewEnabled: boolean = isStore
     const { data, error } = await supabase
       .from('site_settings')
       .select('key, value')
-      .in('key', ['store_pickup_enabled', 'pickup_shipping_fee', 'sf_home_shipping_fee']);
+      .in('key', ['store_pickup_enabled', 'pickup_shipping_fee', 'sf_home_shipping_fee', 'pickup_free_shipping_threshold']);
     if (error || !Array.isArray(data)) return previewEnabled ? { ...DISABLED, enabled: true } : DISABLED;
     const values = Object.fromEntries(data.map((row: { key: string; value: unknown }) => [row.key, row.value]));
     const fee = values.pickup_shipping_fee;
     const sfFee = values.sf_home_shipping_fee;
+    const pickupThreshold = values.pickup_free_shipping_threshold;
     return {
       enabled: previewEnabled || values.store_pickup_enabled === true,
       shippingFee: validFee(fee) ? fee : DEFAULT_PICKUP_SHIPPING_FEE,
       ...(validFee(sfFee) ? { sfHomeShippingFee: sfFee } : {}),
+      ...(validFee(pickupThreshold) && pickupThreshold > 0 ? { pickupFreeShippingThreshold: pickupThreshold } : {}),
     };
   } catch {
     return previewEnabled ? { ...DISABLED, enabled: true } : DISABLED;
