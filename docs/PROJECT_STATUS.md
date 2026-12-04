@@ -7,6 +7,15 @@
 - React：PR #257 把 react 與 react-dom 升到 19.3.1、@types/react 19.3.3、@types/react-dom 19.3.0，只改 `package.json` 與 `package-lock.json`；`npm ls` 只有一份 React。合併前本機：Vitest 947 項通過、打包成功，型別檢查錯誤數與 main 相同（app 27、node 110，皆為既有錯誤，逐行比對無新增）；CI 與 Codex 審查（`56f80c3`，無問題）通過。
 - 合併（`024232d`）後正式站驗證（2026-12-05）：主程式 `index-Da-y3Ih-.js` 內含 React 19.3.1；首頁、`/products`、分類頁、`merchant-feed.xml`、`sitemap.xml` 皆回 200；商品頁 `/product/7810527723587` 在 Chrome 正常顯示標題、顏色／尺寸與加入購物車按鈕，無主控台錯誤。未在正式站實際加入購物車或結帳。
 
+## 免運 NT$699 上線完整度複查（2026-12-05，店主說「請檢視目前免運調整是否完整上線」）
+
+- 正式站部署為 main `befe44e`（含 PR #252）。`/llms.txt` 運費列為兩個門檻。
+- Supabase（MCP 唯讀）：`pickup_free_shipping_threshold` = 699、`free_shipping_threshold` = 1500、`pickup_shipping_fee` = 69、`sf_home_shipping_fee` = 130、`default_shipping_fee` = 146、`store_pickup_enabled` = true。`pickup_shipping_fee` 說明仍是舊文字（migration 的 update 未執行）；migration 紀錄最新仍是 `20261117125105`，`20261205120000` 沒有紀錄。
+- Shopify 運費（公開 Storefront 憑證建立不下單的測試購物車）：超商地址 NT$698 三家超商各 69、**剛好 NT$699 各 0**、NT$1,499 各 0；宅配 NT$699、NT$1,499 皆為順豐 130／黑貓 146。邊界已確認。
+- 購物車進度條（Chrome，正式站）：小計 NT$789 顯示「超商取貨已免運；宅配再消費 NT$711 也免運」，宅配選順豐預估 NT$130、切超商預估免運且門市按鈕顯示 NT$69 劃掉為 NT$0；小計 NT$20 顯示「再消費 NT$679 即可享超商取貨免運」、超商運費 NT$69。測試加入的商品已移除。
+- Shopify 運送政策頁（同日店主說「好，發布」）：在 CARE 後台（Chrome，`admin.shopify.com/store/gh2xgs-zf/settings/legal`）只替換「運費」段為「黑貓宅配 NT$146、順豐宅配 NT$130，7-11取貨、全家取貨、萊爾富取貨各 NT$69。超商取貨單筆商品金額滿 NT$699 免運，宅配單筆商品金額滿 NT$1,500 免運；使用折扣碼時，免運資格與實際運費以結帳頁計算結果為準。」，其他段落未動；存檔後公開頁 `gh2xgs-zf.myshopify.com/policies/shipping-policy` 回讀一致。（Shopify MCP 連到的是母站 LUCISSI，未用它寫入。）
+- **仍未完成**：真實結帳頁（Shipy 隱藏規則）仍未走到；migration `20261205120000` 紀錄與 `pickup_shipping_fee` 說明未補。
+
 ## 免運比照 lucissi.com：超商取貨滿 NT$699、首頁改會員首單免運（2026-12-05，店主說「免運請參考 lucissi.com」）
 
 - 參考：lucissi.com 正式站首頁（同日讀取）——主視覺下方信任列「台灣超商取貨滿 NT$699、宅配滿 NT$1,500 免運」，接著「Member Perk 首單免運」區塊；母站 `LUCISSI_website` 設定 `pickupFreeShippingThreshold: 699`、`freeShippingThreshold: 1500`。店主選擇比照「超商取貨 NT$699 門檻」與「首頁改首單免運區塊」，沒有選信任列。
