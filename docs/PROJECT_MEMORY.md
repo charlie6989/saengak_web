@@ -3,7 +3,7 @@
 ## 物流與金流比照 LUCISSI 的長期規則（2026-11-17）
 
 - 店主決定 CARE 的物流與金流一律比照 LUCISSI website（`LUCISSI_website` `config/brands/lucissi.manifest.json` 的 `shippingDisplay`、`purchaseBlock`）。LUCISSI 改了運費、方式或付款，CARE 要跟著改。
-- 配送方式、運費、Shopify 運費名稱、出貨時效與付款文字的單一來源是 `src/domain/shippingMethods.ts`；label 必須等於 Shopify 運費名稱（建立結帳時依名稱預選，ShipAny 規則、Shipy、Flow 也用完整名稱比對）。正式運費可由 `site_settings`（`default_shipping_fee`、`sf_home_shipping_fee`、`pickup_shipping_fee`、`free_shipping_threshold`）覆寫。
+- 配送方式、運費、Shopify 運費名稱、出貨時效與付款文字的單一來源是 `src/domain/shippingMethods.ts`；label 必須等於 Shopify 運費名稱（建立結帳時依名稱預選，ShipAny 規則、Shipy、Flow 也用完整名稱比對）。正式運費可由 `site_settings`（`default_shipping_fee`、`sf_home_shipping_fee`、`pickup_shipping_fee`、`free_shipping_threshold`、`pickup_free_shipping_threshold`）覆寫。
 - 付款：信用卡（Visa、Mastercard、JCB）、LINE Pay（2026-11-18 開通，TapPay 商家 `charlieliu0809_00001`、MGID 備援收單、Shopify Line Pay 供應商啟用）、ATM 轉帳（TapPay）、貨到付款。ATM 是比照 LUCISSI 的唯一例外：2026-11-17 店主先選停用，同日改為保留，因此網站文字加回 ATM、`verify:content` 不再封鎖「ATM 轉帳」。Shopify TapPay 卡別只開 Visa、Mastercard、JCB（2026-11-18 關掉 AmEx、銀聯，與網站文字一致）。超商取貨的顧客文字不寫承運服務名稱，SiteGiant／綠界上線後再決定是否加回。
 - 商品重量（2026-11-18 補上）：Shopify 規格重量是估算值，含商品包裝、不含出貨外箱。一般內褲 40 g；生理褲和安全褲 50 g；運動內衣 100 g；保養品依容量估算。新商品上架時要一起填重量，因為綠界和 ShipAny 運單要用。三個套裝組合的重量欄無法編輯，讀回為 0。完整表格見 `docs/PROJECT_STATUS.md`「商品重量補上」。
 - 拒收停權：Shopify 訂單標籤「拒收」「未取件」累計 2 筆停止購買（`src/domain/purchaseBlock.ts`、`api/_lib/purchase-block.ts`）。CARE 另存訂單 Email，以便建立結帳時擋下；檢查放在訪客 Turnstile 驗證之後，查詢失敗時放行。拒收紀錄依訂單 `updated_at` 排序（`order_refusal_versions`），晚到或重送的舊快照不能新增或移除拒收，也不能觸發取消。Shopify 接受 `orderCancel` 只代表排入背景工作，所以先記 `cancel_pending`；要等訂單 webhook 帶 `cancelled_at` 才記 `cancelled`（不可被改回）。PR #121 Codex 審查意見，2026-11-17。
@@ -244,7 +244,7 @@
 
 ## 營運決策（2026-10-16）
 
-- 全站免運門檻為 NT$1,500（2026-10-17 決定比照 LUCISSI 母站，原為 NT$1,499；migration `20261016195154` 已套用正式 Supabase，Shopify 運費規則與 FREESHIP 已改為 1,500）。程式碼預設值在 `src/domain/shipping.ts`（`DEFAULT_FREE_SHIPPING_THRESHOLD`），但 API 與購物車優先採用 Supabase `site_settings.free_shipping_threshold`；三處（程式碼、Supabase、Shopify 運費規則）必須一起改。
+- 全站免運門檻為 NT$1,500（2026-10-17 決定比照 LUCISSI 母站，原為 NT$1,499；migration `20261016195154` 已套用正式 Supabase，Shopify 運費規則與 FREESHIP 已改為 1,500）。程式碼預設值在 `src/domain/shipping.ts`（`DEFAULT_FREE_SHIPPING_THRESHOLD`），但 API 與購物車優先採用 Supabase `site_settings.free_shipping_threshold`；三處（程式碼、Supabase、Shopify 運費規則）必須一起改。2026-12-05 店主決定免運比照 lucissi.com：宅配維持 NT$1,500，超商取貨改為滿 NT$699（`DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD`、`site_settings.pickup_free_shipping_threshold`、Shopify 三個超商運費的免運條件，同樣三處一起改；頂部公告列用程式預設值，也要一起改）。
 - 未達門檻的基本運費為 NT$146（黑貓宅急便常溫宅配，參照 LUCISSI 網站）。`DEFAULT_SHIPPING_FEE` 只是後備值，顧客看到的是 Supabase `site_settings.default_shipping_fee`；改運費時程式碼、Supabase、Shopify 運費三處一起改。
 - 配送方式比照 LUCISSI（2026-10-17 讀取兩店 Shopify 後台）：兩店都只有台灣「標準」宅配（NT$146、滿 NT$1,500 免運；CARE 標示 3 至 5 個工作天、出貨地點汐止倉庫），沒有超商取貨運費；國際運費存在但國家未加入市場、實際不開放。母站設定檔已列 7-11（黑貓 NT$118）、全家（NT$65）、萊爾富（順豐 NT$82）但皆關閉。CARE 文案只寫黑貓宅急便常溫宅配，`verify:content` 擋超商取貨宣稱；開通超商取貨前須先建立 Shopify 運費與 ShipAny 門市選擇。
 - 付款方式（2026-11-07）：TapPay 信用卡、Tappay ATM、黑貓貨到付款。PayPal、LINE Pay、街口已在 Shopify 停用，等設定完成或審核通過再開。貨到付款流程見 `docs/INVOICE_STANDARD.md`。

@@ -1,5 +1,18 @@
 # 項目狀態
 
+## 免運比照 lucissi.com：超商取貨滿 NT$699、首頁改會員首單免運（2026-12-05，店主說「免運請參考 lucissi.com」）
+
+- 參考：lucissi.com 正式站首頁（同日讀取）——主視覺下方信任列「台灣超商取貨滿 NT$699、宅配滿 NT$1,500 免運」，接著「Member Perk 首單免運」區塊；母站 `LUCISSI_website` 設定 `pickupFreeShippingThreshold: 699`、`freeShippingThreshold: 1500`。店主選擇比照「超商取貨 NT$699 門檻」與「首頁改首單免運區塊」，沒有選信任列。
+- 程式（本 PR，分支 `claude/pickup-free-shipping-699`）：
+  - `src/domain/shipping.ts` 新增 `DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD = 699`；`ShippingMethods` 新增 `pickupFreeShippingThreshold`（不高於宅配門檻）與 `hasPickupFreeTier`、`freeShippingThresholdFor`、`freeShippingRule`、`nextFreeShippingStep`（移植母站 `shipping-display.ts`）。超商門檻可由公開 `site_settings.pickup_free_shipping_threshold` 覆寫。
+  - 主視覺底線連結（`shippingHeadline`）改「台灣超商取貨滿 NT$699、宅配滿 NT$1,500 免運」（超商關閉時維持「台灣宅配單筆滿…」）。頂部公告列改「超商取貨滿 NT$699、宅配滿 NT$1,500 免運」，手機只放「超商取貨滿 NT$699 免運」（公告列不打 API，用程式預設值；超商關閉時要一起改）。原本「全館滿」與「單筆滿」不一致的問題一併解決。
+  - 購物車：預估運費依所選配送方式用對應門檻；進度條先算超商門檻（「再消費 X 即可享超商取貨免運」），達到後改算宅配（「超商取貨已免運；宅配再消費 X 也免運」）；說明列改 `freeShippingRule`。商品頁價格下方運費說明加上超商差額。FAQ 運費答案與 llms.txt 改為兩個門檻。
+  - 首頁免運區塊（`FreeShippingBanner.tsx`）改為「Member Perk／首單免運／LUCISSI 官網會員即可領取」，說明條件（不限金額、限本人首次購物一次、60 天內有效，與 `LucissiMemberPerkCard` 相同），連到 `/promotion` 領取；版型不變。`VITE_PUBLIC_LUCISSI_MEMBER_PERK_ENABLED` 關閉時改顯示滿額免運（兩個門檻）。說明只在「，」「、」後換行。
+  - Migration `supabase/migrations/20261205120000_pickup_free_shipping_threshold.sql`：新增公開設定 `pickup_free_shipping_threshold` = 699，更新 `pickup_shipping_fee` 說明。**尚未套用正式 Supabase。**
+- 驗證（本機）：Vitest 947 項、build、`verify:content` 通過，typecheck 改動檔案沒有新錯誤。本機 1440、390 截圖：公告列、首單免運區塊（手機說明不再單字一行）、關閉權益時的滿額免運區塊正確、無水平捲動。本機讀到的超商取貨開關為關閉，所以本機主視覺連結仍是宅配單一門檻；超商開啟時的文字由單元測試確認。
+- **未完成（須店主同意後與合併同時做）**：Shopify `gh2xgs-zf` 一般設定檔 Domestic 的「7-11取貨」「全家取貨」「萊爾富取貨」免運條件 1,500 → 699（黑貓宅配、順豐宅配維持 1,500）；正式 Supabase 套用上面的 migration；Shopify 運送政策頁的免運文字；FREESHIP（滿 1,500 免運折扣碼）不變。三處沒有一起改之前不可合併，否則網站寫 699、結帳仍收超商運費。
+- 上一節 PR #250（免運區塊放進頁面寬度、照片改右）已於同日合併為 `9ff829f`，Vercel 部署成功後正式站 1440、820、390 截圖確認版型、照片已載入、無水平捲動。
+
 ## 首頁主視覺改版與免運區塊（2026-12-04，店主說「也加上免運 banner」、「home page banner 請參考 lucissi 現在的 banner 重新設計」）
 
 - 參考：LUCISSI 母站正式站首頁（同日開啟確認）與 LUCISSI_website `origin/main` 的 `HomeHero.tsx`、`MemberPerkBanner.tsx`（12/02 改為參考 victoriassecret.com/tw 的版型）。
@@ -13,7 +26,7 @@
 - 正式站（PR #247 合併為 `9fb44d3`，Vercel 部署成功後，同日檢查 lucissicare.com）：首頁 HTML 預載 `/images/lucissi-v5/home-welcome-split.webp`，圖片回應 200、webp、39 KB；無頭 Chrome 以 1440 與 390（行動裝置模擬）寬度截圖，主視覺與免運區塊版型正確、無水平捲動。正式站設定已開啟超商取貨，所以主視覺底線連結顯示「台灣宅配・超商取貨，單筆滿 NT$1,500 免運」，免運區塊顯示「宅配與超商取貨皆適用」。首頁 LCP 仍未量測。
 - 正式站發現：1440 寬度主視覺說明最後的「天。」單獨一行。後續 PR 把說明拆成「LUCISSI 的日常照護系列：」「私密保養、舒適內搭，」「與生理期的每一天。」三段，各段不拆開，只在「：」「，」後換行；本機 1440、820、390 截圖都是兩行、詞語不被拆開。
 - 色塊改色（同日店主說「這個 banner 顏色需要完全融合到網頁，不要看起來很突兀」）：主視覺色塊由酒紅 `bg-brand` 改為頁面底色 `bg-ivory`（照片右緣取樣約 #f9f9f6，與 #f7f6f3 幾乎相同，桌機照片與色塊接成一片）；免運區塊色塊改為 `bg-blush`（#ece8e2，與桌機頁首同色）。標題改酒紅 `text-brand`、英文小標改 `text-mauve`（金色在淺底對比不足；mauve 在 ivory 約 3.6:1，屬大字）、說明改 `text-gray-500`、按鈕改白底細框、底線連結改酒紅。頂部公告列與手機底部搜尋鈕仍是酒紅，未改。本機 1440、820、390 截圖確認。PR #248 合併為 `ffa7a59`、Vercel 部署成功後，正式站 1440、390 截圖確認新配色與兩行說明已生效、無水平捲動。
-- 兩區分開（同日店主問「為什麼看起來兩個 banner 黏在一起」：兩區都滿版、中間沒有留白，桌機兩張照片都在左邊上下相接，改色後兩個淺色塊也只差一點色差）：免運區塊改放在頁面寬度內（`max-w-7xl px-6`，與下方 PillarSection 對齊），上下留白（手機 40px、桌機 64px），桌機高度改 `min(60vh,480px)`；桌機與平板照片改到右邊（`md:order-last`），與主視覺左右相反；手機仍是照片在上、色塊在下，左右各留 24px。主視覺未改。本機 1440、820、390 截圖確認，正式站待合併部署後確認。
+- 兩區分開（同日店主問「為什麼看起來兩個 banner 黏在一起」：兩區都滿版、中間沒有留白，桌機兩張照片都在左邊上下相接，改色後兩個淺色塊也只差一點色差）：免運區塊改放在頁面寬度內（`max-w-7xl px-6`，與下方 PillarSection 對齊），上下留白（手機 40px、桌機 64px），桌機高度改 `min(60vh,480px)`；桌機與平板照片改到右邊（`md:order-last`），與主視覺左右相反；手機仍是照片在上、色塊在下，左右各留 24px。主視覺未改。本機 1440、820、390 截圖確認；PR #250 合併為 `9ff829f` 後正式站同樣確認。
 - 未處理：手機主視覺標題「貼近身體的日常照護」與下一區（PillarSection）標題「貼近身體的，日常照護」幾乎重複；頂部公告列「全館滿」與新區塊「單筆滿」用語不一致。
 
 ## 內褲「純棉」改「棉質」、860／861 改中腰（2026-12-04，店主確認清單後說「好，寫入」）

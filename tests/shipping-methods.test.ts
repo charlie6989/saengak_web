@@ -3,6 +3,10 @@ import {
   PICKUP_RATE_LABELS,
   cheapestHomeFee,
   chooseDeliveryOption,
+  freeShippingRule,
+  freeShippingThresholdFor,
+  hasPickupFreeTier,
+  nextFreeShippingStep,
   resolveShippingMethods,
   shippingFeeSummary,
   shippingHeadline,
@@ -23,8 +27,36 @@ describe('shipping methods aligned with LUCISSI', () => {
     expect(shippingFeeSummary(methods)).toBe('黑貓宅配 NT$146、順豐宅配 NT$130、7-11取貨 NT$69、全家取貨 NT$69、萊爾富取貨 NT$69');
     expect(PICKUP_RATE_LABELS).toEqual(['7-11取貨', '全家取貨', '萊爾富取貨']);
     expect(methods.freeShippingThreshold).toBe(1500);
-    expect(shippingHeadline(methods)).toBe('台灣宅配・超商取貨，單筆滿 NT$1,500 免運');
+    expect(methods.pickupFreeShippingThreshold).toBe(699);
+    expect(shippingHeadline(methods)).toBe('台灣超商取貨滿 NT$699、宅配滿 NT$1,500 免運');
     expect(methods.pickupMethods.find((m) => m.carrier === 'hilife')?.sizeNote).toContain('5 公斤以下');
+  });
+
+  it('ships pickup free from NT$699 and home delivery from NT$1,500, like lucissi.com', () => {
+    const methods = resolveShippingMethods({ pickupEnabled: true });
+    expect(hasPickupFreeTier(methods)).toBe(true);
+    expect(freeShippingRule(methods)).toBe('超商取貨單筆滿 NT$699、宅配單筆滿 NT$1,500 免運');
+    expect(freeShippingThresholdFor(methods, true)).toBe(699);
+    expect(freeShippingThresholdFor(methods, false)).toBe(1500);
+    expect(nextFreeShippingStep(400, methods)).toEqual({ tier: 'pickup', threshold: 699, remaining: 299, percent: 57 });
+    expect(nextFreeShippingStep(699, methods)).toMatchObject({ tier: 'home', threshold: 1500, remaining: 801 });
+    expect(nextFreeShippingStep(1500, methods)).toMatchObject({ tier: 'all', remaining: 0, percent: 100 });
+  });
+
+  it('falls back to one threshold when pickup is off, and never lets pickup exceed home delivery', () => {
+    const homeOnly = resolveShippingMethods({ pickupEnabled: false });
+    expect(hasPickupFreeTier(homeOnly)).toBe(false);
+    expect(freeShippingRule(homeOnly)).toBe('單筆滿 NT$1,500 免運');
+    expect(shippingHeadline(homeOnly)).toBe('台灣宅配單筆滿 NT$1,500 免運');
+    expect(freeShippingThresholdFor(homeOnly, true)).toBe(1500);
+    expect(nextFreeShippingStep(400, homeOnly)).toMatchObject({ tier: 'home', remaining: 1100 });
+
+    expect(resolveShippingMethods({ pickupEnabled: true, freeShippingThreshold: 600 }).pickupFreeShippingThreshold).toBe(600);
+    expect(resolveShippingMethods({ pickupEnabled: true, pickupFreeShippingThreshold: 2000 }).pickupFreeShippingThreshold).toBe(1500);
+    expect(resolveShippingMethods({ pickupEnabled: true, pickupFreeShippingThreshold: 800 }).pickupFreeShippingThreshold).toBe(800);
+    expect(resolveShippingMethods({ pickupEnabled: true, pickupFreeShippingThreshold: Number.NaN }).pickupFreeShippingThreshold).toBe(699);
+    const same = resolveShippingMethods({ pickupEnabled: true, pickupFreeShippingThreshold: 1500 });
+    expect(shippingHeadline(same)).toBe('台灣宅配・超商取貨，單筆滿 NT$1,500 免運');
   });
 
   it('defaults to the cheapest home courier and lets site settings override fees', () => {

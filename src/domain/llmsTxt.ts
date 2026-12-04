@@ -11,7 +11,7 @@ import { publicArticleSet } from '../content/curatedArticles.js';
 import { siteContent } from '../content/site.js';
 import { seoForLocation } from '../lib/seo.js';
 import { normalizeLegacyStorefrontCopy } from './storefrontCopy.js';
-import { formatTwd, resolveShippingMethods, shippingFeeSummary } from './shippingMethods.js';
+import { formatTwd, freeShippingRule, resolveShippingMethods, shippingFeeSummary } from './shippingMethods.js';
 import type { SitemapProduct } from './sitemap.js';
 import { CATEGORY_PATHS } from './sitemap.js';
 
@@ -89,7 +89,7 @@ export function renderLlmsTxt(products: SitemapProduct[], articles: LlmsArticle[
     '',
     '## 購物說明',
     '',
-    `- 運費：${shippingFeeSummary(shipping)}；單筆商品金額滿 ${formatTwd(shipping.freeShippingThreshold)} 免運。`,
+    `- 運費：${shippingFeeSummary(shipping)}；${freeShippingRule(shipping)}。`,
     pageLine('/faq'),
     pageLine('/return-policy'),
     pageLine('/customer-service'),
