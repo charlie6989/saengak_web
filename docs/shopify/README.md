@@ -9,6 +9,7 @@
 | `size-charts.json` | 16 件內著與內衣的 `custom.size_chart`：母 SKU、NAS 原廠尺寸圖路徑、轉寫備註與更正紀錄（#19 XL 80C → 85C）。 |
 | `categories-2026-10-19.json` | 26 件商品的 Shopify 標準分類與選擇理由。 |
 | `seo-2026-10-19.json` | 17 件補寫的 SEO 標題與說明，以及撰寫原則。 |
+| `bundles-pouch-2026-12-04.json` | 3 個組合包描述、規格、使用方式與收納包產品特點、規格的寫入前後值（2026-12-04）。 |
 | `medion-2026-10-19.json` | MEDION 凝膠依原廠盒與 Lactomedi（同產品美國版）資料改寫的全部欄位、來源與決定。 |
 
 相關素材與紀錄：
