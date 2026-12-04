@@ -1,5 +1,7 @@
 # LUCISSI ↔ LUCISSI CARE 會員資格互認（第 1 階段）
 
+> 2026-12-05 起兩站的首單免運都開放給各自所有新會員，不再互相確認會員資格（見下方步驟 4）。本文件保留作為 API 契約紀錄。
+
 2026-10-17 使用者決定：兩站會員互通先做「同一個已驗證 Email、權益互認」，權益為**雙向首單免運**；互認對象只限 lucissi.com 官網會員（蝦皮買家不含）。兩站同屬拜悠衣品有限公司（統一編號 90014835）。母站程式庫為 `~/Documents/GitHub/LUCISSI_website`，兩邊必須實作完全相同的契約。
 
 ## 伺服器對伺服器 API
@@ -32,7 +34,7 @@ X-Partner-Signature: hex(HMAC-SHA256(PARTNER_MEMBER_SECRET, `${timestamp}.${rawB
 1. 會員登入且 Email 已驗證；伺服器端 `LUCISSI_MEMBER_PERK_ENABLED=true`。
 2. 已有 `issued`／`used`／`expired` 紀錄 → 回傳原本的代碼與狀態。2 分鐘內的 `pending` → 回應「建立中」；逾時的 `pending` 清除重來。
 3. 先以會員身分同步呼叫 `claim_guest_orders()` 認領同 Email 的訪客訂單，再檢查付款完成的訂單（`payment_status` paid／partially_refunded，或 `status` paid／shipped／completed）；有就不符合（首單限定）。
-4. 向母站確認同一 Email 是 LUCISSI 會員。
+4. ~~向母站確認同一 Email 是 LUCISSI 會員。~~ 2026-12-05 店主比照 lucissi.com（母站 2026-12-04 已拿掉 CARE 會員條件）開放所有新會員，已移除此步驟；`checkLucissiMembership` 與 `/api/partner/member-status` 保留未刪，但領取流程不再呼叫，母站也不再呼叫 CARE。
 5. 寫入 `pending`（`user_id` 為主鍵，擋住同時重複領取），以 `discountCodeFreeShippingCreate` 建立**這位會員專屬**的 Shopify 免運折扣：名稱「LUCISSI 會員首單免運｜代碼」、單一代碼（`LC` 開頭 10 碼）、總使用 1 次、每位顧客 1 次、60 天到期、預設綁定該 Email 的 Shopify 顧客（找不到就建立）。建立是同步的，成功後才改為 `issued`；失敗刪除 `pending`。
 6. 會員在購物車的「輸入折扣代碼」貼上使用。
 

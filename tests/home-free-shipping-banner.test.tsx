@@ -34,14 +34,15 @@ describe('home hero (LUCISSI-style split banner)', () => {
 });
 
 describe('home free-shipping banner', () => {
-  it('shows the LUCISSI member first-order perk like lucissi.com when the perk is on', () => {
+  it('shows the new-member first-order perk like lucissi.com when the perk is on', () => {
     const html = render(<FreeShippingBannerView methods={resolveShippingMethods({ pickupEnabled: true })} memberPerk />);
     expect(html).toContain('Member Perk</p>');
     expect(html).toContain('首單免運</h2>');
-    expect(html).toContain('LUCISSI 官網會員即可領取');
+    expect(html).toContain('加入會員即可領取');
+    expect(html).not.toContain('LUCISSI 官網會員');
     expect(html).toContain('<span class="inline-block">限本人首次購物使用一次，</span><span class="inline-block">60 天內有效</span>');
     expect(html).toContain('href="/promotion"');
-    expect(html).toContain('登入領取代碼');
+    expect(html).toContain('註冊／登入領取代碼');
   });
 
   it('falls back to the free-shipping thresholds when the perk is off', () => {

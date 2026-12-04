@@ -20,14 +20,14 @@ interface BannerCopy {
 
 /**
  * 會員首單免運（店主 2026-12-05：免運比照 lucissi.com，首頁放母站同樣的「Member Perk 首單免運」區塊）。
- * CARE 的權益只給 LUCISSI 官網會員，條件與 LucissiMemberPerkCard 相同；領取卡片在 /promotion。
+ * 在 CARE 尚無付款訂單的會員都能領（店主 2026-12-05 比照母站開放所有新會員），條件與 LucissiMemberPerkCard 相同；領取卡片在 /promotion。
  */
 const MEMBER_PERK_COPY: BannerCopy = {
   eyebrow: 'Member Perk',
   title: '首單免運',
-  lead: 'LUCISSI 官網會員即可領取',
-  notes: ['用同一個 Email 登入，領取一組首單免運代碼', '不限金額、限本人首次購物使用一次，60 天內有效'],
-  cta: { label: '登入領取代碼', to: '/promotion' },
+  lead: '加入會員即可領取',
+  notes: ['登入後領取專屬免運代碼', '不限金額、限本人首次購物使用一次，60 天內有效'],
+  cta: { label: '註冊／登入領取代碼', to: '/promotion' },
 };
 
 /** 會員首單免運關閉時改顯示滿額免運（門檻與配送方式讀 site_settings）。 */

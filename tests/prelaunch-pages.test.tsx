@@ -58,7 +58,6 @@ describe('parent site link', () => {
   it('goes through the one constant everywhere it is rendered', () => {
     for (const path of [
       'src/components/feature/Footer.tsx',
-      'src/components/feature/LucissiMemberPerkCard.tsx',
       'src/pages/home/components/FromLucissiSection.tsx',
     ]) {
       const code = source(path);

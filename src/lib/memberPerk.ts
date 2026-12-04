@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 
-/** LUCISSI 會員首單免運（會員互通第 1 階段）。正式環境設定完成前以旗標隱藏。 */
+/** 會員首單免運（在 CARE 尚無付款訂單的會員都能領，店主 2026-12-05 開放）。以旗標控制是否顯示。 */
 export const LUCISSI_MEMBER_PERK_ENABLED = import.meta.env.VITE_PUBLIC_LUCISSI_MEMBER_PERK_ENABLED === 'true';
 
 export interface MemberPerk {

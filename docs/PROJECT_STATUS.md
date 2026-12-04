@@ -1,5 +1,13 @@
 # 項目狀態
 
+## 會員首單免運開放所有新會員（2026-12-05，店主問「我們現在是和 Lucissi 一樣嗎 新會員免運費」後說「好，改成所有新會員都能領」，分支 `claude/member-perk-all-new-members`）
+
+- 比對（同日讀兩站程式）：lucissi.com 2026-12-04（母站 `70d25a0`）起，Email 已驗證、在 LUCISSI 尚無付款訂單的會員都能領首單免運；CARE 原本還要求母站確認是 LUCISSI 會員（`NOT_LUCISSI_MEMBER`），CARE 新會員看得到區塊卻領不到。
+- 程式：`api/promotions/lucissi-member-perk.ts` 移除 `checkLucissiMembership`，條件改為已登入、Email 已驗證、在 CARE 沒有付款訂單（仍先認領同 Email 訪客訂單）。Shopify 折扣名稱前綴「LUCISSI 會員首單免運」、`LC` 代碼格式、60 天、限用一次、綁定本人與 webhook 結算都不變，已發出的代碼照常結算。`checkLucissiMembership` 與 `/api/partner/member-status` 保留未刪。
+- 文案：領取卡片（優惠頁、會員中心）改「MEMBER PERK／會員首單免運／還沒在 LUCISSI CARE 下過單？…」、按鈕「領取免運代碼」、未登入「註冊／登入後領取」、底部「需先完成 Email 驗證。兩站會員帳號與訂單各自獨立」；首頁區塊改「加入會員即可領取／登入後領取專屬免運代碼／註冊／登入領取代碼」；購物車輸入到領券處的提示改「這是會員首單免運專屬代碼」。隱私權政策「與 LUCISSI 的會員資格互認」改為「與 LUCISSI 官網的關係」（不再向官網查詢會員資格），最後更新改 2026年12月5日。
+- 驗證（本機）：Vitest 951 項、`npm run typecheck`、build、`verify:content` 通過；新增測試確認領取流程不呼叫母站、有付款訂單回 `NOT_FIRST_ORDER`。本機預覽（旗標開啟、未接 Supabase）1440／375：首頁區塊、優惠頁卡片、隱私權段落文字正確，無水平捲動。
+- 未驗證：正式站以非 LUCISSI 會員的新帳號實際領取（需真實登入）。
+
 ## 免運功能測試與文案完善（2026-12-05，店主說「請協助測試還有完善整個功能 包含文案」，分支 `claude/free-shipping-polish`，PR #260）
 
 - 真實結帳頁（正式 Shopify，公開 Storefront 憑證建立測試購物車後開 `checkoutUrl`，未填 Email、未下單）：超商地址 NT$698 只顯示「7-11取貨 NT$69」；NT$699 只顯示「7-11取貨 免費」、總計 NT$699；宅配地址 NT$1,499 顯示順豐宅配 NT$130、黑貓宅配 NT$146，不顯示超商運費。Shipy 隱藏規則與兩個門檻都正確。
