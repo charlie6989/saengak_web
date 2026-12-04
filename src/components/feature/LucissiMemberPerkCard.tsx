@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { LUCISSI_PUBLIC_URL } from '../../content/carePillars';
 import { LUCISSI_MEMBER_PERK_ENABLED, claimLucissiMemberPerk, fetchMyMemberPerk, visibleMemberPerk, type MemberPerk } from '../../lib/memberPerk';
 
-/** LUCISSI 會員首單免運：確認母站會員資格後，發給一組只屬於自己的免運代碼。 */
+/** 會員首單免運：在 CARE 尚無付款訂單的會員可領一組只屬於自己的免運代碼（店主 2026-12-05 比照 lucissi.com 開放所有新會員）。 */
 export default function LucissiMemberPerkCard({ className = '' }: { className?: string }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -56,10 +55,10 @@ export default function LucissiMemberPerkCard({ className = '' }: { className?: 
 
   return (
     <section aria-labelledby="lucissi-member-perk-title" className={`border border-gray-200 bg-white p-6 sm:p-8 ${className}`}>
-      <p className="mb-2 text-xs font-medium tracking-[0.18em] text-brand">FROM LUCISSI</p>
-      <h2 id="lucissi-member-perk-title" className="mb-2 text-xl font-semibold text-brand sm:text-2xl">LUCISSI 會員首單免運</h2>
+      <p className="mb-2 text-xs font-medium tracking-[0.18em] text-brand">MEMBER PERK</p>
+      <h2 id="lucissi-member-perk-title" className="mb-2 text-xl font-semibold text-brand sm:text-2xl">會員首單免運</h2>
       <p className="mb-5 max-w-2xl text-sm leading-6 text-gray-600">
-        已是 LUCISSI 官網會員？用同一個 Email 登入 LUCISSI CARE，確認會員資格後即可領取一組首單免運代碼：不限金額、只限本人首次購物使用一次，60 天內有效。
+        還沒在 LUCISSI CARE 下過單？領取一組本帳號專屬的首單免運代碼，結帳時在購物車輸入即可免運：不限金額、只限本人首次購物使用一次，60 天內有效。
       </p>
 
       {perk && user ? (
@@ -84,23 +83,15 @@ export default function LucissiMemberPerkCard({ className = '' }: { className?: 
             disabled={busy}
             className="self-start bg-brand px-6 py-3 text-sm font-semibold text-white disabled:opacity-60"
           >
-            {busy ? '確認中…' : '確認 LUCISSI 會員資格並領取'}
+            {busy ? '領取中…' : '領取免運代碼'}
           </button>
           {message && <p role="status" className="text-sm text-gray-600">{message}</p>}
         </div>
       ) : (
-        <Link to="/login" className="inline-flex bg-brand px-6 py-3 text-sm font-semibold text-white">登入後領取</Link>
+        <Link to="/login" className="inline-flex bg-brand px-6 py-3 text-sm font-semibold text-white">註冊／登入後領取</Link>
       )}
 
-      <p className="mt-5 text-xs leading-5 text-gray-500">
-        我們只會向 LUCISSI 確認這個 Email 是否為已驗證的會員，不交換地址或訂單資料。
-        {LUCISSI_PUBLIC_URL && (
-          <>
-            還不是 LUCISSI 會員？
-            <a href={LUCISSI_PUBLIC_URL} target="_blank" rel="noopener" className="ml-1 border-b border-gray-400 text-gray-600">前往 LUCISSI</a>
-          </>
-        )}
-      </p>
+      <p className="mt-5 text-xs leading-5 text-gray-500">需先完成 Email 驗證。LUCISSI CARE 與 LUCISSI 官網的會員帳號與訂單各自獨立。</p>
     </section>
   );
 }

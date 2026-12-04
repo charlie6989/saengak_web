@@ -1,16 +1,16 @@
 import { createClient } from '@supabase/supabase-js';
 import { isOriginAllowed, jsonResponse } from '../_lib/security.js';
 import { getSupabaseAdminClient } from '../_lib/supabase-admin.js';
-import { checkLucissiMembership } from '../_lib/partner-member.js';
 import { generatePerkCode } from '../_lib/member-perk-code.js';
 import { createMemberPerkDiscount } from '../_lib/member-perk.js';
 
 /**
- * LUCISSI 會員在 LUCISSI CARE 的首單免運（會員互通第 1 階段）。
+ * LUCISSI CARE 會員首單免運（原為 LUCISSI 會員專屬；店主 2026-12-05 比照 lucissi.com 開放所有新會員）。
  *
- * 條件：已登入且 Email 已驗證、在 CARE 沒有已付款訂單（含先認領同 Email 的訪客訂單）、
- * 母站確認同一 Email 是 LUCISSI 會員。符合時建立這位會員專屬的 Shopify 免運折扣
+ * 條件：已登入且 Email 已驗證、在 CARE 沒有已付款訂單（含先認領同 Email 的訪客訂單）。
+ * 不再向 LUCISSI 母站確認會員資格。符合時建立這位會員專屬的 Shopify 免運折扣
  * （單一代碼、總使用 1 次、綁定本人、60 天到期），紀錄在 public.partner_member_perks。
+ * 折扣名稱前綴與代碼格式不變，已發出的代碼照常結算。
  *
  * 狀態：pending（建立中）→ issued（可使用）→ used／expired（首單未使用即停用）。
  */
@@ -108,14 +108,6 @@ export async function POST(request: Request): Promise<Response> {
     return jsonResponse({ success: false, code: 'NOT_FIRST_ORDER', message: '此禮遇限首次在 LUCISSI CARE 購物使用' }, { status: 409, headers });
   }
 
-  const membership = await checkLucissiMembership(email);
-  if (membership === 'unavailable') {
-    return jsonResponse({ success: false, code: 'PARTNER_UNAVAILABLE', message: '暫時無法確認 LUCISSI 會員資格，請稍後再試' }, { status: 503, headers });
-  }
-  if (membership === 'not_member') {
-    return jsonResponse({ success: false, code: 'NOT_LUCISSI_MEMBER', message: '查無以此 Email 註冊並完成驗證的 LUCISSI 會員' }, { status: 403, headers });
-  }
-
   // 先寫入 pending（user_id 為主鍵，擋住同時重複領取），Shopify 建好才改為 issued
   const couponCode = generatePerkCode();
   const { error: insertError } = await adminClient
@@ -149,7 +141,7 @@ export async function POST(request: Request): Promise<Response> {
   return jsonResponse({
     success: true,
     perk: issued,
-    message: 'LUCISSI 會員首單免運已領取，結帳時在購物車輸入代碼即可使用',
+    message: '會員首單免運已領取，結帳時在購物車輸入代碼即可使用',
   }, { status: 200, headers });
 }
 

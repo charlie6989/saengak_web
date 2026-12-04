@@ -111,7 +111,7 @@ export async function POST(request: Request): Promise<Response> {
     if (isMemberPerkCode(code)) {
       return jsonResponse({
         success: false,
-        message: '這是 LUCISSI 會員專屬代碼，請直接在購物車輸入使用',
+        message: '這是會員首單免運專屬代碼，請直接在購物車輸入使用',
         code: 'PERK_CODE_NOT_CLAIMABLE',
       }, { status: 400, headers: corsHeaders });
     }

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -185,8 +186,8 @@ describe('POST /api/promotions/lucissi-member-perk', () => {
     const { client, calls } = perkAdminClient({});
     mocks.getSupabaseAdminClient.mockReturnValue(client);
     mocks.getShopifyAdminAccessToken.mockResolvedValue('admin-token');
+    // 不再向 LUCISSI 確認會員資格：第一個請求就是 Shopify
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ isMember: true })))
       .mockResolvedValueOnce(shopifyOk({ customers: { nodes: [{ id: 'gid://shopify/Customer/9' }] } }))
       .mockResolvedValueOnce(shopifyOk({ discountCodeFreeShippingCreate: { codeDiscountNode: { id: 'gid://shopify/DiscountCodeNode/77' }, userErrors: [] } }));
     vi.stubGlobal('fetch', fetchMock);
@@ -199,7 +200,8 @@ describe('POST /api/promotions/lucissi-member-perk', () => {
     expect(body.perk.status).toBe('issued');
     expect(body.perk.coupon_code).toMatch(/^LC[A-Z2-9]{10}$/);
 
-    const input = JSON.parse(fetchMock.mock.calls[2][1].body).variables.input;
+    expect(fetchMock.mock.calls.every(([url]) => !String(url).includes('member-status'))).toBe(true);
+    const input = JSON.parse(fetchMock.mock.calls[1][1].body).variables.input;
     // Shopify rejects appliesOnOneTimePurchase/appliesOnSubscription on shops without subscriptions
     expect(input).not.toHaveProperty('appliesOnOneTimePurchase');
     expect(input).not.toHaveProperty('appliesOnSubscription');
@@ -224,22 +226,23 @@ describe('POST /api/promotions/lucissi-member-perk', () => {
   it('treats a concurrent insert as in progress instead of returning its code', async () => {
     signedInAs(member);
     mocks.getSupabaseAdminClient.mockReturnValue(perkAdminClient({ insertError: { code: '23505' } }).client);
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ isMember: true }))));
     const response = await claimPerk(perkRequest());
     expect(response.status).toBe(409);
     expect(((await response.json()) as any).code).toBe('PERK_IN_PROGRESS');
   });
 
-  it('refuses members with a paid order, non-members, unverified emails and failed guest claims', async () => {
+  it('lets any verified member without a paid order claim, without asking LUCISSI', () => {
+    // 店主 2026-12-05：比照 lucissi.com 開放所有新會員，不再檢查 LUCISSI 會員資格
+    const source = readFileSync('api/promotions/lucissi-member-perk.ts', 'utf8');
+    expect(source).not.toMatch(/checkLucissiMembership|NOT_LUCISSI_MEMBER|PARTNER_UNAVAILABLE/);
+  });
+
+  it('refuses members with a paid order, unverified emails and failed guest claims', async () => {
     signedInAs(member);
     mocks.getSupabaseAdminClient.mockReturnValue(perkAdminClient({ paidOrders: [{ id: 'o1' }] }).client);
-    expect((await claimPerk(perkRequest())).status).toBe(409);
-
-    mocks.getSupabaseAdminClient.mockReturnValue(perkAdminClient({}).client);
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ isMember: false }))));
-    const notMember = await claimPerk(perkRequest());
-    expect(notMember.status).toBe(403);
-    expect(((await notMember.json()) as any).code).toBe('NOT_LUCISSI_MEMBER');
+    const paid = await claimPerk(perkRequest());
+    expect(paid.status).toBe(409);
+    expect(((await paid.json()) as any).code).toBe('NOT_FIRST_ORDER');
 
     signedInAs(member, { message: 'boom' });
     expect((await claimPerk(perkRequest())).status).toBe(503);
@@ -254,7 +257,6 @@ describe('POST /api/promotions/lucissi-member-perk', () => {
     mocks.getSupabaseAdminClient.mockReturnValue(client);
     mocks.getShopifyAdminAccessToken.mockResolvedValue('admin-token');
     vi.stubGlobal('fetch', vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ isMember: true })))
       .mockResolvedValueOnce(shopifyOk({ customers: { nodes: [{ id: 'gid://shopify/Customer/9' }] } }))
       .mockResolvedValueOnce(shopifyOk({ discountCodeFreeShippingCreate: { codeDiscountNode: null, userErrors: [{ message: 'denied' }] } })));
     const response = await claimPerk(perkRequest());
