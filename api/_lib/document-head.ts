@@ -2,6 +2,8 @@ import { hasTestProductMarker } from '../../src/domain/testProducts.js';
 import { hasPublicArticleTag } from '../../src/domain/storefrontCopy.js';
 import { summarizeText, type RobotsDirective } from '../../src/lib/seo.js';
 import type { ArticleSeoSource, Crumb, JsonLd, ProductSeoSource } from '../../src/lib/structuredData.js';
+import { resolveDisplayVendor } from '../../src/lib/brandOwnership.js';
+import { productSpecSection, type SpecProduct } from '../../src/domain/productSpecs.js';
 import { productFallbackBlocks, type FallbackBlock, type ProductDetails } from './crawler-content.js';
 
 /**
@@ -211,7 +213,8 @@ const PRODUCT_FIELDS = `id title handle description vendor productType tags avai
   highlights: metafield(namespace: "custom", key: "highlights") { value }
   lifestyleShowcase: metafield(namespace: "custom", key: "lifestyle_showcase") { value }
   craftDetails: metafield(namespace: "custom", key: "craft_details") { value }
-  careInstructions: metafield(namespace: "custom", key: "care_instructions") { value }`;
+  careInstructions: metafield(namespace: "custom", key: "care_instructions") { value }
+  careSpecs: metafield(namespace: "custom", key: "care_specs") { value }`;
 
 export interface ProductSeoRecord extends ProductSeoSource {
   numericId: string;
@@ -275,6 +278,20 @@ export function productDetails(node: GraphRecord): ProductDetails {
       .map(({ kind, title, description }) => ({ kind: kind === 'feature' ? 'feature' as const : 'usage' as const, title, description })),
     crafts: cardList(metafieldValue(node.craftDetails)).map(({ title, description }) => ({ title, description })),
     careInstructions: textList(metafieldValue(node.careInstructions)),
+    specs: productSpecSection(specProduct(node), careSpecFields(node)),
+  };
+}
+
+/** 與商品頁傳給 ShopifyDescriptionViewer 的類別、標籤與品牌相同。 */
+function specProduct(node: GraphRecord): SpecProduct {
+  const productName = text(node.title);
+  const productType = text(node.productType);
+  const tags = strings(node.tags);
+  return {
+    productName,
+    category: productType || tags[0] || '女性護理',
+    tags,
+    vendor: resolveDisplayVendor({ productType, name: productName, vendor: text(node.vendor) }),
   };
 }
 

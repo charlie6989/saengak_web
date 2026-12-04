@@ -1,10 +1,20 @@
 # 項目狀態
 
+## AI 爬蟲規格與密封護理品退貨結構化資料（2026-12-04，店主說「好，一起修」）
+
+- 來源：同日 SEO／GEO／Merchant 健檢。AI 爬蟲（GPTBot 等）讀到的商品頁 HTML 沒有 `care_specs`：服飾缺材質、製造國別，保養品缺規格卡（容量、成分）。Search Console 商家資訊有 4 項「缺少 hasMerchantReturnPolicy」，是程式刻意對密封護理品不標退貨政策。
+- 程式（本 PR）：
+  - 新增 `src/domain/productSpecs.ts`，把 `ShopifyDescriptionViewer` 判斷服飾、配件與規格卡欄位的邏輯搬出來共用；商品頁畫面不變。
+  - 伺服器商品查詢加取 `custom.care_specs`，`productFallbackBlocks` 在使用情境之後輸出商品頁同樣的規格區塊（標題與欄位同頁面，只列實際填寫的值）。
+  - 結構化資料：密封護理品改標同一份 7 日免運費退貨政策，加 `itemCondition: NewCondition`。店主 11/07 決定是「拆除衛生密封後不適用 7 日解除權」，未拆封仍可退，所以不標「不接受退貨」。
+- 驗證（本機）：`tests/middleware.test.ts` 加規格備援測試（服飾、保養品、配件、未填）並改退貨政策測試；Vitest 934 項、build 通過。正式站與 Search Console 要合併部署後確認（未驗證）；Search Console 警告要等 Google 重新檢索，可在「商家資訊」按驗證修正。
+- 健檢其他結果（未改）：sitemap 55 個網址正常；2 篇 404 文章（`how-to-choose-seamless-underwear`、`how-we-review-products-and-content`）是 Shopify 讀取失敗時才用的站內備用文章，現行頁面已不連結；4 個商品頁「Google 選了別的標準網址」，原因未確認（Search Console 網址檢查未能開啟）；Merchant Center 後台未查（Chrome 未登入 company@lucissi.com）。
+
 ## 組合包劃線價改標「單買合計」（2026-12-04，店主說「好，改標」）
 
 - 原因：組合包劃線價是組合內單品售價加總（109／129、650／734、769／883），組合從沒以這個價格販售，標「原價」加刪除線不準確。
 - 程式（本 PR）：`src/domain/solutionSection.ts` 新增 `compareAtPriceLabel`（沿用 `isBundleProduct` 判斷）：組合包顯示「單買合計 NT$…」、不加刪除線；單品維持刪除線（商品頁主價格區仍標「原價」）。套用到商品頁主價格區與相關商品、商品卡、首頁組合區、文章側欄、購物車共 6 處。「現省」與折扣百分比不變。開發用的 `/product-preview` 未改。
-- 驗證（本機）：`src/domain/solutionSection.test.ts` 加 2 項；typecheck、Vitest 933 項通過。本機 dev server：全效組商品頁顯示「單買合計 NT$883」無刪除線，首頁三個組合、購物車（養膚組「單買合計 NT$129」）同樣；無新錯誤（`/api/shopify/discounts` 500 為本機原有）。正式站要合併部署後確認（未驗證）。
+- 驗證（本機）：`src/domain/solutionSection.test.ts` 加 2 項；typecheck、Vitest 933 項通過。本機 dev server：全效組商品頁顯示「單買合計 NT$883」無刪除線，首頁三個組合、購物車（養膚組「單買合計 NT$129」）同樣；無新錯誤（`/api/shopify/discounts` 500 為本機原有）。正式站（#240、#241 合併部署後）已確認：全效組商品頁顯示「單買合計」、無刪除線；單品仍為刪除線。
 
 ## 單品劃線價移除（2026-12-04，店主說「好，拿掉」）
 

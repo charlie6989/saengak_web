@@ -456,6 +456,35 @@ describe('product pages', () => {
     expect(bare.html).not.toContain('<section>');
   });
 
+  it('puts the care_specs rows the product page shows into the crawler fallback', async () => {
+    const specs = (value: Record<string, string>) => ({ careSpecs: { value: JSON.stringify(value) } });
+    const sectionOf = async (overrides: Record<string, unknown>) => {
+      const { html } = await render('/product/7819900551235', { product: productNode(overrides) });
+      return html.match(/<div data-seo-fallback[^>]*>[\s\S]*?<section>([\s\S]*?)<\/section>/)?.[1] ?? '';
+    };
+
+    // 服飾：商品頁不顯示規格卡，材質與製造國別列在「基本商品資訊」；其他欄位不列
+    expect(await sectionOf({ title: '雲朵純棉中腰內褲', ...specs({ texture: '棉 95%、彈性纖維 5%', origin: '中國', volume: '1 件' }) })).toBe(
+      '<h2>基本商品資訊 (Product Details)</h2><ul><li>材質 (Material)：棉 95%、彈性纖維 5%</li><li>製造國別 (Origin)：中國</li></ul>',
+    );
+
+    // 保養品：規格卡，順序與商品頁相同
+    expect(await sectionOf({
+      title: 'Saengak 平衡調理私密潔淨慕斯', productType: '女性護理', vendor: 'SAENGAK', tags: [],
+      ...specs({ ingredients: 'Water, Glycerin', volume: '150ml', origin: '韓國' }),
+    })).toBe(
+      '<h2>護理規格與成分參數卡 (Specifications)</h2><ul><li>規格容量／單位 (Volume)：150ml</li><li>製造產地 (Origin)：韓國</li><li>主要成分 (Ingredients)：Water, Glycerin</li></ul>',
+    );
+
+    // 配件：通用商品規格卡，包含商品頁顯示的品牌
+    expect(await sectionOf({ title: '內衣洗衣袋', productType: '生活配件', tags: [], ...specs({ texture: '聚酯纖維網布' }) })).toBe(
+      '<h2>商品規格卡 (Product Specifications)</h2><ul><li>材質／款式 (Material)：聚酯纖維網布</li><li>品牌／來源 (Brand)：LUCISSI</li></ul>',
+    );
+
+    // care_specs 沒填或不是 JSON：不輸出規格
+    expect(await sectionOf({ careSpecs: { value: '{broken' } })).toBe('');
+  });
+
   it('prefers the Shopify SEO title and description, like the product page', async () => {
     const { html } = await render('/product/7819900551235', { product: productNode({ seo: { title: '冰絲三角褲 涼感', description: '中腰冰絲女三角褲。' } }) });
     expect(html).toContain('<title>冰絲三角褲 涼感｜LUCISSI CARE</title>');
@@ -531,19 +560,20 @@ describe('product structured data', () => {
     expect(time.businessDays.dayOfWeek).toEqual(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map((day) => `https://schema.org/${day}`));
   });
 
-  it('claims the 7-day free return only for items that are not sealed personal-care goods', () => {
-    const apparel = buildProductJsonLd(base)!.offers as Offers;
-    expect(apparel.hasMerchantReturnPolicy).toEqual({
+  it('states the 7-day free return; sealed personal-care goods only while still new (unopened)', () => {
+    const policy = {
       '@type': 'MerchantReturnPolicy',
       applicableCountry: 'TW',
       returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
       merchantReturnDays: 7,
       returnFees: 'https://schema.org/FreeReturn',
       returnMethod: 'https://schema.org/ReturnByMail',
-    });
+    };
+    const apparel = buildProductJsonLd(base)!.offers as Offers;
+    expect(apparel.hasMerchantReturnPolicy).toEqual(policy);
     for (const name of ['Saengak 益生菌私密養膚濕巾', 'Saengak 私密舒緩凝膠', '平衡調理私密潔淨慕斯']) {
       const sealed = buildProductJsonLd({ ...base, name, productType: '女性護理' })!;
-      expect((sealed.offers as Offers).hasMerchantReturnPolicy, name).toBeUndefined();
+      expect((sealed.offers as Offers).hasMerchantReturnPolicy, name).toEqual({ ...policy, itemCondition: 'https://schema.org/NewCondition' });
     }
   });
 

@@ -112,6 +112,10 @@ const RETURN_POLICY: JsonLd = {
   returnMethod: 'https://schema.org/ReturnByMail',
 };
 
+// 密封護理品（src/domain/returnPolicy.ts）：未拆除衛生密封時一樣 7 日內可退，拆封後不適用，
+// 所以同一份政策再標明只收全新（未拆封）商品。商品瑕疵另依法處理，不在這份退貨政策內。
+const SEALED_RETURN_POLICY: JsonLd = { ...RETURN_POLICY, itemCondition: 'https://schema.org/NewCondition' };
+
 // 與配送說明一致（src/domain/shippingMethods.ts 的 DISPATCH_PROMISE／TRANSIT_PROMISE）：
 // 1 個工作天內出貨（週末與國定假日不出貨），出貨後一般 1–2 個工作天送達。
 const WORKING_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map((day) => `https://schema.org/${day}`);
@@ -183,7 +187,7 @@ function buildOffers(product: ProductSeoSource, url: string): JsonLd {
     availability,
     itemCondition: 'https://schema.org/NewCondition',
     shippingDetails: shippingDetails(low),
-    ...(isSealedCareProduct(product.name) ? {} : { hasMerchantReturnPolicy: RETURN_POLICY }),
+    hasMerchantReturnPolicy: isSealedCareProduct(product.name) ? SEALED_RETURN_POLICY : RETURN_POLICY,
   };
   if (high > low) {
     return { '@type': 'AggregateOffer', lowPrice: low, highPrice: high, offerCount: prices.length, ...common };
