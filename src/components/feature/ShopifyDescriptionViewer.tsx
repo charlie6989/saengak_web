@@ -8,7 +8,7 @@ import type {
 import { isNonSaengakOwnBrandProduct, resolveDisplayVendor } from '../../lib/brandOwnership';
 import { shopifyImageUrl } from '../../lib/shopifyImage';
 import SizeChartTable from './SizeChartTable';
-import { isApparelProduct, isGenericAccessoryProduct, specCardRows, specCardTitle } from '../../domain/productSpecs';
+import { careInstructionsTitle, isApparelProduct, isGenericAccessoryProduct, specCardRows, specCardTitle } from '../../domain/productSpecs';
 import type { SizeChart } from '../../domain/sizeChart';
 
 export interface ContentSection {
@@ -538,7 +538,7 @@ export default function ShopifyDescriptionViewer({
 
         <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 space-y-4">
           <h4 className="text-base font-bold text-gray-900 border-b border-gray-100 pb-3" style={{ fontFamily: 'Noto Sans TC, sans-serif' }}>
-            {isApparel ? '洗滌與保養說明 (Care Instructions)' : '使用方式與保存注意事項 (Usage & Storage)'}
+            {careInstructionsTitle(specProduct)}
           </h4>
           <div className="space-y-3 text-xs sm:text-sm text-gray-600">
             {careInstructions && careInstructions.length > 0 ? (

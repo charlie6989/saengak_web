@@ -437,7 +437,7 @@ describe('product pages', () => {
       '<h2>產品特色</h2><h3>拉鍊封口</h3><p>以網布袋身容納衣物。</p>',
       '<h3>拉鍊與網布接合處</h3><p>使用前請確認已妥善閉合。</p>',
       '<h2>使用情境</h2><h3>貼身衣物，分袋清洗</h3><p>依衣物洗標選擇洗程。</p><h3>洗後通風晾乾</h3>',
-      '<ul><li>拉上拉鍊。</li><li>懸掛晾乾。</li></ul>',
+      '<h2>使用方式與保存注意事項 (Usage &amp; Storage)</h2><ul><li>拉上拉鍊。</li><li>懸掛晾乾。</li></ul>',
     ].join(''));
     // 商品描述仍在前面，站內連結在後面
     expect(fallback.indexOf('涼感冰絲布料')).toBeLessThan(fallback.indexOf('<section>'));
@@ -479,6 +479,14 @@ describe('product pages', () => {
     // 配件：通用商品規格卡，包含商品頁顯示的品牌
     expect(await sectionOf({ title: '內衣洗衣袋', productType: '生活配件', tags: [], ...specs({ texture: '聚酯纖維網布' }) })).toBe(
       '<h2>商品規格卡 (Product Specifications)</h2><ul><li>材質／款式 (Material)：聚酯纖維網布</li><li>品牌／來源 (Brand)：LUCISSI</li></ul>',
+    );
+
+    // 規格之後的洗滌說明有自己的標題，不會接在規格清單裡
+    expect(await sectionOf({
+      title: '雲朵純棉中腰內褲', ...specs({ texture: '棉 95%' }),
+      careInstructions: { value: JSON.stringify(['冷水手洗。']) },
+    })).toBe(
+      '<h2>基本商品資訊 (Product Details)</h2><ul><li>材質 (Material)：棉 95%</li></ul><h2>洗滌與保養說明 (Care Instructions)</h2><ul><li>冷水手洗。</li></ul>',
     );
 
     // care_specs 沒填或不是 JSON：不輸出規格

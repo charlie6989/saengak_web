@@ -140,6 +140,8 @@ export interface ProductDetails {
   sections: Array<{ kind: 'feature' | 'usage'; title: string; description: string }>;
   crafts: Array<{ title: string; description: string }>;
   careInstructions: string[];
+  /** 使用／洗滌說明的區塊標題，與商品頁相同（依商品類型）；沒有時只列內容。 */
+  careInstructionsTitle?: string;
   /** care_specs 在商品頁顯示的規格（服飾：材質、製造國別；其他商品：規格卡），見 src/domain/productSpecs.ts。 */
   specs?: { title: string; rows: Array<{ label: string; value: string }> };
 }
@@ -148,8 +150,9 @@ const plain = (text: string): FallbackInline[] => [{ text }];
 
 /**
  * 商品詳情 → 爬蟲備援區塊，順序與商品頁相同：副標、產品特點、產品特色、細節卡、使用情境、規格、使用／洗滌說明。
- * 標題只用商品頁對所有商品都一樣的字（產品特點、產品特色、使用情境）；細節卡與說明的區塊標題依商品類型而不同，
- * 這裡不重算，只列內容。規格用商品頁同一個區塊標題（由 productSpecSection 依商品類型決定），每列「欄位：值」。
+ * 標題用商品頁同樣的字：產品特點、產品特色、使用情境；規格與使用／洗滌說明的標題依商品類型而不同，
+ * 由 src/domain/productSpecs.ts 決定（與商品頁共用）。細節卡標題不放，只列內容。規格每列「欄位：值」。
+ * 2026-12-04：說明原本沒有標題，緊接在規格清單後，爬蟲會把使用步驟讀成規格。
  *
  * 2026-12-04：AI 爬蟲（GPTBot 等）原本讀不到材質、產地與成分，回答「這件是什麼材質」時沒有依據。
  *
@@ -186,6 +189,7 @@ export function productFallbackBlocks(details: ProductDetails): FallbackBlock[] 
     heading('h2', details.specs.title);
     list(details.specs.rows.map((row) => `${row.label}：${row.value}`));
   }
+  if (details.careInstructions.length && details.careInstructionsTitle) heading('h2', details.careInstructionsTitle);
   list(details.careInstructions);
   return blocks;
 }
