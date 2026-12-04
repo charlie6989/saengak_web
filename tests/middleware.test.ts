@@ -15,7 +15,7 @@ import { buildProductJsonLd } from '../src/lib/structuredData';
 import { formatShopifyProduct } from '../src/lib/shopify';
 import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../src/domain/shipping';
 import { structuredDataShippingRate } from '../src/domain/structuredDataShipping';
-import { HOME_HERO_PRELOAD_IMAGE, heroImageSrc, heroSlides } from '../src/content/homeHero';
+import { HOME_HERO_PRELOAD_IMAGE, heroImageSrc, homeHero } from '../src/content/homeHero';
 import { buildFaqItems } from '../src/content/faq';
 import { resolveShippingMethods } from '../src/domain/shippingMethods';
 
@@ -294,8 +294,8 @@ describe('server-rendered documents', () => {
     const home = await render('/');
     expect(home.html.split(tag)).toHaveLength(2);
     expect(home.html.indexOf(tag)).toBeLessThan(home.html.indexOf('</head>'));
-    // 主視覺第一張圖與預載的是同一張
-    expect(HOME_HERO_PRELOAD_IMAGE).toBe(heroImageSrc(heroSlides[0].image));
+    // 主視覺照片與預載的是同一張
+    expect(HOME_HERO_PRELOAD_IMAGE).toBe(heroImageSrc(homeHero.image));
     expect(readFileSync(`public${HOME_HERO_PRELOAD_IMAGE}`).length).toBeGreaterThan(0);
 
     // 高優先會與主程式搶 HTTP/2 頻寬，正式部署實測反而變慢

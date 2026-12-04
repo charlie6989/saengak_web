@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import Header from '../../components/feature/Header';
 import Footer from '../../components/feature/Footer';
 import HeroSection from './components/HeroSection';
+import FreeShippingBanner from './components/FreeShippingBanner';
 import ProductSection from './components/ProductSection';
 import BrandSection from './components/BrandSection';
 import SolutionSection from './components/SolutionSection';
@@ -50,6 +51,8 @@ export default function Home() {
 
       <main className="pt-24">
         <HeroSection />
+
+        <FreeShippingBanner />
 
         <PillarSection />
 

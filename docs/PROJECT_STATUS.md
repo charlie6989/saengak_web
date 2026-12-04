@@ -1,5 +1,16 @@
 # 項目狀態
 
+## 首頁主視覺改版與免運區塊（2026-12-04，店主說「也加上免運 banner」、「home page banner 請參考 lucissi 現在的 banner 重新設計」）
+
+- 參考：LUCISSI 母站正式站首頁（同日開啟確認）與 LUCISSI_website `origin/main` 的 `HomeHero.tsx`、`MemberPerkBanner.tsx`（12/02 改為參考 victoriassecret.com/tw 的版型）。
+- 程式（本 PR）：
+  - 主視覺（`src/pages/home/components/HeroSection.tsx`、`src/content/homeHero.ts`）：拿掉三張輪播，改為單張。桌機左半照片、右半品牌色塊（`bg-brand`），上面有英文斜體小標、大字標題 h1「貼近身體的日常照護」、一句說明、6 個白色按鈕（三個照護分類、全部商品、精選商品、優惠活動），最後一行免運底線連結（`shippingHeadline`，連到 `/faq`）。手機照片在上、色塊在下。
+  - 照片：新增 `public/images/lucissi-v5/home-welcome-split.webp`，取原 `home-welcome` 右側 930px（原圖左半是留白，半寬放不下整張）；middleware 首頁預載跟著改成這張。
+  - 免運區塊（`src/pages/home/components/FreeShippingBanner.tsx`，放在主視覺之後）：比照母站會員首單免運區塊，桌機 2/3 照片（`promotion-shipping`）、1/3 品牌色塊，大字「滿額免運」，下方寫「單筆滿 NT$… 即享免運」、適用的配送方式，以及「使用折扣碼時，免運資格以結帳頁計算為準」，連到 `/products`。門檻與配送方式讀 site_settings（`useShippingMethods`），讀到前用程式預設值 1,500。
+  - 字型與色票（`src/index.css`）：Google Fonts 加 Noto Serif TC 400 與 Cormorant Garamond 斜體 400（同母站），新增 `--font-serif`、`--font-display`、`--color-gold`（#d6ba84，在 brand 底上對比約 5:1；ivory 字約 8.8:1）。
+- 文案只用既有門檻與配送規則，沒有新增優惠。頂部公告列仍寫「全館滿」，新區塊寫「單筆滿」（與 FAQ、購物車一致），未改公告列。
+- 驗證（本機）：`tests/home-free-shipping-banner.test.tsx` 4 項（主視覺只有一個 h1、按鈕連結、不再輪播；免運區塊預設門檻、site_settings 門檻與超商取貨文字），`tests/middleware.test.ts` 改用新的主視覺設定；Vitest 943 項、build 通過，typecheck 改動檔案沒有新錯誤。本機 dev server 以 1440、820、390（行動裝置模擬）寬度截圖：標題不斷行、無水平捲動。正式站未驗證；首頁 LCP 改為新裁切的照片，未量測。
+
 ## Search Console 驗證修正與 Merchant Center 現況（2026-12-04，店主說「協助我處理」）
 
 - Search Console「商家資訊」（店主 Chrome，最後更新 12/3）：無效 0、有效 13。兩項警告都按了「驗證修正」，狀態為「Validation started」（04/12/2026）：缺少 `hasMerchantReturnPolicy` 4 項（PR #242 已改）、缺少 `deliveryTime` 3 項（現行頁面已有）。結果要等 Google 重新檢索，未確認。

@@ -1,36 +1,53 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { heroImageSrc, heroSlides } from '../../../content/homeHero';
+import { heroImageSrc, homeHero } from '../../../content/homeHero';
+import { shippingHeadline } from '../../../domain/shippingMethods';
+import { useShippingMethods } from '../../../lib/shippingMethods';
 
+// 首頁主視覺（店主 2026-12-04：參考 LUCISSI 母站現在的 banner，不輪播）。
+// 桌機左半照片、右半整塊品牌色塊：英文斜體小標、大字標題、一句說明、白色分類按鈕、一行免運底線連結。
+// 手機照片在上、色塊在下。平板寬度（768–1023）色塊只有一半寬，標題縮小、按鈕兩欄，避免斷行。
 export default function HeroSection() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-
+  const shipping = useShippingMethods();
   return (
-    <section aria-label="LUCISSI CARE 日常照護主題" aria-roledescription="輪播" className="relative h-[650px] md:h-[640px] overflow-hidden bg-[#F7F6F3]">
-      {heroSlides.map((slide, index) => {
-        // 只有第一張是頁面主標題（h1），其餘輪播標題用 h2，避免首頁出現多個 h1
-        const Heading = index === 0 ? 'h1' : 'h2';
-        return (
-        <div key={slide.image} aria-hidden={index !== currentSlide} inert={index !== currentSlide} className={`absolute inset-0 flex flex-col md:block ${index === currentSlide ? 'opacity-100 z-10' : 'opacity-0'}`}>
-          <div className="h-[330px] shrink-0 md:h-full">
-            <img src={heroImageSrc(slide.image)} alt={slide.alt} width={1920} height={1080} fetchPriority={index === 0 ? 'high' : 'auto'} loading={index === 0 ? 'eager' : 'lazy'} className="h-full w-full object-cover md:object-contain" style={{ objectPosition: slide.position }} />
-          </div>
-          <div className="hidden md:block absolute inset-0 bg-linear-to-r/srgb from-[#F7F6F3] from-35% via-[#F7F6F3]/60 via-48% to-transparent to-65%" />
-          <div className="relative px-7 pt-7 pb-16 md:absolute md:inset-0 md:flex md:items-center md:px-[8%] md:py-16">
-            <div className="max-w-[540px]">
-              <p className="text-xs tracking-[0.22em] text-brand mb-3">{slide.label}</p>
-              <Heading className="text-[28px] md:text-5xl md:leading-none font-semibold leading-snug text-brand" style={{ textWrap: 'balance' }}>{slide.title}</Heading>
-              <p className="mt-3 md:mt-5 text-sm md:text-lg md:leading-7 leading-relaxed whitespace-pre-line text-[#5C5552]">{slide.description}</p>
-              <Link to={slide.link} className="inline-flex mt-5 md:mt-7 border-b border-brand pb-1 text-sm font-medium text-brand">{slide.action}<span aria-hidden="true" className="ml-4">→</span></Link>
-            </div>
-          </div>
+    <section aria-label="LUCISSI CARE 日常照護主題">
+      <div className="grid overflow-hidden md:h-[min(78vh,640px)] md:grid-cols-2 md:grid-rows-1">
+        <img
+          src={heroImageSrc(homeHero.image)}
+          alt={homeHero.alt}
+          width={930}
+          height={1072}
+          fetchPriority="high"
+          decoding="async"
+          className="aspect-8/7 w-full object-cover md:aspect-auto md:h-full md:min-h-0"
+          style={{ objectPosition: homeHero.position }}
+        />
+        <div className="flex flex-col items-center justify-center bg-brand px-6 py-10 text-center text-ivory md:px-10 md:py-12">
+          <p className="font-display text-xl font-normal italic text-gold md:text-[26px]">{homeHero.eyebrow}</p>
+          <h1 className="mt-2 whitespace-nowrap font-serif font-normal text-ivory text-[32px] leading-[1.2] tracking-[0.04em] md:mt-3 md:text-[30px] lg:text-[44px] xl:text-[56px]">
+            {homeHero.title}
+          </h1>
+          <p className="mt-3 max-w-[520px] text-[13px] leading-6 tracking-[0.06em] text-ivory/85 md:mt-4 md:text-base md:leading-7">{homeHero.line}</p>
+          <nav aria-label="主視覺分類" className="mt-7 w-full max-w-[560px] md:mt-9">
+            <ul className="grid grid-cols-2 gap-2 md:gap-2.5 lg:grid-cols-3">
+              {homeHero.links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    to={link.href}
+                    className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-xs bg-white px-3 text-sm tracking-[0.06em] text-[#2A2725] transition-colors hover:bg-ivory md:text-[15px]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <Link
+            to="/faq"
+            className="mt-5 inline-flex min-h-11 items-center text-[13px] tracking-[0.06em] underline decoration-ivory/70 underline-offset-[6px] md:mt-7 md:text-sm"
+          >
+            {shippingHeadline(shipping)}
+          </Link>
         </div>
-        );
-      })}
-      <div className="absolute bottom-5 inset-x-0 z-20 flex items-center justify-center gap-4">
-        <button onClick={() => setCurrentSlide(prev => (prev - 1 + heroSlides.length) % heroSlides.length)} aria-label="上一張品牌圖片" className="h-9 w-9 rounded-full bg-white/90 text-brand">←</button>
-        {heroSlides.map((slide, index) => <button key={slide.image} onClick={() => setCurrentSlide(index)} aria-label={`顯示第 ${index + 1} 張品牌圖片`} aria-pressed={index === currentSlide} className="h-8 px-1"><span className={`block h-1.5 rounded-full bg-brand transition-all ${index === currentSlide ? 'w-7' : 'w-2 opacity-35'}`} /></button>)}
-        <button onClick={() => setCurrentSlide(prev => (prev + 1) % heroSlides.length)} aria-label="下一張品牌圖片" className="h-9 w-9 rounded-full bg-white/90 text-brand">→</button>
       </div>
     </section>
   );
