@@ -570,6 +570,13 @@ export default function ShopifyDescriptionViewer({
                 <dd className="font-semibold text-gray-900">{brandLabel}</dd>
               </div>
             )}
+            {/* 服飾不顯示規格卡，材質改列在這裡；只採用 Shopify care_specs.texture 的實際標示 */}
+            {isApparel && careSpecs?.texture && (
+              <div className="flex justify-between gap-4 border-b border-gray-100 pb-2.5">
+                <dt className="shrink-0 text-gray-500">材質 (Material)</dt>
+                <dd className="font-semibold text-gray-900 text-right">{careSpecs.texture}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt className="text-gray-500">製造國別 (Origin)</dt>
               {/* 產地只採用 Shopify 填寫的資料；未填寫時請顧客以包裝標示為準，不自行推定 */}

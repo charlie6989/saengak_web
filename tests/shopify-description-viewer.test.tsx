@@ -103,6 +103,24 @@ describe('ShopifyDescriptionViewer 跨品類自適應卡（萬用通用商品模
     expect(html).not.toContain('實測尺碼對照指南');
     expect(html).not.toContain('Musinsa');
     expect(html).not.toContain('商品規格卡 (Product Specifications)');
+    expect(html).not.toContain('材質 (Material)');
+  });
+
+  it('服飾商品有填寫 careSpecs 材質與產地時，列在基本商品資訊', () => {
+    const html = renderToString(
+      <ShopifyDescriptionViewer
+        productName="雲朵純棉中腰三角褲"
+        category="舒適穿著"
+        tags={['內褲']}
+        careSpecs={{ texture: '主布：棉 46.7%、嫘縈 46.3%、彈性纖維 7%；底襠：嫘縈 100%', origin: '中國' }}
+      />
+    );
+
+    expect(html).toContain('材質 (Material)');
+    expect(html).toContain('主布：棉 46.7%、嫘縈 46.3%、彈性纖維 7%；底襠：嫘縈 100%');
+    expect(html).toContain('中國');
+    expect(html).not.toContain('主要劑型');
+    expect(html).not.toContain('商品規格卡 (Product Specifications)');
   });
 
   it('回歸測試：非服飾、非自有品牌的第三方配件（除毛刀，無 careSpecs）改用萬用通用商品模板，不再誤植保養品文案', () => {
