@@ -25,6 +25,11 @@ describe('home hero (LUCISSI-style split banner)', () => {
     expect(html).not.toContain('輪播');
     expect(html.match(/<img/g)).toHaveLength(1);
   });
+
+  it('only lets the description wrap after 「：」 and 「，」', () => {
+    expect(html).toContain('<span class="inline-block">LUCISSI 的日常照護系列：</span>');
+    expect(html).toContain('<span class="inline-block">與生理期的每一天。</span>');
+  });
 });
 
 describe('home free-shipping banner', () => {

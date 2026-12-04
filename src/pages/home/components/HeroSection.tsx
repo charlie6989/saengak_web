@@ -26,7 +26,12 @@ export default function HeroSection() {
           <h1 className="mt-2 whitespace-nowrap font-serif font-normal text-ivory text-[32px] leading-[1.2] tracking-[0.04em] md:mt-3 md:text-[30px] lg:text-[44px] xl:text-[56px]">
             {homeHero.title}
           </h1>
-          <p className="mt-3 max-w-[520px] text-[13px] leading-6 tracking-[0.06em] text-ivory/85 md:mt-4 md:text-base md:leading-7">{homeHero.line}</p>
+          <p className="mt-3 max-w-[520px] text-balance text-[13px] leading-6 tracking-[0.06em] text-ivory/85 md:mt-4 md:text-base md:leading-7">
+            {/* 只在「：」「，」後換行，避免詞語被拆開或最後一兩個字單獨一行（正式站 1440 寬度曾剩「天。」） */}
+            {homeHero.line.split(/(?<=[：，])/).map((phrase) => (
+              <span key={phrase} className="inline-block">{phrase}</span>
+            ))}
+          </p>
           <nav aria-label="主視覺分類" className="mt-7 w-full max-w-[560px] md:mt-9">
             <ul className="grid grid-cols-2 gap-2 md:gap-2.5 lg:grid-cols-3">
               {homeHero.links.map((link) => (
