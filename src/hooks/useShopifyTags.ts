@@ -118,7 +118,7 @@ export const COMMON_TAGS = {
   SENSITIVE_SKIN: '敏感肌',
   ANTIBACTERIAL: '抗菌',
   SEAMLESS: '無痕',
-  COTTON: '純棉',
+  COTTON: '棉質',
   TRAVEL_SIZE: '旅行裝',
   BESTSELLER: '熱銷',
   NEW_ARRIVAL: '新品',

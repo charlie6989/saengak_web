@@ -70,14 +70,14 @@ export const CARE_PILLARS: CarePillar[] = [
     name: '舒適內搭',
     eyebrow: 'EVERYDAY COMFORT',
     title: '貼身的，更要舒服',
-    seoTitle: '女生內褲｜無痕內褲、純棉內褲、安全褲',
-    description: '無痕、純棉、生理期與運動時的內搭，每天貼近肌膚的選擇，回到自己的舒適感受。',
-    teaser: '無痕、純棉、生理期與運動時的內搭',
+    seoTitle: '女生內褲｜無痕內褲、棉質內褲、安全褲',
+    description: '無痕、棉質、生理期與運動時的內搭，每天貼近肌膚的選擇，回到自己的舒適感受。',
+    teaser: '無痕、棉質、生理期與運動時的內搭',
     heroImage: '/images/lucissi-v5/catalog-comfort.webp',
     heroAlt: '以雙手確認棉質內著腰帶的柔軟度',
     cardImage: '/images/lucissi-v5/home-wear.webp',
     cardAlt: '棉質內著自然垂放於柔軟座凳',
-    subcategories: ['無痕內褲', '純棉內褲', '生理褲', '運動時穿著', '內搭配件'],
+    subcategories: ['無痕內褲', '棉質內褲', '生理褲', '運動時穿著', '內搭配件'],
     articleHandles: ['cotton-vs-ice-silk-underwear', 'seamless-underwear-pros-cons', 'safety-shorts-underwear'],
     articleTags: ['選購指南', '生活美學'],
   },
@@ -117,6 +117,9 @@ const LEGACY_CATEGORY_LINKS: Record<string, { category: string; subcategory: str
   舒適穿著: { category: '舒適內搭', subcategory: '' },
   身體保養: { category: '私密保養', subcategory: '除毛與修整' },
   輕盈運動: { category: '舒適內搭', subcategory: '運動時穿著' },
+  // 2026-12 商品名稱的「純棉」依實際成分改為「棉質／棉混紡」，舊的純棉內褲網址導向棉質內褲。
+  純棉內褲: { category: '舒適內搭', subcategory: '棉質內褲' },
+  舒適純棉內褲: { category: '舒適內搭', subcategory: '棉質內褲' },
   肌膚保養: { category: '', subcategory: '' },
 };
 
@@ -221,8 +224,8 @@ export function matchesCareSubcategory(product: CareClassifiable, subcategory: s
   switch (subcategory) {
     case '無痕內褲':
       return name.includes('無痕');
-    case '純棉內褲':
-      return name.includes('純棉') && !name.includes('生理');
+    case '棉質內褲':
+      return (name.includes('棉質') || name.includes('棉混紡')) && !name.includes('生理');
     case '生理褲':
       return name.includes('生理') || name.includes('防漏');
     case '內搭配件':
