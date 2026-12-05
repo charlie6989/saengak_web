@@ -328,7 +328,7 @@ describe('Shopify Storefront SDK Client', () => {
         getShopifyProducts({ first: 100 }),
         getShopifyProducts({ first: 100, fields: 'list' }),
       ]);
-      // 列表頁、商品卡、搜尋評分、分類與篩選用到的欄位
+      // 列表頁、首頁商品區、商品卡、搜尋評分、分類與篩選用到的欄位
       const cardFields = (p: (typeof full)[number]) => ({
         id: p.id,
         name: p.name,
@@ -343,6 +343,9 @@ describe('Shopify Storefront SDK Client', () => {
         tags: p.tags,
         productType: p.productType,
         vendor: p.vendor,
+        // 首頁「私密保養」卡片用
+        subtitle: p.subtitle,
+        promotionBadge: p.promotionBadge,
         variants: p.variants.map((v) => ({
           id: v.id,
           title: v.title,

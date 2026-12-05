@@ -14,7 +14,7 @@ describe('首頁兩個商品區共用同一個請求', () => {
     getShopifyProducts.mockResolvedValue([{ id: 'p1' }]);
     const [a, b] = await Promise.all([loadHomeProducts(), loadHomeProducts()]);
     expect(getShopifyProducts).toHaveBeenCalledTimes(1);
-    expect(getShopifyProducts).toHaveBeenCalledWith({ first: HOME_PRODUCTS_FIRST });
+    expect(getShopifyProducts).toHaveBeenCalledWith({ first: HOME_PRODUCTS_FIRST, fields: 'list' });
     expect(a).toBe(b);
   });
 
