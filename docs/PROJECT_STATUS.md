@@ -1,5 +1,12 @@
 # 項目狀態
 
+## Merchant Center 審查結果與超商取貨運費（2026-12-05，店主說「好，先查審查」→「好，兩項都改」）
+
+- 審查（Merchant Center Lucissi Care `5923769575`，company@lucissi.com 的 Chrome 設定檔）：27 項商品由「審查中」變為「受限」，核准 0、不核准 0。商品詳情（例：`7828435107907` 舒緩凝膠）顯示「已在 Google 顯示但曝光受限」，原因「Pending initial review — Limits visibility in Taiwan，最多 3 個工作天」，是帳戶初次審查，不是商品資料問題。帳戶層級只剩「沒有連結 Google Ads」（只影響廣告）。資料來源 `PRODUCTS SOURCE 2` 每日抓取正常（最後 12/4 12:01 PST、27 項）。退貨政策「Standard for Taiwan」為 Verified。
+- 新增運費方案「超商取貨」（Merchant Center 設定，**不是程式設定**）：台灣、全部商品；截單 14:00 台北時間、處理 0–1 天、運送 1–2 天（皆週一至週五，與網站 `DISPATCH_PROMISE`／`TRANSIT_PROMISE` 一致）；固定 NT$69、滿 NT$699 免運。一個方案只能設一種價格，所以另開方案，原本的宅配方案（NT$130、滿 NT$1,500 免運）未動。回讀：運費政策列表兩個方案都是 Complete、1–3 天、台灣、全部商品。
+- 退貨運費未改：Merchant Center 退貨政策「退貨標籤」為「顧客負擔」，網站寫「7 日內退貨，退回運費由我們負擔」。介面只有在退貨標籤選「隨包裹附上」或「下載列印」時才能設「免費」；網站流程是來信後由客服告知寄回方式，不提供標籤，所以取消編輯、未儲存（政策仍為 Verified）。店主同日決定「維持現狀」：Merchant Center 保留「顧客負擔」，網站照舊由店家負擔退回運費（實際對顧客較有利）；之後若改成提供退貨標籤再調整。
+- 會員首單免運伺服器旗標（同日）：Vercel `saengak-web-d2ux` production 有 `LUCISSI_MEMBER_PERK_ENABLED` 與 `VITE_PUBLIC_LUCISSI_MEMBER_PERK_ENABLED`（sensitive，值讀不到）。以假 Bearer 呼叫 `POST /api/promotions/lucissi-member-perk` 回 401 `MEMBER_SESSION_INVALID`；程式在旗標不是 `true` 或缺 Supabase 設定時會先回 503 `PERK_UNAVAILABLE`，所以旗標為開啟。未實際發出代碼。
+
 ## 會員首單免運開放所有新會員（2026-12-05，店主問「我們現在是和 Lucissi 一樣嗎 新會員免運費」後說「好，改成所有新會員都能領」，分支 `claude/member-perk-all-new-members`）
 
 - 比對（同日讀兩站程式）：lucissi.com 2026-12-04（母站 `70d25a0`）起，Email 已驗證、在 LUCISSI 尚無付款訂單的會員都能領首單免運；CARE 原本還要求母站確認是 LUCISSI 會員（`NOT_LUCISSI_MEMBER`），CARE 新會員看得到區塊卻領不到。
