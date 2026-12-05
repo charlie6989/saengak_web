@@ -1,5 +1,12 @@
 # 項目狀態
 
+## FREESHIP 會員已領取優惠券改為已過期（2026-12-05，店主說「好，改成已過期」）
+
+- 原因：FREESHIP 已在 Shopify CARE 停用、`promotions.is_active` 已為 false（PR #262），但 2 位會員先前領取、未使用的 `user_coupons` 仍是 `available`，會員中心「我的優惠券 → 可使用」會列出，結帳卻無法套用。
+- 變更：migration `20261205160000_expire_freeship_user_coupons` 把 FREESHIP 且 `status = 'available'` 的 `user_coupons` 改為 `expired`（不刪除；已使用的不動）。已在正式 Supabase 執行，並寫入 `supabase_migrations.schema_migrations`。
+- 回讀：FREESHIP 2 筆皆為 `expired`、`used_at` 為空；WELCOME100 3 筆 `available` 未受影響；schema_migrations 有 `20261205160000 expire_freeship_user_coupons`。
+- 未確認：未登入這 2 位會員的帳號檢查會員中心畫面；依程式，`expired` 會列在「已過期」分頁。
+
 ## Search Console 要求建立索引（2026-12-05，店主說「好，送出收錄」）
 
 - 帳戶：Search Console `sc-domain:lucissicare.com`（charlie.liu6989 的 Chrome 設定檔）。以「網址檢查」逐一送出「要求建立索引」，4 個都顯示「已要求建立索引」（已加入優先檢索佇列）：
