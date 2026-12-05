@@ -1,5 +1,13 @@
 # 項目狀態
 
+## 首頁商品區改用精簡查詢（2026-12-05，店主說「Yes, start that」）
+
+- 原因：PR #219 只讓商品列表改用精簡欄位；首頁「本季精選」（`ProductSection`）與「私密保養」（`SolutionSection`）共用的 `loadHomeProducts`（`first: 50`）仍取完整欄位（`descriptionHtml`、SEO、商品頁 metafield、20 張圖、規格 SKU 與圖片）。首頁兩區只顯示卡片，只缺 `SolutionSection` 要的 `subtitle`、`promotionBadge` 兩個 metafield。
+- 修正：`LIST_PRODUCT_FRAGMENT` 加取 `custom.subtitle`、`custom.promotion_badge` 兩個 metafield；`src/lib/homeProducts.ts` 改用 `fields: 'list'`。商品列表頁也會多收到這兩個短欄位，影響很小。
+- 回應大小（正式商店 27 件商品，`first: 50`，直接呼叫 Storefront API）：解壓 393 → 103 KB，gzip 44.2 → 12.8 KB。
+- 驗證（本機）：typecheck、Vitest 951 項、build、`verify:content` 通過。連正式 Storefront API 的比對測試新增 `subtitle`、`promotionBadge`，精簡與完整查詢的卡片欄位完全相同（27 件；subtitle 27 件、促銷標籤 5 件兩邊一致）。本機預覽首頁：「本季精選」4 張卡片、「私密保養」組合 3 張卡片，促銷標籤與副標都顯示，無讀取錯誤（主控台的 500 來自本機 `/api` 缺 Shopify 管理端密鑰，與此變更無關）。
+- 未確認：正式站部署後的回應大小與首頁 LCP 尚未量測。
+
 ## FREESHIP 會員已領取優惠券改為已過期（2026-12-05，店主說「好，改成已過期」）
 
 - 原因：FREESHIP 已在 Shopify CARE 停用、`promotions.is_active` 已為 false（PR #262），但 2 位會員先前領取、未使用的 `user_coupons` 仍是 `available`，會員中心「我的優惠券 → 可使用」會列出，結帳卻無法套用。
