@@ -1,5 +1,13 @@
 # 項目狀態
 
+## 濕巾描述加「無添加香料」（2026-12-05，店主說「Yes, check wipes」→「Yes, add it」）
+
+- 起因：白帶文章建議避免香氛濕巾，側欄「推薦日常護理」可能列出私密濕巾；濕巾是否含香料原本未確認。側欄不是依文章挑商品，而是所有文章共用前 3 件有貨暢銷商品。
+- 原廠依據（NAS `/saengak_kr/INNER SAENGAK_CAS NO. FOR Formula_07092025_updated (4).pdf`，唯讀下載、檢查後已刪本機副本）：濕巾（Cleansing Tissue）10 項成分沒有 Fragrance，所以與文章不衝突，側欄不改。
+- 順便核對其他 Saengak 香料說法，都與原廠表相符：同一份文件只有 Whipped Wash 含 Fragrance，本站潔淨慕斯的成分表與不含香料的 Foaming Wash 相同，「無香料配方」正確；凝膠「無香料」正確；噴霧含大馬士革玫瑰花水（天然），「不添加合成香料」正確。
+- 修改（Shopify CARE 後台，**不是程式設定**）：濕巾描述第二段「弱酸性 pH 5.5，含乳酸桿菌…」改為「弱酸性 pH 5.5、無添加香料，含乳酸桿菌…」。其他段落、8 張詳情圖、metafield 未動。前後值與依據：`docs/shopify/wipes-fragrance-free-2026-12-05.json`。
+- 回讀：Storefront API 已是新文字、詳情圖 8 張；正式站 `/product/7819900551235` 顯示新文字。
+
 ## 首頁商品區改用精簡查詢（2026-12-05，店主說「Yes, start that」）
 
 - 原因：PR #219 只讓商品列表改用精簡欄位；首頁「本季精選」（`ProductSection`）與「私密保養」（`SolutionSection`）共用的 `loadHomeProducts`（`first: 50`）仍取完整欄位（`descriptionHtml`、SEO、商品頁 metafield、20 張圖、規格 SKU 與圖片）。首頁兩區只顯示卡片，只缺 `SolutionSection` 要的 `subtitle`、`promotionBadge` 兩個 metafield。
@@ -442,7 +450,7 @@
   - 註記：[4] 的急診建議在原文是「疑似骨盆腔發炎時」，摘要照寫；臺大頁面頁尾的「更新日期」是全站日期，不當作文章日期。
   - 6 筆來源各加摘要（審閱日期照原頁），文末加「查核日期：2026-11-30」，格式比照其他 11 篇。`docs/shopify/articles/2026-11-15-vaginal-discharge-normal-changes.html` 已更新。
   - Shopify：我在店主 Chrome 的後台編輯器填入新內容後，按「儲存」被自動權限檢查擋下；店主確認後自己按儲存（2026-11-30）。正式站 `/blog/vaginal-discharge-normal-changes` 確認 10 個 [n] 標記、外陰清洗段為 [2][5][6]、6 筆附摘要清單、「查核日期：2026-11-30」、`#source-6` 錨點存在。
-  - 未處理：文章側欄「推薦日常護理」會列出私密濕巾，而內文建議避免香氛濕巾；該濕巾是否含香料未確認。
+  - 側欄濕巾（2026-12-05 已確認）：原廠成分表濕巾不含香料，與內文「避免香氛濕巾」不衝突，側欄不改。見本文件最上方「濕巾描述加「無添加香料」」。
 
 ## PostHog（2026-11-29 PR #197 已上線，正式站驗證通過）
 

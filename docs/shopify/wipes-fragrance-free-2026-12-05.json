@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-05",
+  "decision": "店主說「Yes, add it」：濕巾商品描述加上「無添加香料」。",
+  "product": {
+    "id": "gid://shopify/Product/7819900551235",
+    "title": "Saengak 益生菌私密養膚濕巾"
+  },
+  "evidence": "NAS /saengak_kr/INNER SAENGAK_CAS NO. FOR Formula_07092025_updated (4).pdf 第 3 頁「SAENGAK Balancing Feminine Cleansing Tissue (Wipes)」列 10 項成分（水、丁二醇、蛇床子萃取、雙歧桿菌發酵產物萃取、乳酸桿菌發酵產物萃取、1,2-己二醇、甘油、二丙二醇／羥苯乙酮／辛甘醇／甘草酸二鉀、椰油基甜菜鹼／氯化鈉／苯甲酸鈉、檸檬酸），沒有 Fragrance。同一份文件中只有 Whipped Wash 列 Fragrance；本站潔淨慕斯成分表與不含香料的 Foaming Wash 相同。",
+  "method": "店主 Chrome 的 Shopify CARE 後台商品編輯器，只改描述第二段文字，其他段落、8 張詳情圖與 metafield 未動。",
+  "field": "descriptionHtml（.editorial-preface 第二個 <p>）",
+  "before": "弱酸性 pH 5.5，含乳酸桿菌與雙歧桿菌發酵產物萃取。",
+  "after": "弱酸性 pH 5.5、無添加香料，含乳酸桿菌與雙歧桿菌發酵產物萃取。",
+  "readback": "Storefront API descriptionHtml 已是新文字、詳情圖 8 張；正式站 /product/7819900551235 顯示新文字。"
+}
