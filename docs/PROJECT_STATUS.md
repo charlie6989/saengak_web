@@ -6,7 +6,8 @@
 - 修正：`LIST_PRODUCT_FRAGMENT` 加取 `custom.subtitle`、`custom.promotion_badge` 兩個 metafield；`src/lib/homeProducts.ts` 改用 `fields: 'list'`。商品列表頁也會多收到這兩個短欄位，影響很小。
 - 回應大小（正式商店 27 件商品，`first: 50`，直接呼叫 Storefront API）：解壓 393 → 103 KB，gzip 44.2 → 12.8 KB。
 - 驗證（本機）：typecheck、Vitest 951 項、build、`verify:content` 通過。連正式 Storefront API 的比對測試新增 `subtitle`、`promotionBadge`，精簡與完整查詢的卡片欄位完全相同（27 件；subtitle 27 件、促銷標籤 5 件兩邊一致）。本機預覽首頁：「本季精選」4 張卡片、「私密保養」組合 3 張卡片，促銷標籤與副標都顯示，無讀取錯誤（主控台的 500 來自本機 `/api` 缺 Shopify 管理端密鑰，與此變更無關）。
-- 未確認：正式站部署後的回應大小與首頁 LCP 尚未量測。
+- PR #268 已合併（`e756090`），正式站主程式 `index-iX9gXCQl.js` 含新的精簡查詢（帶 `promotion_badge`）。正式站首頁（Chrome，標記內部流量）：「本季精選」4 張卡片、「私密保養」組合 3 張卡片，3 個促銷標籤與副標都顯示，無讀取錯誤、主控台無錯誤；Shopify 請求回 200。
+- 未確認：首頁 LCP 前後差異尚未量測。
 
 ## FREESHIP 會員已領取優惠券改為已過期（2026-12-05，店主說「好，改成已過期」）
 
