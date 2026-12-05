@@ -1,5 +1,12 @@
 # 項目狀態
 
+## Search Console 要求建立索引（2026-12-05，店主說「好，送出收錄」）
+
+- 帳戶：Search Console `sc-domain:lucissicare.com`（charlie.liu6989 的 Chrome 設定檔）。以「網址檢查」逐一送出「要求建立索引」，4 個都顯示「已要求建立索引」（已加入優先檢索佇列）：
+  - `/product/7811216998467`、`/product/7811021570115`、`/product/7811049881667`：送出前已是「網址已在 Google 上」，產品摘要、商家資訊、導覽標記各 1 個有效項目；這次是請 Google 重新檢索，取得最新內容。
+  - `/promotion`：送出前是「網址不在 Google 上：Google 不認識這個網址」，檢查頁也沒偵測到參照的 Sitemap。但正式站 `sitemap.xml` 已有 `/promotion`，Search Console Sitemap 頁顯示 12/5 已讀取、成功、找到 55 個網址，所以只是 Google 還沒處理到。
+- 尚未確認：實際收錄要等 Google 檢索，幾天後再用網址檢查回讀 `/promotion`。
+
 ## Merchant Center 審查結果與超商取貨運費（2026-12-05，店主說「好，先查審查」→「好，兩項都改」）
 
 - 審查（Merchant Center Lucissi Care `5923769575`，company@lucissi.com 的 Chrome 設定檔）：27 項商品由「審查中」變為「受限」，核准 0、不核准 0。商品詳情（例：`7828435107907` 舒緩凝膠）顯示「已在 Google 顯示但曝光受限」，原因「Pending initial review — Limits visibility in Taiwan，最多 3 個工作天」，是帳戶初次審查，不是商品資料問題。帳戶層級只剩「沒有連結 Google Ads」（只影響廣告）。資料來源 `PRODUCTS SOURCE 2` 每日抓取正常（最後 12/4 12:01 PST、27 項）。退貨政策「Standard for Taiwan」為 Verified。
