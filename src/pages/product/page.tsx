@@ -554,10 +554,6 @@ export default function ProductPage() {
     : null;
   const hasSizeChart = (product?.sizeChart?.rows.length ?? 0) > 0;
 
-  const discountPercentage = currentCompareAtPrice && currentCompareAtPrice > currentPrice
-    ? Math.round(((currentCompareAtPrice - currentPrice) / currentCompareAtPrice) * 100)
-    : 0;
-
   const isEligibleShowcaseImage = (url: string) => {
     if (!url) return false;
     const lower = url.toLowerCase();
@@ -861,6 +857,17 @@ export default function ProductPage() {
       container.scrollTo({ left: targetScrollLeft, behavior: 'smooth' });
     }
   }, [selectedImage, productImages.length]);
+
+  // 手機版固定購買列：頁面上的「加入購物車／立即購買」按鈕在畫面中時先收起，避免同一畫面出現兩組購買按鈕
+  const inlineCtaRef = useRef<HTMLDivElement>(null);
+  const [inlineCtaVisible, setInlineCtaVisible] = useState(false);
+  useEffect(() => {
+    const el = inlineCtaRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setInlineCtaVisible(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loading, product]);
 
   // 縮圖拖曳 Handlers
   const handleThumbPointerDown = (e: React.PointerEvent<HTMLUListElement>) => {
@@ -1287,17 +1294,12 @@ export default function ProductPage() {
                 </div>
               )}
               <div className="flex items-baseline gap-3">
-                {discountPercentage > 0 && (
-                  <span className="text-2xl font-extrabold text-brand">
-                    -{discountPercentage}%
-                  </span>
-                )}
                 <span className="text-3xl sm:text-4xl font-black text-gray-900" data-testid="product-price" style={{ fontFamily: 'Noto Sans TC, sans-serif' }}>
                   {formatTwd(currentPrice)}
                 </span>
                 {currentCompareAtPrice && currentCompareAtPrice > currentPrice && (
                   <span className="text-xs bg-blush text-brand font-semibold px-2 py-0.5 rounded-full ml-1">
-                    現省 NT$ {currentCompareAtPrice - currentPrice}
+                    現省 {formatTwd(currentCompareAtPrice - currentPrice)}
                   </span>
                 )}
                 {!isAvailableForSale && (
@@ -1307,41 +1309,30 @@ export default function ProductPage() {
                 )}
               </div>
 
-              {product.promotionBadge && (
+              {/* 組合商品的促銷標語（例如「全效禮盒・限時特惠 87 折」）與上方原價、現省重複，有原價折扣時不再顯示 */}
+              {product.promotionBadge && !(currentCompareAtPrice && currentCompareAtPrice > currentPrice) && (
                 <div className="pt-1.5 flex items-center gap-1.5 text-xs text-brand font-medium">
                   <i className="ri-gift-line"></i>
                   <span>{product.promotionBadge}</span>
                 </div>
               )}
 
-              {/* 運費與免運差額：運費比多數單件商品高，放在價格旁讓顧客決定是否湊單 */}
-              <div className="pt-2 flex items-start gap-1.5 text-xs sm:text-sm text-gray-600" data-testid="free-shipping-gap">
-                <i className="ri-truck-line text-eucalyptus mt-0.5" aria-hidden="true"></i>
+              {/* 運費與免運差額：一行說明運費與加入後還差多少免運；完整門檻規則在頂部公告列與購物車 */}
+              <div className="pt-2 flex items-center gap-1.5 text-xs sm:text-sm text-gray-600" data-testid="free-shipping-gap">
+                <i className="ri-truck-line text-eucalyptus" aria-hidden="true"></i>
                 <span>
                   {freeShippingGap.status === 'already-free' ? (
-                    <>購物車已滿 {formatTwd(shippingMethods.freeShippingThreshold)}，{storePickup?.enabled ? '宅配與超商取貨皆免運' : '這筆訂單免運'}</>
+                    <>這筆訂單已享免運</>
                   ) : freeShippingGap.status === 'free-after-add' ? (
-                    <>加入後滿 {formatTwd(shippingMethods.freeShippingThreshold)}，{storePickup?.enabled ? '宅配與超商取貨皆免運' : '這筆訂單免運'}</>
+                    <>加入後這筆訂單免運</>
                   ) : pickupFreeShippingGap && storePickup ? (
-                    <>
-                      宅配運費 {formatTwd(lowestHomeFee)} 起（超商取貨 {formatTwd(storePickup.shippingFee)}），超商取貨滿{' '}
-                      {formatTwd(shippingMethods.pickupFreeShippingThreshold)}、宅配滿 {formatTwd(shippingMethods.freeShippingThreshold)} 免運；
-                      {pickupFreeShippingGap.status === 'short' ? (
-                        <>加入後超商取貨還差 <strong className="font-semibold text-brand">{formatTwd(pickupFreeShippingGap.remaining)}</strong></>
-                      ) : pickupFreeShippingGap.status === 'already-free' ? (
-                        <>購物車已享超商取貨免運，加入後宅配還差 <strong className="font-semibold text-brand">{formatTwd(freeShippingGap.remaining)}</strong></>
-                      ) : (
-                        <>加入後超商取貨免運，宅配還差 <strong className="font-semibold text-brand">{formatTwd(freeShippingGap.remaining)}</strong></>
-                      )}
-                    </>
+                    pickupFreeShippingGap.status === 'short' ? (
+                      <>超商取貨運費 {formatTwd(storePickup.shippingFee)}・加入後還差 <strong className="font-semibold text-brand">{formatTwd(pickupFreeShippingGap.remaining)}</strong> 免運</>
+                    ) : (
+                      <>{pickupFreeShippingGap.status === 'already-free' ? '已享' : '加入後'}超商取貨免運・宅配還差 <strong className="font-semibold text-brand">{formatTwd(freeShippingGap.remaining)}</strong></>
+                    )
                   ) : (
-                    <>
-                      {storePickup?.enabled
-                        ? <>宅配運費 {formatTwd(lowestHomeFee)} 起（超商取貨 {formatTwd(storePickup.shippingFee)}）</>
-                        : <>宅配運費 {formatTwd(lowestHomeFee)} 起</>}
-                      ，滿 {formatTwd(shippingMethods.freeShippingThreshold)} 免運；加入後還差{' '}
-                      <strong className="font-semibold text-brand">{formatTwd(freeShippingGap.remaining)}</strong>
-                    </>
+                    <>運費 {formatTwd(lowestHomeFee)} 起・加入後還差 <strong className="font-semibold text-brand">{formatTwd(freeShippingGap.remaining)}</strong> 免運</>
                   )}
                 </span>
               </div>
@@ -1463,7 +1454,7 @@ export default function ProductPage() {
                 </div>
               </div>
 
-              <div className="flex gap-3 pt-1">
+              <div ref={inlineCtaRef} className="flex gap-3 pt-1">
                 <button
                   type="button"
                   onClick={handleAddToCart}
@@ -2165,9 +2156,12 @@ export default function ProductPage() {
 
       {/* 手機版固定購買列：取代底部導覽，捲動到任何位置都能看到價格並加入購物車 */}
       <div
-        className="lg:hidden fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white/95 backdrop-blur-sm px-4 pt-3"
+        className={`lg:hidden fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white/95 backdrop-blur-sm px-4 pt-3 transition-transform duration-200 ${inlineCtaVisible ? 'translate-y-full' : 'translate-y-0'}`}
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}
         data-testid="mobile-buy-bar"
+        data-hidden={inlineCtaVisible ? 'true' : undefined}
+        aria-hidden={inlineCtaVisible || undefined}
+        inert={inlineCtaVisible}
       >
         <div className="flex items-center gap-3">
           <button
