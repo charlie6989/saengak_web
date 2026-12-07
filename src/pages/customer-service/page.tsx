@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import Footer from '../../components/feature/Footer';
 import Header from '../../components/feature/Header';
 import { siteContent } from '../../content/site';
+import { CUSTOMER_SERVICE_INTRO, CUSTOMER_SERVICE_SELF_HELP } from '../../content/customerService';
 
 export default function CustomerService() {
   return (
@@ -12,7 +13,7 @@ export default function CustomerService() {
         <div className="mx-auto max-w-5xl px-4 text-center">
           <h1 className="mb-5 text-4xl font-bold sm:text-5xl">客服中心</h1>
           <p className="mx-auto max-w-2xl text-base text-blush sm:text-lg">
-            商品選購、訂單、會員或售後問題，都可以透過下方管道與我們聯繫。
+            {CUSTOMER_SERVICE_INTRO}
           </p>
         </div>
       </div>
@@ -62,7 +63,7 @@ export default function CustomerService() {
             <i className="ri-question-answer-line mb-4 block text-3xl text-brand" />
             <h2 className="mb-4 text-xl font-bold text-gray-900">自助查詢</h2>
             <p className="mb-5 text-sm leading-6 text-gray-600">
-              若您對商品選購、訂單進度、會員帳戶或售後服務有任何疑問，歡迎隨時參閱常見問題或與我們聯繫。
+              {CUSTOMER_SERVICE_SELF_HELP}
             </p>
             <div className="flex flex-wrap gap-3">
               <Link to="/faq" className="rounded-md bg-brand px-5 py-3 text-sm font-medium text-white hover:bg-brand">

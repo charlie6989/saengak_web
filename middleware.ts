@@ -14,6 +14,7 @@ import {
   type StorefrontOptions,
 } from './api/_lib/document-head.js';
 import { htmlToFallbackBlocks, type FallbackBlock } from './api/_lib/crawler-content.js';
+import { staticPageBlocks } from './api/_lib/static-page-content.js';
 import { formatTwd } from './src/domain/algorithms.js';
 import { normalizeLegacyStorefrontCopy } from './src/domain/storefrontCopy.js';
 import { resolveShippingMethods } from './src/domain/shippingMethods.js';
@@ -322,7 +323,16 @@ export async function documentHeadFor(url: URL, fetchImpl: typeof fetch = fetch)
       return articleHead(base, route, options);
     case 'static':
       if (route.canonicalPath === '/faq') return faqHead(base, route, pageCrumbs);
-      return { ...base, fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, links: serviceLinks(route.canonicalPath) } };
+      return {
+        ...base,
+        fallback: {
+          heading: route.heading,
+          summary: route.description,
+          breadcrumbs: pageCrumbs,
+          content: staticPageBlocks(route.canonicalPath),
+          links: serviceLinks(route.canonicalPath),
+        },
+      };
     default:
       return base;
   }

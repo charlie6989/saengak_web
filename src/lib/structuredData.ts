@@ -195,7 +195,10 @@ function buildOffers(product: ProductSeoSource, url: string): JsonLd {
   return { '@type': 'Offer', price: low, ...common };
 }
 
-/** 首頁的商店身分：公司名稱、標誌、聯絡信箱與 LINE 官方帳號。 */
+const PARENT_ORGANIZATION_URL = 'https://lucissi.com/';
+const PARENT_ORGANIZATION_ID = `${PARENT_ORGANIZATION_URL}#organization`;
+
+/** 首頁的商店身分：公司名稱、統一編號、地址、標誌、客服聯絡方式、LINE 官方帳號與母品牌 LUCISSI。 */
 export function siteJsonLd(): JsonLd[] {
   const home = absoluteUrl('/');
   return [
@@ -208,7 +211,25 @@ export function siteJsonLd(): JsonLd[] {
       url: home,
       logo: SITE_LOGO_URL,
       email: siteContent.companyEmail,
+      taxID: siteContent.taxId,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: siteContent.postalAddress.street,
+        addressLocality: siteContent.postalAddress.locality,
+        addressRegion: siteContent.postalAddress.region,
+        postalCode: siteContent.postalAddress.postalCode,
+        addressCountry: siteContent.postalAddress.country,
+      },
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer service',
+        email: siteContent.companyEmail,
+        url: absoluteUrl('/customer-service'),
+        availableLanguage: 'zh-TW',
+      },
       sameAs: [siteContent.lineAddFriendUrl],
+      // 同屬拜悠衣品有限公司的母品牌；@id 與 lucissi.com 首頁 Organization 的 @id 相同
+      parentOrganization: { '@type': 'Organization', '@id': PARENT_ORGANIZATION_ID, name: 'LUCISSI', url: PARENT_ORGANIZATION_URL },
     },
     {
       '@context': 'https://schema.org',
