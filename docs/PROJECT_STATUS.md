@@ -6,7 +6,10 @@
 - 程式碼：四頁的文字移到 `src/content/returnPolicy.ts`、`about.ts`、`customerService.ts`、`promotionGuide.ts`，頁面改讀這些內容（畫面不變）；`api/_lib/static-page-content.ts` 用同一份文字組成爬蟲備援區塊，`middleware.ts` 的固定頁帶入。優惠頁只放免運說明（程式預設運費）、3 步驟與 6 則使用須知，活動本身不放。`siteJsonLd` 加 `taxID`、`address`（PostalAddress，郵遞區號 221 與 lucissi.com 相同）、`contactPoint`（客服信箱、客服中心網址）、`parentOrganization`（`https://lucissi.com/#organization`）。測試補在 `tests/middleware.test.ts`。
 - 已執行驗證：typecheck、vitest 98 檔 968 項、build、`verify:content` 通過；本機開發伺服器確認關於我們、退換貨說明、優惠頁的標題與段落和修改前相同。
 - 已上線：PR #287 於 2026-12-08 合併（`d64c52b`），合併前 CI 與 Codex 審查（無意見）皆通過。正式站以 GPTBot UA 回讀，爬蟲備援區塊的純文字字數：退換貨說明 927、關於我們 891、客服中心 410、優惠活動 1,033（原本各只有標題與一句說明）；首頁 Organization 已含 `taxID`、`address`、`contactPoint`、`parentOrganization`。
-- 未確認：Google Rich Results 測試未執行。
+- Google 複合式搜尋結果測試（2026-12-08，店主說「跑 Google 複合式搜尋結果測試」，以 Chrome 開 search.google.com/test/rich-results 測正式站）：
+  - 首頁：Organization 1 項有效，無警告。
+  - MEDION 商品頁 `/product/7811130785859`：Product snippets、Merchant listings、Breadcrumbs 各 1 項有效；Product snippets 只有 2 個非重大提示（缺選填欄位 `review`、`aggregateRating`；本站尚無評論，不加）。
+  - 常見問題 `/faq`：Breadcrumbs 1 項有效。工具沒有列出 FAQPage，但正式站 HTML 確實輸出 FAQPage（12 則問答）；Google 自 2023 年起只對政府與醫療權威網站顯示常見問題複合式結果，工具因此不列，不是錯誤。FAQPage 仍保留給其他搜尋引擎與 AI 讀取。
 
 ## MEDION 第三張商品圖改為原廠外盒（2026-12-08，店主說「MEDION 主圖 請找圖來補足」→「好，兩項都做」）
 
