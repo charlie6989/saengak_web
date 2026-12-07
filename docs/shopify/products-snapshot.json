@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T09:15:59.294Z",
+ "generatedAt": "2026-12-07T01:36:40.699Z",
  "store": "gh2xgs-zf.myshopify.com",
  "apiVersion": "2025-01",
  "count": 27,
@@ -460,7 +460,7 @@
     "description": "高衩半包臀女三角褲，雙細帶側腰、雙層底襠，S–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 30,
+   "totalInventory": 28,
    "metafields": {
     "subtitle": "高衩半包臀｜雙細帶側腰｜雙層底襠",
     "highlights": [
@@ -607,7 +607,7 @@
     },
     {
      "title": "極致黑 / M (52-57kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "85.0",
      "compareAtPrice": null
     },
@@ -637,7 +637,7 @@
     },
     {
      "title": "雲霧白 / L (57-62kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "85.0",
      "compareAtPrice": null
     },
@@ -922,7 +922,7 @@
     "description": "腰頭與褲口蕾絲滾邊的女三角褲，純棉雙層底襠，M–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 92,
+   "totalInventory": 87,
    "metafields": {
     "subtitle": "蕾絲滾邊腰頭與褲口｜純棉雙層底襠｜M–XL",
     "highlights": [
@@ -1982,7 +1982,7 @@
     "description": "韓國製 MEDION Lacto Remedy 私密保濕凝膠，含乳酸桿菌發酵溶胞產物與植物萃取，pH 平衡、不含甘油，單支拋棄式推管，限外陰部使用。"
    },
    "availableForSale": true,
-   "totalInventory": 1033,
+   "totalInventory": 975,
    "metafields": {
     "subtitle": "韓國製造｜乳酸桿菌發酵溶胞產物＋植物萃取｜不含甘油",
     "highlights": [
@@ -2074,7 +2074,7 @@
     "description": "比基尼線等外部毛髮修整用除毛刀，刀頭設有護網並附保護蓋，用後清潔晾乾即可收放。"
    },
    "availableForSale": true,
-   "totalInventory": 6,
+   "totalInventory": 23,
    "metafields": {
     "subtitle": "比基尼線修整｜安全護網刀頭｜附保護蓋",
     "highlights": [
@@ -2405,7 +2405,7 @@
     "description": "中腰女三角褲，無痕熱壓切邊、雙層底襠，線條簡潔適合搭配褲裝，M–XL 尺碼（40–70 kg）。"
    },
    "availableForSale": true,
-   "totalInventory": 151,
+   "totalInventory": 147,
    "metafields": {
     "subtitle": "中腰｜無痕熱壓切邊｜雙層底襠",
     "highlights": [
@@ -2658,7 +2658,7 @@
     "description": "冰絲女三角褲，無痕波浪切邊，簡潔中帶一點細節，單一尺寸、六色可選，選購前請看尺寸表。"
    },
    "availableForSale": true,
-   "totalInventory": 58,
+   "totalInventory": 57,
    "metafields": {
     "subtitle": "冰絲無痕｜波浪切邊｜單一尺寸",
     "highlights": [
@@ -3029,7 +3029,7 @@
     "description": "平口冰絲安全褲，無痕邊緣、增加大腿上緣覆蓋，適合裙裝內搭，M–XL 尺碼（40–70 kg）。"
    },
    "availableForSale": true,
-   "totalInventory": 67,
+   "totalInventory": 66,
    "metafields": {
     "subtitle": "平口安全褲｜冰絲無痕｜裙裝內搭",
     "highlights": [
@@ -3951,7 +3951,6 @@
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/23.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7819995545667-scene-fit-20261024.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7819995545667-detail-20261024.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/second-23.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_e7742379-2812-46ac-9cb2-de9072a99053.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/05_c1583ff0-2b41-4b6f-8ea1-ef005e76aa80.jpg",
@@ -3993,7 +3992,7 @@
     "description": "Saengak 私密保養凝膠，單支 1.8g 獨立包裝，無香料、無色凝膠質地，供私密部位外部肌膚日常保濕。"
    },
    "availableForSale": true,
-   "totalInventory": 356,
+   "totalInventory": 343,
    "metafields": {
     "subtitle": "韓國製造｜益生菌發酵成分｜無香料・無色凝膠",
     "highlights": [
@@ -4048,7 +4047,7 @@
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-24.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/desc_05_2782c078-dae2-4fda-b8f4-6d9c34f3ce42.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7828435107907-detail-20261024.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak-gel-box-hands-20261207.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-second-24.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_04_texture_5aff662f-1190-4c7f-99bb-a4a6e223c95c.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_1x1_05_sachet_e9971a89-b081-49d1-b1f5-c89297fd351f.jpg",
@@ -4146,9 +4145,8 @@
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-25.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-second-25.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7828435107907-detail-20261024.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/desc_05_2782c078-dae2-4fda-b8f4-6d9c34f3ce42.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c3f3ce3d-1932-4d25-a30b-3676806eb44d.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/saengak_gel_showcase_01_box_0153059a-2fac-41fa-a650-608460f34290.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_a4afb0ca-15c6-450b-a410-0811dd7c944a.jpg"
    ],
    "variants": [
@@ -4237,9 +4235,8 @@
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-26.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-second-26.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_ef9a931c-83a3-4c94-bba1-e885efaea94b.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7828435107907-detail-20261024.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_ce86c211-f019-4de9-b14c-c24795343f67.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_6d4a7797-6e63-40d4-acbb-c996672ac6e0.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/desc_05_2782c078-dae2-4fda-b8f4-6d9c34f3ce42.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/01_ce86c211-f019-4de9-b14c-c24795343f67.jpg"
    ],
    "variants": [
     {
@@ -4333,11 +4330,8 @@
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-27.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/unit-second-27.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_ef9a931c-83a3-4c94-bba1-e885efaea94b.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7828435107907-detail-20261024.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c3f3ce3d-1932-4d25-a30b-3676806eb44d.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_6ac2ceef-84af-4d28-a404-8c113fd2051e.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_dbe363c3-901c-403c-8c0f-8854c5da1fe6.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_855ba780-a5d8-4f9d-b39e-91115d6cdeb0.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/desc_05_2782c078-dae2-4fda-b8f4-6d9c34f3ce42.jpg",
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/02_c3f3ce3d-1932-4d25-a30b-3676806eb44d.jpg"
    ],
    "variants": [
     {
@@ -4369,7 +4363,7 @@
     "description": "絨面格紋車縫收納包，約 18×10×8 公分，可收濕巾與隨身小物，通勤旅行一包帶走，五色可選。"
    },
    "availableForSale": true,
-   "totalInventory": 19,
+   "totalInventory": 18,
    "metafields": {
     "subtitle": "絨面格紋車縫｜拉鍊開口｜約 18×10×8 cm",
     "highlights": [
