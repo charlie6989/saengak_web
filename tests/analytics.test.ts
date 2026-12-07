@@ -6,6 +6,7 @@ import {
   initAnalytics,
   isAnalyticsHost,
   isTrackedPath,
+  markInternalTraffic,
   redactReferrer,
   resetAnalyticsForTest,
   resolveInternalTraffic,
@@ -137,6 +138,29 @@ describe('GA4 analytics', () => {
     const { win, doc } = fakeEnvironment('lucissicare.com', '', storage);
     expect(initAnalytics(win, doc)).toBe(true);
     expect(calls(win)[2]).toEqual(['config', DEFAULT_GA4_MEASUREMENT_ID, { send_page_view: false, traffic_type: 'internal' }]);
+  });
+
+  it('marks the browser as internal when one of our accounts signs in', () => {
+    const storage = memoryStorage();
+    const { win, doc } = fakeEnvironment('lucissicare.com', '', storage);
+    initAnalytics(win, doc);
+    trackPageView('/', '', win, doc);
+    expect(calls(win).at(-1)?.[2]).not.toHaveProperty('traffic_type');
+
+    expect(markInternalTraffic(win)).toBe(true);
+    expect(storage.getItem(INTERNAL_TRAFFIC_STORAGE_KEY)).toBe('1');
+    expect(calls(win).at(-1)).toEqual(['set', { traffic_type: 'internal' }]);
+    trackPageView('/products', '', win, doc);
+    expect(calls(win).at(-1)?.[2]).toMatchObject({ page_path: '/products', traffic_type: 'internal' });
+    expect(markInternalTraffic(win)).toBe(false);
+
+    // 封鎖儲存：記不住，但不拋錯
+    const blocked = fakeEnvironment('lucissicare.com', '', {
+      getItem: () => { throw new Error('blocked'); },
+      setItem: () => { throw new Error('blocked'); },
+      removeItem: () => { throw new Error('blocked'); },
+    });
+    expect(markInternalTraffic(blocked.win)).toBe(false);
   });
 
   it('sends custom events only after GA4 loads, tagging internal devices', () => {

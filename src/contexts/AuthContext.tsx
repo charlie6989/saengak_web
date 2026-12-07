@@ -3,6 +3,7 @@ import type { User, Session, AuthChangeEvent } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { captureExceptionSafe } from '../lib/sentry';
 import { claimGuestOrders } from '../lib/guestOrders';
+import { excludeInternalAccountTraffic } from '../lib/internalAccount';
 
 /**
  * 認證上下文介面定義
@@ -82,6 +83,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const role = useMemo(() => extractUserRole(user), [user]);
   const isAdmin = useMemo(() => isUserAdmin(user), [user]);
+
+  // 我們自己的帳號（管理員、測試帳號）登入後，這個瀏覽器不再計入流量分析
+  useEffect(() => {
+    excludeInternalAccountTraffic(user);
+  }, [user]);
 
   const refreshSession = useCallback(async () => {
     if (!isSupabaseConfigured) {
