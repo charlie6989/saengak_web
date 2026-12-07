@@ -51,4 +51,17 @@ describe('cart estimated total', () => {
     expect(html).toMatch(/cart-estimated-total[^>]*>NT\$1,500/);
     expect(html).toContain('已達成免運門檻');
   });
+
+  it('keeps one scroll area on mobile with the total and checkout button pinned at the bottom', () => {
+    const html = renderCart(680);
+    const body = html.slice(html.indexOf('data-testid="cart-scroll-body"'), html.indexOf('data-testid="cart-checkout-bar"'));
+    const bar = html.slice(html.indexOf('data-testid="cart-checkout-bar"'));
+    expect(body).toContain('測試商品');
+    expect(body).toContain('cart-footer');
+    expect(body).not.toContain('cart-estimated-total');
+    expect(bar).toMatch(/cart-estimated-total[^>]*>NT\$810/);
+    expect(bar).toContain('登入會員後結帳');
+    expect(html).not.toContain('max-h-[65dvh]');
+    expect(html).not.toContain('cart-shipping-fee-summary');
+  });
 });
