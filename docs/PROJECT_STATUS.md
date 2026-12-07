@@ -13,7 +13,7 @@
 - 原因：CARE 商品 7811130785859（MEDION 女性私密護理凝膠，單支 1.8 g）第三張圖 `qc-7811130785859-detail-fit-20261024.jpg` 原檔只有 861×646，放大後模糊；找不到可用的單支實拍（母站的兩張情境圖有「AI生成」浮水印，不可用作商品照）。
 - 處理（Shopify 後台，Chrome）：以母站「女性護理私密凝膠」的原廠外盒實拍（4284×5712）去背，依 `docs/PRODUCT_IMAGE_STYLE.md` 做成 1600×1600 Ivory 底圖 `medion-box-studio-20261208`，加到商品並移除舊的模糊特寫（檔案仍在 Shopify Files，未刪）。替代文字「MEDION 女性私密護理凝膠｜原廠外盒（1.8 g × 20 支，本商品為單支販售）」。商品圖順序：單支實品管、單支取用情境、原廠外盒。
 - 已驗證：Storefront API 回讀三張圖與替代文字如上，外盒圖 1600×1600。
-- 未處理：上傳時 Shopify Files 多出 3 份沒有被引用的相同檔案（`medion-box-studio-20261208.jpg`、`…_1cc5c291…`、`…_feed4ce9…`），待店主同意後刪除。
+- 清理：上傳時 Shopify Files 多出 3 份沒有被引用的相同檔案（`medion-box-studio-20261208.jpg`、`…_1cc5c291…`、`…_feed4ce9…`），2026-12-08 店主說「刪掉那 3 份重複的圖」後已刪除；Files 搜尋 `medion-box-studio` 只剩商品使用中的 `…_dfa09b7f…`（1 項商品），Storefront 回讀外盒圖仍在。
 
 
 ## 我們自己的帳號不計入流量分析（2026-12-08，店主復盤 12/7 數據後說「要排除我們測試帳號的資料」→「Yes, do it」，分支 `claude/exclude-internal-accounts`）
