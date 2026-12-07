@@ -1,5 +1,12 @@
 # 項目狀態
 
+## 手機購物車版面（2026-12-07，店主傳手機截圖說「手機版購物車設計有問題」，分支 `claude/mobile-cart-layout`）
+
+- 問題（正式站無頭 Chrome 重現）：購物車抽屜的商品列表與頁尾各自捲動，頁尾（明細、優惠券、配送方式、門市搜尋、發票）限高 65dvh。390×844 手機上商品列表只剩 87px、375×667 只剩 32px（商品被切掉）；結帳按鈕在頁尾捲動區最底部，打開購物車時看不到。免運條下方另有一段長運費說明，和配送方式卡片重複。
+- 程式碼（`src/components/feature/CartSidebar.tsx`）：抽屜改為「標題列＋單一捲動區＋底部列」。捲動區依序是免運條、商品、商品小計／優惠折抵／預估運費、優惠券、配送方式、發票、密封品提醒、付款與出貨說明、清空購物車；底部列固定顯示預估總計與結帳按鈕（未登入可訪客結帳時是「登入結帳／訪客結帳」兩個按鈕）。選擇訪客結帳後 Email 與安全驗證放在捲動區最後（較高，不放底部列）。免運條移除長運費說明（各配送方式運費與門檻仍在配送方式卡片）。底部列加 `env(safe-area-inset-bottom)` 留白。測試補在 `tests/cart-estimated-total.test.tsx`。
+- 已執行驗證：typecheck、vitest 955 項、build、`verify:content` 通過。預覽部署 `dpl_EBV67q784GwJMMnnLRsKndGhu9WS` 以無頭 Chrome（iPhone UA、觸控）在 390×844 與 375×667 加入濕巾後打開購物車：只剩一個捲動區（390 高 652px、375 高 475px），商品完整可見，預估總計與「登入會員後結帳」固定在底部，捲到底可看到發票、說明與清空購物車。
+- 未確認：訪客結帳模式（Email＋Turnstile 放在捲動區）未在瀏覽器實測，預覽與無頭瀏覽器都顯示未登入的會員結帳按鈕；店主截圖左側灰色「›」浮動標籤不在網站程式碼中，正式站無頭瀏覽器也沒有出現，推測是手機瀏覽器或擴充功能。
+
 ## 首頁第一次畫面：網頁字型改在頁面載完後載入（2026-12-07，店主看完 LCP 量測後說「Yes, fix it」，分支 `claude/home-first-paint-fonts`）
 
 - 原因（量測見 PR #281）：慢速 4G 下首頁主視覺圖 0.1 秒就下載完，但第一次畫面（FCP＝LCP）要約 7.5 秒。首頁需要的版面分塊（`Footer-*.js`，含 Header、Footer、搜尋、framer-motion）約 3.4 秒才開始下載，和 `src/index.css` @import 的 Google Fonts（Noto Sans TC 可變字重切片約 1.2 MB）搶頻寬，到 7.3 秒才下載完。
@@ -10,6 +17,7 @@
   - 版面位移（CLS，取最大 session window）兩版都是 0.002–0.003，字型換上沒有造成可見位移。
   - 字型樣式表改在約 1.7 秒（慢速 4G）開始下載，最後 20 個 Noto Sans TC 切片仍會載完。
 - Chrome 開預覽確認：三種字型都載入、localStorage 標記寫入、主控台沒有 CSP 或其他錯誤，首頁主視覺與 Cormorant Garamond 小標正常。
+- 已上線：PR #282 於 2026-12-07 合併（`e278240`，店主說「Merge」），正式部署 `dpl_i6FcH1D96UKKmdcpCpyuDDWpMkxR`。lucissicare.com 同條件慢速 4G 兩次：LCP 3.50／3.52 秒（合併前中位數 7.56 秒）、字型樣式表約 1.5 秒開始下載、CLS 0.002；正式 CSS 已不含 Google Fonts @import。
 - 未確認：上線後的真實使用者數據（Search Console Core Web Vitals、Vercel Speed Insights 未啟用）要等累積後再看；首次造訪的使用者會先看到系統字型、幾秒後換成 Noto Sans TC。
 - 之後可再做（尚未做）：`src/mocks/userData.ts` 移出正式版面分塊、framer-motion 改 LazyMotion、首頁分塊 modulepreload、Remix Icon 字型（162 KB）自行託管或改 SVG。
 

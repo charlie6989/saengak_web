@@ -45,12 +45,10 @@ import { fetchStorePickupSettings, loadDeliverySelection, saveDeliverySelection,
 import {
   DISPATCH_PROMISE,
   PAYMENT_METHODS_SHORT,
-  freeShippingRule,
   freeShippingThresholdFor,
   hasPickupFreeTier,
   nextFreeShippingStep,
   resolveShippingMethods,
-  shippingFeeSummary,
   sortedHomeMethods,
   type HomeMethodId,
 } from '../../domain/shippingMethods';
@@ -481,6 +479,55 @@ export default function CartSidebar() {
 
   if (!isCartOpen) return null;
 
+  // 結帳按鈕區：訪客結帳展開時放在捲動區（含 Email 與安全驗證），其他時候放在底部列。
+  // 訪客模式的訊息顯示在訪客送出按鈕旁（SignedOutCheckoutActions），避免手機上捲出可視範圍
+  const checkoutActions = (
+    <>
+      {checkoutMessage && !isGuestMode && (
+        <p className="rounded-sm bg-amber-50 px-3 py-2 text-xs text-amber-800" role="status" data-testid="checkout-message">
+          {checkoutMessage}
+        </p>
+      )}
+
+      {canGuestCheckout ? (
+        <SignedOutCheckoutActions
+          mode={signedOutMode}
+          guestEmail={guestEmail}
+          guestEmailError={guestEmailError}
+          emailFocusKey={guestEmailFocusKey}
+          message={isGuestMode ? checkoutMessage : ''}
+          isBusy={isSubmitting}
+          captchaResetKey={guestCaptchaResetKey}
+          onGuestEmailChange={(email) => {
+            setGuestEmail(email);
+            setGuestEmailError('');
+          }}
+          onCaptchaTokenChange={setGuestCaptchaToken}
+          onMemberCheckout={() => void handleCheckout()}
+          onChooseGuestCheckout={handleChooseGuestCheckout}
+          onSubmitGuestCheckout={() => void handleGuestCheckout()}
+        />
+      ) : (
+      <button
+        onClick={handleCheckout}
+        disabled={isSubmitting || isAuthLoading}
+        data-testid="checkout-button"
+        className="w-full bg-brand text-white py-3 rounded-sm font-semibold hover:bg-brand active:bg-brand transition-all cursor-pointer shadow-md text-sm flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-wait"
+        style={{ fontFamily: "Noto Sans TC, sans-serif" }}
+      >
+        {isSubmitting || isAuthLoading ? (
+           <>
+             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+             <span>{isAuthLoading ? '確認會員狀態...' : '處理中...'}</span>
+           </>
+        ) : (
+           <span>{user ? '前往結帳' : '登入會員後結帳'}</span>
+        )}
+      </button>
+      )}
+    </>
+  );
+
   return (
     <>
       {/* Backdrop */}
@@ -492,7 +539,7 @@ export default function CartSidebar() {
       {/* Cart Sidebar */}
       <div className="fixed right-0 top-0 h-full w-full sm:w-[420px] bg-white shadow-2xl z-50 flex flex-col animate-slide-in">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-white shrink-0">
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
             購物車 <span className="text-brand font-semibold text-base">({items.length} 件商品)</span>
           </h2>
@@ -505,6 +552,9 @@ export default function CartSidebar() {
           </button>
         </div>
 
+        {/* 手機上整個抽屜只有一個捲動區（免運條、商品、明細、優惠、配送、發票），結帳按鈕固定在底部列（2026-12-07）。
+            之前商品列表與頁尾各自捲動，頁尾佔 65% 高度，手機上商品只剩約 90px、結帳按鈕要捲到頁尾底部才看得到。 */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain" data-testid="cart-scroll-body">
         {/* 免運門檻提示條 */}
         {items.length > 0 && (
           <div className="bg-blush/70 border-b border-blush px-6 py-3">
@@ -530,9 +580,6 @@ export default function CartSidebar() {
                 style={{ width: `${freeShippingProgress}%` }}
               />
             </div>
-            <p className="mt-1.5 text-[11px] leading-5 text-gray-600" data-testid="cart-shipping-fee-summary">
-              台灣宅配{shippingMethods.pickupMethods.length > 0 ? '與超商取貨' : ''}，運費：{shippingFeeSummary(shippingMethods)}，{freeShippingRule(shippingMethods)}。使用折扣碼時，實際運費以結帳頁計算為準。
-            </p>
           </div>
         )}
 
@@ -557,7 +604,7 @@ export default function CartSidebar() {
         )}
 
         {/* Cart Items List */}
-        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
+        <div className={`px-6 py-4 space-y-3 ${items.length === 0 ? 'h-full' : ''}`}>
           {items.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center py-16">
               <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-3 text-gray-400">
@@ -658,9 +705,9 @@ export default function CartSidebar() {
           )}
         </div>
 
-        {/* Footer：內容（優惠券、發票、訪客結帳）在矮螢幕上會超過可視高度，限制高度並可獨立捲動，確保結帳按鈕可到達 */}
+        {/* 明細、優惠券、配送方式、發票：和商品一起捲動 */}
         {items.length > 0 && (
-          <div className="border-t border-gray-200 px-6 py-4 bg-white space-y-3 shrink-0 max-h-[65dvh] overflow-y-auto overscroll-contain" data-testid="cart-footer">
+          <div className="border-t border-gray-200 px-6 py-4 bg-white space-y-3" data-testid="cart-footer">
             {/* Total */}
             <div className="py-2 space-y-1">
               <div className="flex items-center justify-between text-xs text-gray-600">
@@ -686,17 +733,6 @@ export default function CartSidebar() {
                 ) : (
                   <span>{formatTwd(cartEstimate.shippingFee)}</span>
                 )}
-              </div>
-              <div className="flex items-center justify-between pt-1 border-t border-gray-100">
-                <div>
-                  <span className="text-sm text-gray-900 font-bold" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                    預估總計
-                  </span>
-                  <p className="text-[10px] text-gray-500">運費與最終金額以結帳頁為準</p>
-                </div>
-                <span className="text-xl font-bold text-brand" data-testid="cart-estimated-total" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                  {formatTwd(cartEstimate.estimatedTotal)}
-                </span>
               </div>
             </div>
 
@@ -1034,55 +1070,11 @@ export default function CartSidebar() {
               </p>
             )}
 
-            {/* Action Buttons */}
-            {/* 訪客模式的訊息顯示在訪客送出按鈕旁（SignedOutCheckoutActions），避免手機上捲出可視範圍 */}
-            {checkoutMessage && !isGuestMode && (
-              <p className="rounded-sm bg-amber-50 px-3 py-2 text-xs text-amber-800" role="status" data-testid="checkout-message">
-                {checkoutMessage}
-              </p>
-            )}
+            {/* 訪客結帳展開後的 Email 與安全驗證較高，放在捲動區最後；其他情況的結帳按鈕在底部列 */}
+            {isGuestMode && checkoutActions}
 
-            {canGuestCheckout ? (
-              <SignedOutCheckoutActions
-                mode={signedOutMode}
-                guestEmail={guestEmail}
-                guestEmailError={guestEmailError}
-                emailFocusKey={guestEmailFocusKey}
-                message={isGuestMode ? checkoutMessage : ''}
-                isBusy={isSubmitting}
-                captchaResetKey={guestCaptchaResetKey}
-                onGuestEmailChange={(email) => {
-                  setGuestEmail(email);
-                  setGuestEmailError('');
-                }}
-                onCaptchaTokenChange={setGuestCaptchaToken}
-                onMemberCheckout={() => void handleCheckout()}
-                onChooseGuestCheckout={handleChooseGuestCheckout}
-                onSubmitGuestCheckout={() => void handleGuestCheckout()}
-              />
-            ) : (
-            <button
-              onClick={handleCheckout}
-              disabled={isSubmitting || isAuthLoading}
-              data-testid="checkout-button"
-              className="w-full bg-brand text-white py-3 rounded-sm font-semibold hover:bg-brand active:bg-brand transition-all cursor-pointer shadow-md text-sm flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-wait"
-              style={{ fontFamily: "Noto Sans TC, sans-serif" }}
-            >
-              {isSubmitting || isAuthLoading ? (
-                 <>
-                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                   <span>{isAuthLoading ? '確認會員狀態...' : '處理中...'}</span>
-                 </>
-              ) : (
-                 <span>{user ? '前往結帳' : '登入會員後結帳'}</span>
-              )}
-            </button>
-            )}
-            
-            <p className="text-xs text-gray-500 text-center mt-2">
-              下一步填寫收件資料與付款，最終金額以結帳頁為準。
-            </p>
-            <ul className="mt-3 space-y-1 text-[11px] leading-5 text-gray-500" data-testid="cart-service-notes">
+            <ul className="space-y-1 text-[11px] leading-5 text-gray-500" data-testid="cart-service-notes">
+              <li>下一步填寫收件資料與付款，最終金額以結帳頁為準。</li>
               <li>{PAYMENT_METHODS_SHORT}</li>
               <li>{DISPATCH_PROMISE.replace(/（例如.*）$/, '')}。</li>
             </ul>
@@ -1117,6 +1109,28 @@ export default function CartSidebar() {
                 </button>
               )}
             </div>
+          </div>
+        )}
+        </div>
+
+        {/* 底部列：預估總計與結帳按鈕固定可見 */}
+        {items.length > 0 && (
+          <div
+            className="shrink-0 border-t border-gray-200 bg-white px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]"
+            data-testid="cart-checkout-bar"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-sm text-gray-900 font-bold" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
+                  預估總計
+                </span>
+                <p className="text-[10px] text-gray-500">運費與最終金額以結帳頁為準</p>
+              </div>
+              <span className="text-xl font-bold text-brand" data-testid="cart-estimated-total" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
+                {formatTwd(cartEstimate.estimatedTotal)}
+              </span>
+            </div>
+            {!isGuestMode && checkoutActions}
           </div>
         )}
       </div>
