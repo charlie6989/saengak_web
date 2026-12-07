@@ -6,7 +6,8 @@
 - 程式碼：新增 `src/lib/internalAccount.ts`。登入帳號若是管理員（`app_metadata.role = 'admin'`）或 `app_metadata.analytics_internal = true`，`AuthProvider` 就把這個瀏覽器標記為內部流量（與 `?ga_internal=1` 同一個 localStorage 標記，登出後保留，`?ga_internal=0` 取消）：GA4 之後的 page_view 與自訂事件帶 `traffic_type=internal`（`markInternalTraffic` 另以 `gtag('set')` 讓自動事件也帶），Vercel 依標記不送，PostHog 立即 `opt_out_capturing` 並停止錄影（`stopPosthogCapture`；載入中才登入時，載入完成後再檢查一次）。帳號名單不放在前端（公開程式庫），只讀登入後 JWT 的 app_metadata。測試：`tests/internal-account.test.ts`，並補 `tests/analytics.test.ts`、`tests/posthog.test.ts`。
 - Supabase 正式專案（已執行，Supabase MCP）：先唯讀比對，正好 10 個帳號，再把 `analytics_internal: true` 合併進 `auth.users.raw_app_meta_data`（不動其他欄位）：明顯的測試帳號 5 個（saengak.com.tw 2 個、example.com、早期 TapPay 測試信箱、一個非管理員的店主信箱）、公司與合作夥伴信箱 5 個（lucissi.com 2 個、lucissicare.com、shipany.io 2 個）。管理員 3 個靠角色判斷，不另加。回讀：27 個帳號中 10 個有標記、10 個的 provider 都還在、管理員仍 3 個。fldubai.com／proton.me 的 11 個 11/12–11/14 註冊帳號與 3 個 Google 登入會員未標記（店主未確認是我們的）。
 - 已執行驗證：typecheck、vitest 967 項、build、`verify:content` 通過。
-- 未確認：正式站尚未實測（需要用我們的帳號登入，Claude 不輸入密碼）；app_metadata 在下次換發登入憑證（最多約 1 小時）或重新登入後才帶到前端。GA4 只篩掉之後的資料，12/8 以前的報表仍含我們的造訪。Claude 之後的量測與截圖一律在網址加 `?ga_internal=1`。
+- 已上線：PR #285 於 2026-12-08 合併（`e7ff370`），合併前 CI 與 Codex 審查（無意見）皆通過。正式站主程式 `/assets/index-B6xdaktS.js` 已含 `analytics_internal` 判斷。
+- 未確認：登入後的實際排除效果尚未在正式站實測（需要用我們的帳號登入，Claude 不輸入密碼；待店主用手機登入一次）；app_metadata 在下次換發登入憑證（最多約 1 小時）或重新登入後才帶到前端。GA4 只篩掉之後的資料，12/8 以前的報表仍含我們的造訪。Claude 之後的量測與截圖一律在網址加 `?ga_internal=1`。
 
 ## 手機購物車版面（2026-12-07，店主傳手機截圖說「手機版購物車設計有問題」，分支 `claude/mobile-cart-layout`）
 
