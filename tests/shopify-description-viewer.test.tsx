@@ -31,7 +31,8 @@ describe('ShopifyDescriptionViewer 跨品類自適應卡（萬用通用商品模
       />
     );
 
-    expect(html).not.toContain('護理規格與成分參數卡');
+    expect(html).not.toContain('主要成分');
+    expect(html).not.toContain('劑型');
     for (const claim of FABRICATED_CLAIMS) expect(html).not.toContain(claim);
     expect(html).toContain('請見商品包裝標示');
     expect(html).toContain('>SAENGAK<');
@@ -46,7 +47,7 @@ describe('ShopifyDescriptionViewer 跨品類自適應卡（萬用通用商品模
       />
     );
 
-    expect(html).toContain('護理規格與成分參數卡');
+    expect(html).toContain('規格與成分');
     expect(html).toContain('150ml');
     expect(html).toContain('韓國');
     expect(html).not.toContain('主要成分');
@@ -77,7 +78,7 @@ describe('ShopifyDescriptionViewer 跨品類自適應卡（萬用通用商品模
       />
     );
 
-    expect(html).toContain('護理規格與成分參數卡');
+    expect(html).toContain('規格與成分');
     expect(html).toContain('MEDION');
     expect(html).not.toContain('Brand Philosophy');
     expect(html).not.toContain('SAENGAK');
@@ -102,11 +103,11 @@ describe('ShopifyDescriptionViewer 跨品類自適應卡（萬用通用商品模
     expect(html).not.toContain('版型與著感指標');
     expect(html).not.toContain('實測尺碼對照指南');
     expect(html).not.toContain('Musinsa');
-    expect(html).not.toContain('商品規格卡 (Product Specifications)');
-    expect(html).not.toContain('材質 (Material)');
+    expect(html).not.toContain('>商品規格<');
+    expect(html).not.toContain('>材質<');
   });
 
-  it('服飾商品有填寫 careSpecs 材質與產地時，列在基本商品資訊', () => {
+  it('服飾商品有填寫 careSpecs 材質與產地時，列在商品資訊', () => {
     const html = renderToString(
       <ShopifyDescriptionViewer
         productName="雲朵純棉中腰三角褲"
@@ -116,11 +117,12 @@ describe('ShopifyDescriptionViewer 跨品類自適應卡（萬用通用商品模
       />
     );
 
-    expect(html).toContain('材質 (Material)');
+    expect(html).toContain('>商品資訊<');
+    expect(html).toContain('>材質<');
     expect(html).toContain('主布：棉 46.7%、嫘縈 46.3%、彈性纖維 7%；底襠：嫘縈 100%');
     expect(html).toContain('中國');
-    expect(html).not.toContain('主要劑型');
-    expect(html).not.toContain('商品規格卡 (Product Specifications)');
+    expect(html).not.toContain('劑型');
+    expect(html).not.toContain('>商品規格<');
   });
 
   it('回歸測試：非服飾、非自有品牌的第三方配件（除毛刀，無 careSpecs）改用萬用通用商品模板，不再誤植保養品文案', () => {
@@ -131,8 +133,9 @@ describe('ShopifyDescriptionViewer 跨品類自適應卡（萬用通用商品模
       />
     );
 
-    expect(html).not.toContain('商品規格卡 (Product Specifications)');
-    expect(html).not.toContain('護理規格與成分參數卡');
+    // 沒有 careSpecs 與 vendor 時只剩產地提醒，不列品牌或保養品欄位
+    expect(html).not.toContain('>品牌<');
+    expect(html).not.toContain('規格與成分');
     expect(html).not.toContain('專利益生菌發酵濾液');
     expect(html).not.toContain('韓國 (Made in Korea) 原裝進口');
     expect(html).not.toContain('水感凝露');
@@ -165,7 +168,7 @@ describe('ShopifyDescriptionViewer 跨品類自適應卡（萬用通用商品模
       />
     );
 
-    expect(html).toContain('商品規格卡 (Product Specifications)');
+    expect(html).toContain('>商品規格<');
     expect(html).toContain('Philips');
     expect(html).not.toContain('精選生活選品');
   });
@@ -211,10 +214,11 @@ describe('ShopifyDescriptionViewer 跨品類自適應卡（萬用通用商品模
     );
 
     // 驗證自訂 fitGuide 正確啟用與渲染
-    expect(html).toContain('寬鬆 (Loose Fit)');
-    expect(html).toContain('輕薄 (Light)');
-    expect(html).toContain('微彈 (Slight)');
-    expect(html).toContain('良好 (Good)');
+    expect(html).toContain('<span class="text-brand">寬鬆</span>');
+    expect(html).toContain('<span class="text-brand">輕薄</span>');
+    expect(html).toContain('<span class="text-brand">微彈</span>');
+    expect(html).toContain('<span class="text-brand">良好</span>');
+    expect(html).not.toContain('(Loose Fit)');
 
     // 驗證自訂 sizeChart 列正確呈現
     expect(html).toContain('2XL (110)');
@@ -270,5 +274,50 @@ describe('商品內容的功能、細節與情境順序', () => {
     const html = renderToString(<ShopifyDescriptionViewer productName="收納包" />);
     expect(html).not.toContain('data-testid="product-features"');
     expect(html).not.toContain('data-testid="product-usage"');
+  });
+});
+
+describe('商品內容精簡（避免重複資訊與中英混排）', () => {
+  it('不再列出與頁面上方重複的品名、類別卡，也不出現英文括號標籤', () => {
+    const html = renderToString(
+      <ShopifyDescriptionViewer
+        productName="Saengak 平衡調理私密潔淨慕斯 (160ml)"
+        category="女性護理"
+        vendor="SAENGAK"
+        careSpecs={{ volume: '160ml', origin: '韓國', ingredients: 'Water, Glycerin, Lactobacillus Ferment Lysate, Bifida Ferment Lysate' }}
+      />
+    );
+    expect(html).not.toContain('基本商品資訊');
+    expect(html).not.toContain('商品品名');
+    expect(html).not.toContain('商品類別');
+    expect(html).not.toMatch(/\((Volume|Origin|Ingredients|Specifications|Product Details|Usage &amp; Storage)\)/);
+    expect(html).toContain('>品牌<');
+    // 成分這類長文字整列靠左，不再靠右對齊
+    expect(html).toMatch(/<dd class="font-semibold text-gray-900 leading-relaxed">Water, Glycerin/);
+  });
+
+  it('只有一張細節卡時佔滿整列，不留半邊空白', () => {
+    const html = renderToString(
+      <ShopifyDescriptionViewer
+        productName="Saengak 平衡調理私密潔淨慕斯"
+        vendor="SAENGAK"
+        craftDetails={[{ category: '質地', title: '綿密泡沫', description: '按壓即出泡', image: 'https://example.com/detail.jpg' }]}
+      />
+    );
+    expect(html).toContain('md:col-span-2');
+    expect(html).toContain('md:flex md:items-center');
+  });
+
+  it('三張細節卡時最後一張佔滿整列', () => {
+    const craft = (title: string) => ({ category: '細節', title, description: '說明', image: `https://example.com/${title}.jpg` });
+    const html = renderToString(
+      <ShopifyDescriptionViewer
+        productName="Saengak 全效微生態修護組"
+        vendor="SAENGAK"
+        craftDetails={[craft('a'), craft('b'), craft('c')]}
+      />
+    );
+    expect(html.match(/md:col-span-2/g)).toHaveLength(1);
+    expect(html.indexOf('md:col-span-2')).toBeGreaterThan(html.indexOf('>b</h4>'));
   });
 });

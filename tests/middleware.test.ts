@@ -437,7 +437,7 @@ describe('product pages', () => {
       '<h2>產品特色</h2><h3>拉鍊封口</h3><p>以網布袋身容納衣物。</p>',
       '<h3>拉鍊與網布接合處</h3><p>使用前請確認已妥善閉合。</p>',
       '<h2>使用情境</h2><h3>貼身衣物，分袋清洗</h3><p>依衣物洗標選擇洗程。</p><h3>洗後通風晾乾</h3>',
-      '<h2>使用方式與保存注意事項 (Usage &amp; Storage)</h2><ul><li>拉上拉鍊。</li><li>懸掛晾乾。</li></ul>',
+      '<h2>使用方式與保存</h2><ul><li>拉上拉鍊。</li><li>懸掛晾乾。</li></ul>',
     ].join(''));
     // 商品描述仍在前面，站內連結在後面
     expect(fallback.indexOf('涼感冰絲布料')).toBeLessThan(fallback.indexOf('<section>'));
@@ -463,9 +463,9 @@ describe('product pages', () => {
       return html.match(/<div data-seo-fallback[^>]*>[\s\S]*?<section>([\s\S]*?)<\/section>/)?.[1] ?? '';
     };
 
-    // 服飾：商品頁不顯示規格卡，材質與製造國別列在「基本商品資訊」；其他欄位不列
+    // 服飾：商品頁不顯示規格卡，材質與產地列在「商品資訊」；其他欄位不列
     expect(await sectionOf({ title: '雲朵純棉中腰內褲', ...specs({ texture: '棉 95%、彈性纖維 5%', origin: '中國', volume: '1 件' }) })).toBe(
-      '<h2>基本商品資訊 (Product Details)</h2><ul><li>材質 (Material)：棉 95%、彈性纖維 5%</li><li>製造國別 (Origin)：中國</li></ul>',
+      '<h2>商品資訊</h2><ul><li>材質：棉 95%、彈性纖維 5%</li><li>產地：中國</li></ul>',
     );
 
     // 保養品：規格卡，順序與商品頁相同
@@ -473,12 +473,12 @@ describe('product pages', () => {
       title: 'Saengak 平衡調理私密潔淨慕斯', productType: '女性護理', vendor: 'SAENGAK', tags: [],
       ...specs({ ingredients: 'Water, Glycerin', volume: '150ml', origin: '韓國' }),
     })).toBe(
-      '<h2>護理規格與成分參數卡 (Specifications)</h2><ul><li>規格容量／單位 (Volume)：150ml</li><li>製造產地 (Origin)：韓國</li><li>主要成分 (Ingredients)：Water, Glycerin</li></ul>',
+      '<h2>規格與成分</h2><ul><li>容量／規格：150ml</li><li>產地：韓國</li><li>主要成分：Water, Glycerin</li></ul>',
     );
 
     // 配件：通用商品規格卡，包含商品頁顯示的品牌
     expect(await sectionOf({ title: '內衣洗衣袋', productType: '生活配件', tags: [], ...specs({ texture: '聚酯纖維網布' }) })).toBe(
-      '<h2>商品規格卡 (Product Specifications)</h2><ul><li>材質／款式 (Material)：聚酯纖維網布</li><li>品牌／來源 (Brand)：LUCISSI</li></ul>',
+      '<h2>商品規格</h2><ul><li>材質／款式：聚酯纖維網布</li><li>品牌：LUCISSI</li></ul>',
     );
 
     // 規格之後的洗滌說明有自己的標題，不會接在規格清單裡
@@ -486,7 +486,7 @@ describe('product pages', () => {
       title: '雲朵純棉中腰內褲', ...specs({ texture: '棉 95%' }),
       careInstructions: { value: JSON.stringify(['冷水手洗。']) },
     })).toBe(
-      '<h2>基本商品資訊 (Product Details)</h2><ul><li>材質 (Material)：棉 95%</li></ul><h2>洗滌與保養說明 (Care Instructions)</h2><ul><li>冷水手洗。</li></ul>',
+      '<h2>商品資訊</h2><ul><li>材質：棉 95%</li></ul><h2>洗滌與保養說明</h2><ul><li>冷水手洗。</li></ul>',
     );
 
     // care_specs 沒填或不是 JSON：不輸出規格

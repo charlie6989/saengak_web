@@ -8,7 +8,7 @@ import type {
 import { isNonSaengakOwnBrandProduct, resolveDisplayVendor } from '../../lib/brandOwnership';
 import { shopifyImageUrl } from '../../lib/shopifyImage';
 import SizeChartTable from './SizeChartTable';
-import { careInstructionsTitle, isApparelProduct, isGenericAccessoryProduct, specCardRows, specCardTitle } from '../../domain/productSpecs';
+import { APPAREL_INFO_TITLE, careInstructionsTitle, isApparelProduct, isGenericAccessoryProduct, specCardRows, specCardTitle, type SpecRow } from '../../domain/productSpecs';
 import type { SizeChart } from '../../domain/sizeChart';
 
 export interface ContentSection {
@@ -270,11 +270,36 @@ export default function ShopifyDescriptionViewer({
   const elasticityValue = fitGuide?.elasticity || '高彈力';
   const breathabilityValue = fitGuide?.breathability || '極佳';
 
-  // 規格卡只列出有實際資料的欄位；一欄都沒有時整張卡不顯示
-  const specRows = specCardRows(specProduct, careSpecs);
-
   // 品牌欄：SAENGAK 商品顯示 SAENGAK；其他商品只在有合法 vendor 時顯示
   const brandLabel = isNonOwnBrand ? legitVendor : (legitVendor || 'SAENGAK');
+
+  // 版型指標：每項三段刻度，亮起的那一段沿用原本的關鍵字判斷
+  const pickStep = (value: string, rules: [RegExp, RegExp, RegExp], fallback: number) => {
+    const idx = rules.findIndex((rule) => rule.test(value));
+    return idx >= 0 ? idx : fallback;
+  };
+  const fitScales = [
+    { label: '版型', steps: ['緊身', '合身', '寬鬆'], active: pickStep(fitValue, [/緊身|slim/i, /合身/, /寬鬆|loose|oversized/i], 1) },
+    { label: '厚薄度', steps: ['輕薄', '適中', '厚實'], active: pickStep(thicknessValue, [/薄|light/i, /中/, /厚|heavy/i], 1) },
+    { label: '彈性', steps: ['無彈', '微彈', '高彈力'], active: pickStep(elasticityValue, [/無|none/i, /微|slight/i, /高/], 2) },
+    { label: '透氣度', steps: ['一般', '良好', '極佳'], active: pickStep(breathabilityValue, [/一般|normal/i, /良好|good/i, /佳/], 2) },
+  ].map((scale) => ({ ...scale, value: scale.steps[scale.active] }));
+
+  // 商品規格：服飾列材質與產地，其他商品列 Shopify care_specs 實際填寫的欄位；
+  // 品牌只在有合法品牌時列出，產地未填時請顧客以包裝標示為準，不自行推定。
+  // 品名與類別已在頁面上方顯示，不再重複列出。
+  const specRows: SpecRow[] = (() => {
+    const rows: SpecRow[] = isApparel
+      ? [{ label: '材質', value: careSpecs?.texture ?? '' }].filter((row) => row.value)
+      : specCardRows(specProduct, careSpecs);
+    if (brandLabel && !rows.some((row) => row.label === '品牌')) rows.unshift({ label: '品牌', value: brandLabel });
+    if (!rows.some((row) => row.label === '產地')) rows.push({ label: '產地', value: careSpecs?.origin || '請見商品包裝標示' });
+    return rows;
+  })();
+  const specTitle = isApparel ? APPAREL_INFO_TITLE : specCardTitle(specProduct);
+  // 成分這類長文字整列顯示並靠左，短欄位左標籤右數值
+  const isLongSpec = (row: SpecRow) => row.value.length > 24;
+
 
   const renderSections = (sections: ContentSection[], kind: 'feature' | 'usage') => sections.length > 0 ? (
       <section className="space-y-6" data-testid={kind === 'feature' ? 'product-features' : 'product-usage'}>
@@ -320,7 +345,7 @@ export default function ShopifyDescriptionViewer({
       {hasLeadContent ? (
         <div
           ref={containerRef}
-          className="bg-white p-6 sm:p-10 rounded-2xl border border-gray-200/70 space-y-6 overflow-hidden [&_.editorial-preface]:p-6 sm:[&_.editorial-preface]:p-8 [&_.editorial-preface]:bg-[#F7F6F3] [&_.editorial-preface]:border-l-4 [&_.editorial-preface]:border-brand [&_.editorial-preface]:rounded-r-2xl [&_.editorial-preface_p]:text-gray-700 [&_.editorial-preface_p]:text-base [&_.editorial-preface_p]:leading-relaxed [&_.editorial-preface_p]:mb-3.5 [&_.editorial-preface_p]:last:mb-0 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-gray-900 [&_h2]:border-l-4 [&_h2]:border-brand [&_h2]:pl-3.5 [&_h2]:mt-10 [&_h2]:mb-4 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-gray-800 [&_h3]:mt-8 [&_h3]:mb-3 [&_h4]:text-lg [&_h4]:font-semibold [&_h4]:text-gray-800 [&_h4]:mt-6 [&_h4]:mb-2 [&_p]:text-base [&_p]:text-gray-700 [&_p]:leading-relaxed [&_p]:mb-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-5 [&_ul]:space-y-2.5 [&_li]:text-gray-700 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-5 [&_ol]:space-y-2.5 [&_li]:text-gray-700 [&_table]:w-full [&_table]:border-collapse [&_table]:my-8 [&_table]:rounded-xl [&_table]:overflow-hidden [&_table]:border [&_table]:border-gray-200 [&_th]:bg-stone-100 [&_th]:text-brand [&_th]:p-3.5 [&_th]:font-bold [&_th]:text-left [&_th]:text-sm [&_td]:p-3.5 [&_td]:border-t [&_td]:border-gray-100 [&_td]:text-gray-700 [&_td]:text-sm [&_blockquote]:border-l-4 [&_blockquote]:border-brand/60 [&_blockquote]:pl-4 [&_blockquote]:py-2 [&_blockquote]:bg-blush/40 [&_blockquote]:rounded-r-xl [&_blockquote]:italic [&_blockquote]:text-gray-700"
+          className="space-y-6 overflow-hidden [&_.editorial-preface]:p-6 sm:[&_.editorial-preface]:p-8 [&_.editorial-preface]:bg-[#F7F6F3] [&_.editorial-preface]:border-l-4 [&_.editorial-preface]:border-brand [&_.editorial-preface]:rounded-r-2xl [&_.editorial-preface_p]:text-gray-700 [&_.editorial-preface_p]:text-base [&_.editorial-preface_p]:leading-relaxed [&_.editorial-preface_p]:mb-3.5 [&_.editorial-preface_p]:last:mb-0 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-gray-900 [&_h2]:border-l-4 [&_h2]:border-brand [&_h2]:pl-3.5 [&_h2]:mt-10 [&_h2]:mb-4 [&_h2:first-child]:mt-0 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-gray-800 [&_h3]:mt-8 [&_h3]:mb-3 [&_h4]:text-lg [&_h4]:font-semibold [&_h4]:text-gray-800 [&_h4]:mt-6 [&_h4]:mb-2 [&_p]:text-base [&_p]:text-gray-700 [&_p]:leading-relaxed [&_p]:mb-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-5 [&_ul]:space-y-2.5 [&_li]:text-gray-700 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-5 [&_ol]:space-y-2.5 [&_li]:text-gray-700 [&_table]:w-full [&_table]:border-collapse [&_table]:my-8 [&_table]:rounded-xl [&_table]:overflow-hidden [&_table]:border [&_table]:border-gray-200 [&_th]:bg-stone-100 [&_th]:text-brand [&_th]:p-3.5 [&_th]:font-bold [&_th]:text-left [&_th]:text-sm [&_td]:p-3.5 [&_td]:border-t [&_td]:border-gray-100 [&_td]:text-gray-700 [&_td]:text-sm [&_blockquote]:border-l-4 [&_blockquote]:border-brand/60 [&_blockquote]:pl-4 [&_blockquote]:py-2 [&_blockquote]:bg-blush/40 [&_blockquote]:rounded-r-xl [&_blockquote]:italic [&_blockquote]:text-gray-700"
           dangerouslySetInnerHTML={{ __html: leadTextHtml }}
         />
       ) : null}
@@ -337,11 +362,17 @@ export default function ShopifyDescriptionViewer({
 
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {displayCrafts.map((craft, idx) => (
-            <div key={idx} className="rounded-2xl border border-gray-200 bg-white overflow-hidden group">
+        <div className={`grid grid-cols-1 gap-6 ${displayCrafts.length > 1 ? 'md:grid-cols-2' : ''}`}>
+          {displayCrafts.map((craft, idx) => {
+            // 單張或奇數張的最後一張佔滿整列（左圖右文），避免兩欄格線留下半邊空白
+            const isWide = displayCrafts.length % 2 === 1 && idx === displayCrafts.length - 1;
+            return (
+            <div
+              key={idx}
+              className={`rounded-2xl border border-gray-200 bg-white overflow-hidden group ${isWide ? 'md:col-span-2' : ''} ${isWide && craft.image ? 'md:flex md:items-center' : ''}`}
+            >
               {craft.image && (
-              <div className="aspect-4/3 sm:aspect-16/11 overflow-hidden bg-stone-50">
+              <div className={`aspect-4/3 sm:aspect-16/11 overflow-hidden bg-stone-50 ${isWide ? 'md:w-1/2 md:shrink-0' : ''}`}>
                 <img
                   src={shopifyImageUrl(craft.image, 900)}
                   alt={craft.title}
@@ -351,19 +382,20 @@ export default function ShopifyDescriptionViewer({
                 />
               </div>
               )}
-              <div className="p-5 space-y-1.5">
+              <div className={`p-5 space-y-1.5 ${isWide ? 'md:p-8' : ''}`}>
                 <span className="text-xs font-bold text-brand">
                   {craft.category}
                 </span>
                 <h4 className="text-base font-bold text-gray-900">
                   {craft.title}
                 </h4>
-                <p className="text-xs text-gray-600 leading-relaxed">
+                <p className={`${isWide ? 'text-sm' : 'text-xs'} text-gray-600 leading-relaxed`}>
                   {craft.description}
                 </p>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
       )}
@@ -379,91 +411,30 @@ export default function ShopifyDescriptionViewer({
               <div className="flex items-center gap-2.5">
                 <i className="ri-dashboard-line text-xl text-brand"></i>
                 <h3 className="text-lg font-bold text-gray-900" style={{ fontFamily: 'Noto Sans TC, sans-serif' }}>
-                  版型與著感指標 (Fit & Feeling Guide)
+                  版型與著感指標
                 </h3>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-10">
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-semibold text-gray-700">
-                  <span>版型 (Fit)</span>
-                  <span className="text-brand">
-                    {fitValue.includes('合身')
-                      ? '合身 (Regular Fit)'
-                      : fitValue.includes('緊身')
-                        ? '緊身 (Slim Fit)'
-                        : fitValue.includes('寬鬆')
-                          ? '寬鬆 (Loose Fit)'
-                          : fitValue}
-                  </span>
+              {fitScales.map((scale) => (
+                <div key={scale.label} className="space-y-2">
+                  <div className="flex justify-between text-xs font-semibold text-gray-700">
+                    <span>{scale.label}</span>
+                    <span className="text-brand">{scale.value}</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5 text-center text-xs font-medium">
+                    {scale.steps.map((step, stepIdx) => (
+                      <div
+                        key={step}
+                        className={`py-2 rounded-lg ${stepIdx === scale.active ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}
+                      >
+                        {step}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <div className="grid grid-cols-3 gap-1.5 text-center text-xs font-medium">
-                  <div className={`py-2 rounded-lg ${fitValue.includes('緊身') || fitValue.toLowerCase().includes('slim') ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}>緊身 (Slim)</div>
-                  <div className={`py-2 rounded-lg ${fitValue.includes('合身') || (!fitValue.includes('緊身') && !fitValue.includes('寬鬆')) ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}>合身 (Regular)</div>
-                  <div className={`py-2 rounded-lg ${fitValue.includes('寬鬆') || fitValue.toLowerCase().includes('loose') || fitValue.toLowerCase().includes('oversized') ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}>寬鬆 (Oversized)</div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-semibold text-gray-700">
-                  <span>厚薄度 (Thickness)</span>
-                  <span className="text-brand">
-                    {thicknessValue.includes('適中')
-                      ? '適中 (Moderate)'
-                      : thicknessValue.includes('輕薄') || thicknessValue.includes('薄')
-                        ? '輕薄 (Light)'
-                        : thicknessValue.includes('厚')
-                          ? '厚實 (Heavy)'
-                          : thicknessValue}
-                  </span>
-                </div>
-                <div className="grid grid-cols-3 gap-1.5 text-center text-xs font-medium">
-                  <div className={`py-2 rounded-lg ${thicknessValue.includes('薄') || thicknessValue.toLowerCase().includes('light') ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}>輕薄 (Light)</div>
-                  <div className={`py-2 rounded-lg ${thicknessValue.includes('中') || (!thicknessValue.includes('薄') && !thicknessValue.includes('厚')) ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}>適中 (Moderate)</div>
-                  <div className={`py-2 rounded-lg ${thicknessValue.includes('厚') || thicknessValue.toLowerCase().includes('heavy') ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}>厚實 (Heavy)</div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-semibold text-gray-700">
-                  <span>彈性 (Elasticity)</span>
-                  <span className="text-brand">
-                    {elasticityValue.includes('無')
-                      ? '無彈 (None)'
-                      : elasticityValue.includes('微')
-                        ? '微彈 (Slight)'
-                        : elasticityValue.includes('高') || elasticityValue.includes('彈')
-                          ? '高彈力 (High)'
-                          : elasticityValue}
-                  </span>
-                </div>
-                <div className="grid grid-cols-3 gap-1.5 text-center text-xs font-medium">
-                  <div className={`py-2 rounded-lg ${elasticityValue.includes('無') || elasticityValue.toLowerCase().includes('none') ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}>無彈 (None)</div>
-                  <div className={`py-2 rounded-lg ${elasticityValue.includes('微') || elasticityValue.toLowerCase().includes('slight') ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}>微彈 (Slight)</div>
-                  <div className={`py-2 rounded-lg ${elasticityValue.includes('高') || (!elasticityValue.includes('無') && !elasticityValue.includes('微')) ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}>高彈力 (High)</div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-semibold text-gray-700">
-                  <span>透氣度 (Breathability)</span>
-                  <span className="text-brand">
-                    {breathabilityValue.includes('極佳') || breathabilityValue.includes('佳')
-                      ? '極佳 (Excellent)'
-                      : breathabilityValue.includes('良好')
-                        ? '良好 (Good)'
-                        : breathabilityValue.includes('一般')
-                          ? '一般 (Normal)'
-                          : breathabilityValue}
-                  </span>
-                </div>
-                <div className="grid grid-cols-3 gap-1.5 text-center text-xs font-medium">
-                  <div className={`py-2 rounded-lg ${breathabilityValue.includes('一般') || breathabilityValue.toLowerCase().includes('normal') ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}>一般 (Normal)</div>
-                  <div className={`py-2 rounded-lg ${breathabilityValue.includes('良好') || breathabilityValue.toLowerCase().includes('good') ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}>良好 (Good)</div>
-                  <div className={`py-2 rounded-lg ${breathabilityValue.includes('極佳') || (!breathabilityValue.includes('一般') && !breathabilityValue.includes('良好')) ? 'bg-brand text-white font-bold' : 'bg-gray-100 text-gray-500'}`}>極佳 (Excellent)</div>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
           )}
@@ -479,60 +450,24 @@ export default function ShopifyDescriptionViewer({
           </div>
           )}
         </>
-      ) : specRows.length > 0 ? (
-        // 規格卡：服飾以外的商品（SAENGAK 保養品或第三方配件），只列出 Shopify 實際填寫的欄位
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-2.5 border-b border-gray-100 pb-4">
-            <i className={`${isGenericAccessory ? 'ri-price-tag-3-line' : 'ri-flask-line'} text-xl text-brand`}></i>
-            <h3 className="text-lg font-bold text-gray-900" style={{ fontFamily: 'Noto Sans TC, sans-serif' }}>
-              {specCardTitle(specProduct)}
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-            {specRows.map((row) => (
-              <div key={row.label} className="flex justify-between gap-4 border-b border-gray-100 pb-3">
-                <span className="text-gray-500">{row.label}</span>
-                <span className="font-semibold text-gray-900 text-right">{row.value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
       ) : null}
 
-      {/* 6. 基本商品資訊 & 洗滌/使用保養說明 */}
+      {/* 6. 商品規格 & 洗滌／使用保養說明 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 space-y-4">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 space-y-4" data-testid="product-specs">
           <h4 className="text-base font-bold text-gray-900 border-b border-gray-100 pb-3" style={{ fontFamily: 'Noto Sans TC, sans-serif' }}>
-            基本商品資訊 (Product Details)
+            {specTitle}
           </h4>
           <dl className="space-y-3.5 text-xs sm:text-sm">
-            <div className="flex justify-between border-b border-gray-100 pb-2.5">
-              <dt className="text-gray-500">商品品名</dt>
-              <dd className="font-semibold text-gray-900">{productName}</dd>
-            </div>
-            <div className="flex justify-between border-b border-gray-100 pb-2.5">
-              <dt className="text-gray-500">商品類別</dt>
-              <dd className="font-semibold text-gray-900">{category || '-'}</dd>
-            </div>
-            {brandLabel && (
-              <div className="flex justify-between border-b border-gray-100 pb-2.5">
-                <dt className="text-gray-500">品牌</dt>
-                <dd className="font-semibold text-gray-900">{brandLabel}</dd>
+            {specRows.map((row, idx) => (
+              <div
+                key={row.label}
+                className={`${isLongSpec(row) ? 'space-y-1.5' : 'flex justify-between gap-4'} ${idx < specRows.length - 1 ? 'border-b border-gray-100 pb-2.5' : ''}`}
+              >
+                <dt className="shrink-0 text-gray-500">{row.label}</dt>
+                <dd className={`font-semibold text-gray-900 ${isLongSpec(row) ? 'leading-relaxed' : 'text-right'}`}>{row.value}</dd>
               </div>
-            )}
-            {/* 服飾不顯示規格卡，材質改列在這裡；只採用 Shopify care_specs.texture 的實際標示 */}
-            {isApparel && careSpecs?.texture && (
-              <div className="flex justify-between gap-4 border-b border-gray-100 pb-2.5">
-                <dt className="shrink-0 text-gray-500">材質 (Material)</dt>
-                <dd className="font-semibold text-gray-900 text-right">{careSpecs.texture}</dd>
-              </div>
-            )}
-            <div className="flex justify-between">
-              <dt className="text-gray-500">製造國別 (Origin)</dt>
-              {/* 產地只採用 Shopify 填寫的資料；未填寫時請顧客以包裝標示為準，不自行推定 */}
-              <dd className="font-semibold text-gray-900">{careSpecs?.origin || '請見商品包裝標示'}</dd>
-            </div>
+            ))}
           </dl>
         </div>
 
@@ -603,7 +538,7 @@ export default function ShopifyDescriptionViewer({
         </div>
       </div>
 
-      {/* 6.5 描述圖片展示專區 (依規範精準置於「基本商品資訊與使用方式」區塊正下方) */}
+      {/* 6.5 描述圖片展示專區 (置於「商品規格與使用方式」區塊正下方) */}
       {visibleDescriptionImages.length > 0 && (
         <div className="space-y-6 animate-fadeIn" data-testid="product-description-images-section">
           <div className="flex items-center gap-2.5 pb-2 border-b border-gray-100">
