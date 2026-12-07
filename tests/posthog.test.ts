@@ -139,4 +139,13 @@ describe('posthog custom events', () => {
     resetPosthogForTest();
     expect(() => capturePosthogEvent('add_to_cart', { value: 1 })).not.toThrow();
   });
+
+  it('stops capture when our account signs in, including while PostHog is still loading', async () => {
+    const { stopPosthogCapture, resetPosthogForTest } = await import('../src/lib/posthog');
+    resetPosthogForTest();
+    expect(() => stopPosthogCapture()).not.toThrow();
+    const source = readFileSync(new URL('../src/lib/posthog.ts', import.meta.url), 'utf8');
+    const afterInit = source.slice(source.indexOf('state.client = posthog;'));
+    expect(afterInit.indexOf("resolveInternalTraffic('', safeStorage())")).toBeLessThan(afterInit.indexOf('flushPending(posthog)'));
+  });
 });

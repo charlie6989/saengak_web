@@ -199,6 +199,19 @@ function applySessionReplay() {
   }
 }
 
+/** 停止收集與錄影（瀏覽器剛被標記為內部流量時呼叫）。還在載入時，載入完成後會再檢查一次標記。 */
+export function stopPosthogCapture(): void {
+  const client = state.client;
+  if (!client) return;
+  try {
+    client.opt_out_capturing();
+    client.stopSessionRecording();
+  } catch {
+    // 分析工具不能影響購物
+  }
+  state.recording = false;
+}
+
 /** 換頁時呼叫：第一次在允許的瀏覽器載入 PostHog，之後依頁面開關畫面錄影。 */
 export function syncPosthog(pathname: string, search: string): void {
   if (typeof window === 'undefined') return;
@@ -237,6 +250,11 @@ export function syncPosthog(pathname: string, search: string): void {
         before_send: (event) => redactPosthogEvent(event, siteHost),
       });
       state.client = posthog;
+      // 載入期間被標記為內部流量（例如我們自己的帳號剛登入）：不送任何事件
+      if (resolveInternalTraffic('', safeStorage())) {
+        stopPosthogCapture();
+        return;
+      }
       restoreCaptureIfUnmarked(posthog, search);
       applySessionReplay();
       flushPending(posthog);

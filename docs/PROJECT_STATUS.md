@@ -1,5 +1,13 @@
 # 項目狀態
 
+## 我們自己的帳號不計入流量分析（2026-12-08，店主復盤 12/7 數據後說「要排除我們測試帳號的資料」→「Yes, do it」，分支 `claude/exclude-internal-accounts`）
+
+- 起因：12/7（台北）lucissicare.com 在 PostHog 有 9 個工作階段，其中 4 個是 Claude 的購物車截圖（模擬 iPhone，iOS 18.0.0）、2 個是 Claude 的速度量測（模擬 Android）、1 個爬蟲（Linux 1024×1024）、1 個很可能是店主手機（GA4 標為回訪、11:20 加入購物車）；真正的顧客只有 1 位（22:04 由 lucissi.com 連來，看舒緩凝膠 2 分鐘，未加入購物車）。GA4 3 位使用者、Vercel 約 7 位訪客也混了這些。原本的排除只靠瀏覽器標記 `?ga_internal=1` 與 GA4 的辦公室 IP，店主手機沒標記、Claude 每次量測都是新瀏覽器。
+- 程式碼：新增 `src/lib/internalAccount.ts`。登入帳號若是管理員（`app_metadata.role = 'admin'`）或 `app_metadata.analytics_internal = true`，`AuthProvider` 就把這個瀏覽器標記為內部流量（與 `?ga_internal=1` 同一個 localStorage 標記，登出後保留，`?ga_internal=0` 取消）：GA4 之後的 page_view 與自訂事件帶 `traffic_type=internal`（`markInternalTraffic` 另以 `gtag('set')` 讓自動事件也帶），Vercel 依標記不送，PostHog 立即 `opt_out_capturing` 並停止錄影（`stopPosthogCapture`；載入中才登入時，載入完成後再檢查一次）。帳號名單不放在前端（公開程式庫），只讀登入後 JWT 的 app_metadata。測試：`tests/internal-account.test.ts`，並補 `tests/analytics.test.ts`、`tests/posthog.test.ts`。
+- Supabase 正式專案（已執行，Supabase MCP）：先唯讀比對，正好 10 個帳號，再把 `analytics_internal: true` 合併進 `auth.users.raw_app_meta_data`（不動其他欄位）：明顯的測試帳號 5 個（saengak.com.tw 2 個、example.com、早期 TapPay 測試信箱、一個非管理員的店主信箱）、公司與合作夥伴信箱 5 個（lucissi.com 2 個、lucissicare.com、shipany.io 2 個）。管理員 3 個靠角色判斷，不另加。回讀：27 個帳號中 10 個有標記、10 個的 provider 都還在、管理員仍 3 個。fldubai.com／proton.me 的 11 個 11/12–11/14 註冊帳號與 3 個 Google 登入會員未標記（店主未確認是我們的）。
+- 已執行驗證：typecheck、vitest 967 項、build、`verify:content` 通過。
+- 未確認：正式站尚未實測（需要用我們的帳號登入，Claude 不輸入密碼）；app_metadata 在下次換發登入憑證（最多約 1 小時）或重新登入後才帶到前端。GA4 只篩掉之後的資料，12/8 以前的報表仍含我們的造訪。Claude 之後的量測與截圖一律在網址加 `?ga_internal=1`。
+
 ## 手機購物車版面（2026-12-07，店主傳手機截圖說「手機版購物車設計有問題」，分支 `claude/mobile-cart-layout`）
 
 - 問題（正式站無頭 Chrome 重現）：購物車抽屜的商品列表與頁尾各自捲動，頁尾（明細、優惠券、配送方式、門市搜尋、發票）限高 65dvh。390×844 手機上商品列表只剩 87px、375×667 只剩 32px（商品被切掉）；結帳按鈕在頁尾捲動區最底部，打開購物車時看不到。免運條下方另有一段長運費說明，和配送方式卡片重複。

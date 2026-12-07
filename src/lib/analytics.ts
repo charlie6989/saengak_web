@@ -6,6 +6,7 @@
  * - 內部流量（2026-11-25）：GA4 後台以店主網路 IP 標記 traffic_type=internal，並由「Internal Traffic」資料篩選器排除。
  *   IP 會變、手機網路也不在規則內，所以另外提供裝置標記：開一次 `?ga_internal=1` 後，這個瀏覽器之後都送
  *   traffic_type=internal；`?ga_internal=0` 取消。標記存在 localStorage，清除網站資料也會一併取消。
+ *   我們自己的帳號（管理員或 app_metadata.analytics_internal）登入後也會自動標記（2026-12-08，見 src/lib/internalAccount.ts）。
  * - 網址去掉查詢字串（2026-11-29）：page_location、page_referrer 只保留商品分類、UTM 與 Google 廣告點擊參數
  *   （gclid 等，GA4 歸因需要），避免訂單編號、搜尋字詞等進入 GA4。用 gtag('set') 設定，自動事件也套用。
  * 隱私權政策已說明使用 Google Analytics 與 Cookie（src/pages/privacy）。
@@ -84,6 +85,26 @@ export function resolveInternalTraffic(search: string, storage: Pick<Storage, 'g
   }
 }
 
+/**
+ * 把這個瀏覽器標記為內部流量（我們自己的帳號登入後呼叫）。之後 GA4 送 traffic_type=internal，
+ * Vercel 與 PostHog 不收；要取消一樣開 `?ga_internal=0`。回傳是否這次才標記。
+ */
+export function markInternalTraffic(win: AnalyticsWindow = window): boolean {
+  const storage = safeLocalStorage(win);
+  let marked = false;
+  try {
+    if (storage && storage.getItem(INTERNAL_TRAFFIC_STORAGE_KEY) !== '1') {
+      storage.setItem(INTERNAL_TRAFFIC_STORAGE_KEY, '1');
+      marked = true;
+    }
+  } catch {
+    // 封鎖儲存時無法記住，仍讓這一頁的 GA4 事件帶內部流量標記
+  }
+  // 已載入的 GA4：之後自動送的事件（scroll、user_engagement）也帶標記
+  if (loadedId && win.gtag) win.gtag('set', { traffic_type: 'internal' });
+  return marked;
+}
+
 function safeLocalStorage(win: Window): Storage | undefined {
   try {
     return win.localStorage;
@@ -132,11 +153,13 @@ export function trackPageView(pathname: string, search: string, win: AnalyticsWi
   const pageReferrer = lastLocation ?? redactReferrer(doc.referrer);
   lastLocation = pageLocation;
   win.gtag('set', { page_location: pageLocation, page_referrer: pageReferrer });
+  const internal = resolveInternalTraffic('', safeLocalStorage(win));
   win.gtag('event', 'page_view', {
     page_location: pageLocation,
     page_referrer: pageReferrer,
     page_path: `${pathname}${query}`,
     page_title: doc.title,
+    ...(internal ? { traffic_type: 'internal' } : {}),
   });
 }
 
