@@ -17,6 +17,7 @@
   - 版面位移（CLS，取最大 session window）兩版都是 0.002–0.003，字型換上沒有造成可見位移。
   - 字型樣式表改在約 1.7 秒（慢速 4G）開始下載，最後 20 個 Noto Sans TC 切片仍會載完。
 - Chrome 開預覽確認：三種字型都載入、localStorage 標記寫入、主控台沒有 CSP 或其他錯誤，首頁主視覺與 Cormorant Garamond 小標正常。
+- 已上線：PR #282 於 2026-12-07 合併（`e278240`，店主說「Merge」），正式部署 `dpl_i6FcH1D96UKKmdcpCpyuDDWpMkxR`。lucissicare.com 同條件慢速 4G 兩次：LCP 3.50／3.52 秒（合併前中位數 7.56 秒）、字型樣式表約 1.5 秒開始下載、CLS 0.002；正式 CSS 已不含 Google Fonts @import。
 - 未確認：上線後的真實使用者數據（Search Console Core Web Vitals、Vercel Speed Insights 未啟用）要等累積後再看；首次造訪的使用者會先看到系統字型、幾秒後換成 Noto Sans TC。
 - 之後可再做（尚未做）：`src/mocks/userData.ts` 移出正式版面分塊、framer-motion 改 LazyMotion、首頁分塊 modulepreload、Remix Icon 字型（162 KB）自行託管或改 SVG。
 
