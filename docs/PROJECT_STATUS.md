@@ -5,7 +5,16 @@
 - 起因：以 GPTBot UA 抓正式站，退換貨說明、關於我們、客服中心、優惠活動的伺服器 HTML 只有標題、一句說明與站內連結，不執行 JavaScript 的 AI 爬蟲讀不到退貨條件、公司資料等本文；首頁 Organization 結構化資料缺統一編號、地址、客服聯絡方式，也沒有連到母品牌 LUCISSI。
 - 程式碼：四頁的文字移到 `src/content/returnPolicy.ts`、`about.ts`、`customerService.ts`、`promotionGuide.ts`，頁面改讀這些內容（畫面不變）；`api/_lib/static-page-content.ts` 用同一份文字組成爬蟲備援區塊，`middleware.ts` 的固定頁帶入。優惠頁只放免運說明（程式預設運費）、3 步驟與 6 則使用須知，活動本身不放。`siteJsonLd` 加 `taxID`、`address`（PostalAddress，郵遞區號 221 與 lucissi.com 相同）、`contactPoint`（客服信箱、客服中心網址）、`parentOrganization`（`https://lucissi.com/#organization`）。測試補在 `tests/middleware.test.ts`。
 - 已執行驗證：typecheck、vitest 98 檔 968 項、build、`verify:content` 通過；本機開發伺服器確認關於我們、退換貨說明、優惠頁的標題與段落和修改前相同。
-- 未確認：正式站以 GPTBot／Googlebot UA 回讀與 Rich Results 測試待合併後執行。
+- 已上線：PR #287 於 2026-12-08 合併（`d64c52b`），合併前 CI 與 Codex 審查（無意見）皆通過。正式站以 GPTBot UA 回讀，爬蟲備援區塊的純文字字數：退換貨說明 927、關於我們 891、客服中心 410、優惠活動 1,033（原本各只有標題與一句說明）；首頁 Organization 已含 `taxID`、`address`、`contactPoint`、`parentOrganization`。
+- 未確認：Google Rich Results 測試未執行。
+
+## MEDION 第三張商品圖改為原廠外盒（2026-12-08，店主說「MEDION 主圖 請找圖來補足」→「好，兩項都做」）
+
+- 原因：CARE 商品 7811130785859（MEDION 女性私密護理凝膠，單支 1.8 g）第三張圖 `qc-7811130785859-detail-fit-20261024.jpg` 原檔只有 861×646，放大後模糊；找不到可用的單支實拍（母站的兩張情境圖有「AI生成」浮水印，不可用作商品照）。
+- 處理（Shopify 後台，Chrome）：以母站「女性護理私密凝膠」的原廠外盒實拍（4284×5712）去背，依 `docs/PRODUCT_IMAGE_STYLE.md` 做成 1600×1600 Ivory 底圖 `medion-box-studio-20261208`，加到商品並移除舊的模糊特寫（檔案仍在 Shopify Files，未刪）。替代文字「MEDION 女性私密護理凝膠｜原廠外盒（1.8 g × 20 支，本商品為單支販售）」。商品圖順序：單支實品管、單支取用情境、原廠外盒。
+- 已驗證：Storefront API 回讀三張圖與替代文字如上，外盒圖 1600×1600。
+- 清理：上傳時 Shopify Files 多出 3 份沒有被引用的相同檔案（`medion-box-studio-20261208.jpg`、`…_1cc5c291…`、`…_feed4ce9…`），2026-12-08 店主說「刪掉那 3 份重複的圖」後已刪除；Files 搜尋 `medion-box-studio` 只剩商品使用中的 `…_dfa09b7f…`（1 項商品），Storefront 回讀外盒圖仍在。
+
 
 ## 我們自己的帳號不計入流量分析（2026-12-08，店主復盤 12/7 數據後說「要排除我們測試帳號的資料」→「Yes, do it」，分支 `claude/exclude-internal-accounts`）
 
