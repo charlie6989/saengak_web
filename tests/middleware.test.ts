@@ -17,7 +17,12 @@ import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../src/do
 import { structuredDataShippingRate } from '../src/domain/structuredDataShipping';
 import { HOME_HERO_PRELOAD_IMAGE, heroImageSrc, homeHero } from '../src/content/homeHero';
 import { buildFaqItems } from '../src/content/faq';
-import { resolveShippingMethods } from '../src/domain/shippingMethods';
+import { freeShippingRule, resolveShippingMethods } from '../src/domain/shippingMethods';
+import { siteContent } from '../src/content/site';
+import { RETURN_POLICY_SECTIONS } from '../src/content/returnPolicy';
+import { ABOUT_SELECTION_PRINCIPLES, ABOUT_STORY, ABOUT_TALK } from '../src/content/about';
+import { CUSTOMER_SERVICE_INTRO } from '../src/content/customerService';
+import { PROMOTION_FAQS } from '../src/content/promotionGuide';
 
 const SHELL = readFileSync('index.html', 'utf8');
 const CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36';
@@ -605,7 +610,14 @@ describe('home, listing and article pages', () => {
       url: 'https://lucissicare.com/',
       email: 'service@lucissi.com',
       sameAs: ['https://line.me/R/ti/p/@lucissi'],
+      taxID: '90014835',
+      address: { '@type': 'PostalAddress', streetAddress: '長興街1段14號', addressLocality: '汐止區', addressRegion: '新北市', postalCode: '221', addressCountry: 'TW' },
+      contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', email: 'service@lucissi.com', url: 'https://lucissicare.com/customer-service' },
+      parentOrganization: { '@id': 'https://lucissi.com/#organization', url: 'https://lucissi.com/' },
     });
+    // 分欄地址合起來與頁面顯示的登記地址相同
+    const { region, locality, street } = siteContent.postalAddress;
+    expect(`${region}${locality}${street}`).toBe(siteContent.registeredAddress);
     expect(organization.logo).toMatch(/\.png$/);
     expect(readFileSync(`public${new URL(organization.logo).pathname}`).length).toBeGreaterThan(0);
     expect(website).toMatchObject({ '@type': 'WebSite', inLanguage: 'zh-TW' });
@@ -705,6 +717,38 @@ describe('home, listing and article pages', () => {
     expect(page).toContain('useShippingMethods(true)');
     // 其他固定頁不帶 FAQ
     expect(jsonLdBlocks((await render('/about')).html).map((block) => block['@type'])).not.toContain('FAQPage');
+  });
+
+  it('serves the body text of the return policy, about, customer service and promotion pages to crawlers', async () => {
+    const fallbackOf = async (path: string) => (await render(path)).html.match(/<div data-seo-fallback[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    const returns = await fallbackOf('/return-policy');
+    for (const section of RETURN_POLICY_SECTIONS) {
+      expect(returns).toContain(`<h2>${escapeHtml(section.heading)}</h2>`);
+      for (const text of [...section.paragraphs, ...(section.after ?? [])]) expect(returns).toContain(`<p>${escapeHtml(text)}</p>`);
+    }
+    expect(returns).toContain(escapeHtml(siteContent.registeredAddress));
+
+    const about = await fallbackOf('/about');
+    for (const text of [...ABOUT_STORY.paragraphs, ...ABOUT_TALK.paragraphs, ...ABOUT_SELECTION_PRINCIPLES.map((item) => item.description)]) {
+      expect(about).toContain(`<p>${escapeHtml(text)}</p>`);
+    }
+    expect(about).toContain(`統一編號：${siteContent.taxId}`);
+
+    const service = await fallbackOf('/customer-service');
+    expect(service).toContain(`<p>${escapeHtml(CUSTOMER_SERVICE_INTRO)}</p>`);
+    expect(service).toContain(`<p>${escapeHtml(siteContent.supportContact)}</p>`);
+
+    const promotion = await fallbackOf('/promotion');
+    for (const faq of PROMOTION_FAQS) expect(promotion).toContain(`<h3>${escapeHtml(faq.q)}</h3><p>${escapeHtml(faq.a)}</p>`);
+    expect(promotion).toContain(escapeHtml(freeShippingRule(resolveShippingMethods({ pickupEnabled: true }))));
+
+    // 頁面讀同一份文字，伺服器 HTML 與畫面才會一致
+    expect(readFileSync('src/pages/return-policy/page.tsx', 'utf8')).toContain('RETURN_POLICY_SECTIONS.map(');
+    expect(readFileSync('src/pages/about/page.tsx', 'utf8')).toContain('ABOUT_STORY.paragraphs.map(');
+    expect(readFileSync('src/pages/customer-service/page.tsx', 'utf8')).toContain('{CUSTOMER_SERVICE_INTRO}');
+    const promotionPage = readFileSync('src/pages/promotion/page.tsx', 'utf8');
+    expect(promotionPage).toContain('PROMOTION_FAQS.map(');
+    expect(promotionPage).toContain('PROMOTION_STEPS.map(');
   });
 
   it('puts the Shopify article body into the crawler text, so AI crawlers that do not run JavaScript can read it', async () => {

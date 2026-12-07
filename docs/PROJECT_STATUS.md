@@ -1,5 +1,12 @@
 # 項目狀態
 
+## 固定頁伺服器本文與 Organization 公司資料（2026-12-08，SEO／GEO 健檢後店主說「好，兩項都做」，分支 `claude/seo-static-pages-org`）
+
+- 起因：以 GPTBot UA 抓正式站，退換貨說明、關於我們、客服中心、優惠活動的伺服器 HTML 只有標題、一句說明與站內連結，不執行 JavaScript 的 AI 爬蟲讀不到退貨條件、公司資料等本文；首頁 Organization 結構化資料缺統一編號、地址、客服聯絡方式，也沒有連到母品牌 LUCISSI。
+- 程式碼：四頁的文字移到 `src/content/returnPolicy.ts`、`about.ts`、`customerService.ts`、`promotionGuide.ts`，頁面改讀這些內容（畫面不變）；`api/_lib/static-page-content.ts` 用同一份文字組成爬蟲備援區塊，`middleware.ts` 的固定頁帶入。優惠頁只放免運說明（程式預設運費）、3 步驟與 6 則使用須知，活動本身不放。`siteJsonLd` 加 `taxID`、`address`（PostalAddress，郵遞區號 221 與 lucissi.com 相同）、`contactPoint`（客服信箱、客服中心網址）、`parentOrganization`（`https://lucissi.com/#organization`）。測試補在 `tests/middleware.test.ts`。
+- 已執行驗證：typecheck、vitest 98 檔 968 項、build、`verify:content` 通過；本機開發伺服器確認關於我們、退換貨說明、優惠頁的標題與段落和修改前相同。
+- 未確認：正式站以 GPTBot／Googlebot UA 回讀與 Rich Results 測試待合併後執行。
+
 ## 我們自己的帳號不計入流量分析（2026-12-08，店主復盤 12/7 數據後說「要排除我們測試帳號的資料」→「Yes, do it」，分支 `claude/exclude-internal-accounts`）
 
 - 起因：12/7（台北）lucissicare.com 在 PostHog 有 9 個工作階段，其中 4 個是 Claude 的購物車截圖（模擬 iPhone，iOS 18.0.0）、2 個是 Claude 的速度量測（模擬 Android）、1 個爬蟲（Linux 1024×1024）、1 個很可能是店主手機（GA4 標為回訪、11:20 加入購物車）；真正的顧客只有 1 位（22:04 由 lucissi.com 連來，看舒緩凝膠 2 分鐘，未加入購物車）。GA4 3 位使用者、Vercel 約 7 位訪客也混了這些。原本的排除只靠瀏覽器標記 `?ga_internal=1` 與 GA4 的辦公室 IP，店主手機沒標記、Claude 每次量測都是新瀏覽器。

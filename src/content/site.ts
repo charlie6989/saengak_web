@@ -3,6 +3,8 @@ export const siteContent = {
   legalName: '拜悠衣品有限公司',
   taxId: '90014835',
   registeredAddress: '新北市汐止區長興街1段14號',
+  // 結構化資料（Organization.address）用的分欄地址；合起來必須等於 registeredAddress。郵遞區號與 lucissi.com 相同。
+  postalAddress: { region: '新北市', locality: '汐止區', street: '長興街1段14號', postalCode: '221', country: 'TW' },
   companyEmail: 'service@lucissi.com',
   lineOfficialId: '@lucissi',
   lineAddFriendUrl: 'https://line.me/R/ti/p/@lucissi',

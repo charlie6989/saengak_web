@@ -3,29 +3,22 @@ import EditorialHero from '../../components/feature/EditorialHero';
 import Header from '../../components/feature/Header';
 import Footer from '../../components/feature/Footer';
 import { siteContent } from '../../content/site';
-import { CARE_PILLARS, ENDORSEMENT } from '../../content/carePillars';
+import { CARE_PILLARS } from '../../content/carePillars';
+import {
+  ABOUT_APPROACH_HEADING,
+  ABOUT_BUSINESS_HEADING,
+  ABOUT_CLOSING,
+  ABOUT_HERO,
+  ABOUT_SELECTION_HEADING,
+  ABOUT_SELECTION_PRINCIPLES,
+  ABOUT_STORY,
+  ABOUT_TALK,
+} from '../../content/about';
 
 const textLink = 'inline-flex min-h-11 items-center gap-3 text-sm font-medium text-brand underline decoration-brand/30 underline-offset-8 transition-colors hover:decoration-brand focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand';
 const eyebrow = 'text-xs font-medium tracking-[0.18em] text-[#6E6662]';
 const heading = 'text-3xl font-medium leading-snug text-brand md:text-4xl md:leading-10';
 
-const selectionPrinciples = [
-  {
-    number: '01',
-    title: '從日常需求出發',
-    description: '清潔、保濕、舒緩，每天的貼身內搭，或是生理期的每一天。我們從實際使用的時刻思考，讓每一件選品都有清楚的位置。',
-  },
-  {
-    number: '02',
-    title: '把選擇說清楚',
-    description: '護理品的用途與使用方式、衣物的材質與尺寸，都是挑選時值得留意的細節。我們希望陪妳理解差異，再做適合自己的選擇。',
-  },
-  {
-    number: '03',
-    title: '尊重每個人的感受',
-    description: '每個人的肌膚、身形與生活習慣都不同。照顧自己可以依照當下的需要，找到舒服、願意持續的日常步調。',
-  },
-];
 
 export default function AboutPage() {
   return (
@@ -36,8 +29,8 @@ export default function AboutPage() {
           image="/images/lucissi-v5/about-hero.webp"
           alt="選品工作桌前，仔細閱讀護理產品包裝的女性"
           eyebrow="ABOUT LUCISSI CARE"
-          title="把照顧自己，放回日常裡。"
-          description={`LUCISSI CARE 是 ${ENDORSEMENT}。從私密保養、舒適內搭到生理期照護，為妳挑選更自在的日常選擇。`}
+          title={ABOUT_HERO.title}
+          description={ABOUT_HERO.description}
         >
           <a href="#our-story" className={`${textLink} mt-6`}>
             認識 LUCISSI <span aria-hidden="true">↓</span>
@@ -48,14 +41,12 @@ export default function AboutPage() {
           <div className="mx-auto grid max-w-6xl gap-8 px-6 md:grid-cols-[1fr_1.3fr] md:gap-20 md:px-10">
             <div>
               <p className={eyebrow}>OUR STORY</p>
-              <h2 id="story-title" className={`${heading} mt-5`}>
-                從貼近身體的小事，<br />開始照顧自己。
+              <h2 id="story-title" className={`${heading} mt-5 whitespace-pre-line`}>
+                {ABOUT_STORY.heading.replace('，', '，\n')}
               </h2>
             </div>
             <div className="space-y-5 text-base leading-8">
-              <p>忙碌的生活裡，我們常常把時間留給工作、家人與待辦事項。留給自己的照顧，可以從每天用的護理品、早晨換上的貼身衣物開始。</p>
-              <p>LUCISSI CARE 是 {ENDORSEMENT}。我們把私密保養、舒適內搭與生理期照護放在一起，因為它們都貼近身體，也貼近生活。</p>
-              <p>我們希望，當妳想多照顧自己一點時，這裡有清楚的方向，也有適合妳的日常選擇。</p>
+              {ABOUT_STORY.paragraphs.map((text) => <p key={text}>{text}</p>)}
             </div>
           </div>
         </section>
@@ -64,7 +55,7 @@ export default function AboutPage() {
           <div className="mx-auto max-w-6xl px-6 md:px-10">
             <div className="mb-10 md:mb-14">
               <p className={eyebrow}>OUR SELECTION</p>
-              <h2 id="selection-title" className={`${heading} mt-5`}>貼近妳的日常照護</h2>
+              <h2 id="selection-title" className={`${heading} mt-5`}>{ABOUT_SELECTION_HEADING}</h2>
             </div>
             <div className="grid items-start gap-10 md:grid-cols-2 md:gap-16 lg:gap-24">
               <figure className="md:sticky md:top-32">
@@ -96,9 +87,9 @@ export default function AboutPage() {
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 md:grid-cols-[1.15fr_1fr] md:gap-16 md:px-10 lg:gap-24">
             <div>
               <p className={eyebrow}>THOUGHTFULLY CHOSEN</p>
-              <h2 id="approach-title" className={`${heading} mt-5`}>選品，從理解日常開始。</h2>
+              <h2 id="approach-title" className={`${heading} mt-5`}>{ABOUT_APPROACH_HEADING}</h2>
               <div className="mt-8 divide-y divide-[#E8DFDB]">
-                {selectionPrinciples.map((principle) => (
+                {ABOUT_SELECTION_PRINCIPLES.map((principle) => (
                   <div key={principle.number} className="flex gap-5 py-6 first:pt-0 last:pb-0">
                     <span aria-hidden="true" className="pt-1 text-xs tracking-widest text-[#6E6662]">{principle.number}</span>
                     <div>
@@ -132,10 +123,9 @@ export default function AboutPage() {
             />
             <div>
               <p className={eyebrow}>LUCISSI Talk｜私密對話</p>
-              <h2 id="talk-title" className={`${heading} mt-5`}>讓私密，<br />成為可以自在聊的日常。</h2>
+              <h2 id="talk-title" className={`${heading} mt-5 whitespace-pre-line`}>{ABOUT_TALK.heading.replace('，', '，\n')}</h2>
               <div className="mt-6 space-y-4 text-base leading-8">
-                <p>關於私密照護、貼身內搭、伸展與保養，或是身體的細微感受，每個人的經驗都值得被好好聽見。</p>
-                <p>在 LUCISSI Talk，我們從生活裡的小提問出發，分享照護觀念與日常靈感。希望妳在閱讀與交流之間，更了解自己的需要，也更自在地談論自己。</p>
+                {ABOUT_TALK.paragraphs.map((text) => <p key={text}>{text}</p>)}
               </div>
               <Link to="/community" className={`${textLink} mt-6`}>走進私密對話 <span aria-hidden="true">↗</span></Link>
             </div>
@@ -145,8 +135,8 @@ export default function AboutPage() {
         <section aria-labelledby="shop-title" className="bg-brand px-6 py-16 text-center text-white md:py-20">
           <div className="mx-auto max-w-2xl">
             <p className="text-xs tracking-[0.18em] text-blush">A LITTLE CARE, EVERY DAY</p>
-            <h2 id="shop-title" className="mt-5 text-3xl font-medium leading-snug text-white md:text-4xl md:leading-10">從今天，多留一點照顧給自己。</h2>
-            <p className="mt-5 text-base leading-8 text-blush">從一件貼近日常的選品開始，找到屬於妳的舒適步調。</p>
+            <h2 id="shop-title" className="mt-5 text-3xl font-medium leading-snug text-white md:text-4xl md:leading-10">{ABOUT_CLOSING.heading}</h2>
+            <p className="mt-5 text-base leading-8 text-blush">{ABOUT_CLOSING.body}</p>
             <Link to="/products" className="mt-8 inline-flex min-h-12 items-center justify-center gap-6 bg-[#F7F6F3] px-8 py-3 text-sm font-medium text-brand transition-colors hover:bg-blush focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
               開始選購 <span aria-hidden="true">→</span>
             </Link>
@@ -155,7 +145,7 @@ export default function AboutPage() {
 
         <section aria-labelledby="business-title" className="px-6 py-12 md:px-10 md:py-14">
           <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-[1fr_3fr] md:gap-12">
-            <h2 id="business-title" className="text-base font-medium text-brand">營運與聯絡資訊</h2>
+            <h2 id="business-title" className="text-base font-medium text-brand">{ABOUT_BUSINESS_HEADING}</h2>
             <dl className="grid gap-6 text-sm leading-6 sm:grid-cols-2">
               <div><dt className="text-xs text-[#6E6662]">營運公司</dt><dd className="mt-1">{siteContent.legalName}</dd></div>
               <div><dt className="text-xs text-[#6E6662]">統一編號</dt><dd className="mt-1">{siteContent.taxId}</dd></div>
