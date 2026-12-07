@@ -1,6 +1,5 @@
-/* Korean Typography - Noto Sans TC；首頁主視覺與免運區塊的標題用 Noto Serif TC、英文小標用 Cormorant Garamond 斜體（比照 LUCISSI 母站） */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..900&family=Noto+Serif+TC:wght@400&family=Cormorant+Garamond:ital,wght@1,400&display=swap')
-layer(base);
+/* Korean Typography - Noto Sans TC；首頁主視覺與免運區塊的標題用 Noto Serif TC、英文小標用 Cormorant Garamond 斜體（比照 LUCISSI 母站）。
+   字型樣式表由 src/lib/webFonts.ts 在頁面載完後加入，不放在這裡擋住第一次畫面（2026-12-07）。 */
 
 @import 'tailwindcss';
 

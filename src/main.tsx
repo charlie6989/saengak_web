@@ -4,6 +4,7 @@ import App from './App.tsx'
 import { sanitizeBreadcrumb, sanitizeEvent } from './lib/sentry'
 import { reloadForStaleChunk } from './lib/staleChunk'
 import { startProductListPrefetch } from './lib/productListPrefetch'
+import { loadWebFonts } from './lib/webFonts'
 import './index.css'
 
 const sentryDsn = import.meta.env.VITE_PUBLIC_SENTRY_DSN
@@ -29,6 +30,9 @@ if (sentryDsn) {
 window.addEventListener('vite:preloadError', (event) => {
   reloadForStaleChunk((event as Event & { payload?: unknown }).payload)
 })
+
+// 網頁字型等頁面載完才載入，先用系統字型畫出畫面（2026-12-07，見 src/lib/webFonts.ts）。
+loadWebFonts()
 
 // 進站就是商品列表頁時，畫面渲染前先開始抓商品，不等頁面分塊與 effect（2026-12-01）。
 startProductListPrefetch(window.location.pathname)
