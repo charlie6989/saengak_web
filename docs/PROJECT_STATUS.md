@@ -1,5 +1,18 @@
 # 項目狀態
 
+## 首頁第一次畫面：網頁字型改在頁面載完後載入（2026-12-07，店主看完 LCP 量測後說「Yes, fix it」，分支 `claude/home-first-paint-fonts`）
+
+- 原因（量測見 PR #281）：慢速 4G 下首頁主視覺圖 0.1 秒就下載完，但第一次畫面（FCP＝LCP）要約 7.5 秒。首頁需要的版面分塊（`Footer-*.js`，含 Header、Footer、搜尋、framer-motion）約 3.4 秒才開始下載，和 `src/index.css` @import 的 Google Fonts（Noto Sans TC 可變字重切片約 1.2 MB）搶頻寬，到 7.3 秒才下載完。
+- 程式碼：`src/index.css` 移除 Google Fonts @import；新增 `src/lib/webFonts.ts`，由 `src/main.tsx` 呼叫，在 window load 後（最晚 8 秒）加入同一個樣式表；曾載完字型的瀏覽器（localStorage `lucissi:web-fonts-loaded`）直接載入。字型到之前用系統字型（PingFang TC、微軟正黑體、Georgia），`display=swap` 換上。CSP 不需修改。測試 `tests/web-fonts.test.ts`。
+- 已執行驗證：typecheck、vitest 97 檔 960 項、build、`verify:content` 通過。預覽部署 `dpl_6QkJhGiGHgx1oc8W7LvRxGeboUZh` 對正式站 `dpl_EbgQv4nCbCuEYZE4u7ZhTL27rKCR`，無頭 Chrome 手機 390×844、CPU 4 倍降速、停用快取、每次新的瀏覽器環境、交替成對，每次先清除 localStorage（量首次造訪）：
+  - 慢速 4G（150 ms、1.6 Mbps）10 對：LCP 中位數 7.56 → 3.09 秒（10 對全部較快，最慢 3.13 秒）；LCP 元素仍是 `home-welcome-split.webp`。
+  - 快速 4G（60 ms、9 Mbps）5 對：1.63 → 1.16 秒（5 對全部較快）。
+  - 版面位移（CLS，取最大 session window）兩版都是 0.002–0.003，字型換上沒有造成可見位移。
+  - 字型樣式表改在約 1.7 秒（慢速 4G）開始下載，最後 20 個 Noto Sans TC 切片仍會載完。
+- Chrome 開預覽確認：三種字型都載入、localStorage 標記寫入、主控台沒有 CSP 或其他錯誤，首頁主視覺與 Cormorant Garamond 小標正常。
+- 未確認：上線後的真實使用者數據（Search Console Core Web Vitals、Vercel Speed Insights 未啟用）要等累積後再看；首次造訪的使用者會先看到系統字型、幾秒後換成 Noto Sans TC。
+- 之後可再做（尚未做）：`src/mocks/userData.ts` 移出正式版面分塊、framer-motion 改 LazyMotion、首頁分塊 modulepreload、Remix Icon 字型（162 KB）自行託管或改 SVG。
+
 ## 首頁 LCP 量測：精簡查詢前後（2026-12-07，店主說「Measure the home page LCP」）
 
 - 比較：PR #268（首頁精簡查詢）前一個正式部署 `dpl_DD8QYXSFMQ1PA2FQzC7Z1eYC493H`（#267，主程式 `index-DZQUC3Lg.js`）vs 目前正式部署 `dpl_EbgQv4nCbCuEYZE4u7ZhTL27rKCR`（`7cc3a10`，`index-C6rtnl_Y.js`）。Vercel 分享連結 2026-12-08 01:20 UTC 到期。部署網址不送分析（只在 lucissicare.com）。
