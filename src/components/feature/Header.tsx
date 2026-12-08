@@ -176,7 +176,7 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
     ? resolveCategoryName(new URLSearchParams(location.search).get('category') || '')
     : '';
   const desktopNavClass = (active: boolean) =>
-    `font-semibold transition-colors duration-200 whitespace-nowrap hover:text-brand outline-hidden focus:outline-hidden ${active ? 'text-brand border-b border-brand' : 'text-[#2A2725]'}`;
+    `text-sm xl:text-base font-semibold transition-colors duration-200 whitespace-nowrap hover:text-brand outline-hidden focus:outline-hidden ${active ? 'text-brand border-b border-brand' : 'text-[#2A2725]'}`;
   // 公告列不另打 API，直接用程式預設門檻（比照 lucissi.com：超商取貨滿 NT$699、宅配滿 NT$1,500 免運）。
   // 超商取貨關閉或 site_settings 門檻改變時，這裡要一起改。手機寬度只放得下超商那一句。
   const pickupFree = `超商取貨滿 ${formatTwd(DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD)}`;
@@ -246,13 +246,11 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
 
               {/* 中央 - 完整導航選單 - 桌面版 */}
               <nav
-                className="hidden lg:flex items-center justify-center flex-1"
-                style={{ gap: 'min(24px, 1.8vw)' }} // 七個項目，間距略收
+                className="hidden lg:flex items-center justify-center flex-1 gap-5 xl:gap-7"
               >
                 <Link
                   to="/products"
                   className={desktopNavClass(location.pathname === '/products' && !activeCategory)}
-                  style={{ fontSize: 'min(16px, 1.11vw)' }}
                 >
                   全部商品
                 </Link>
@@ -263,45 +261,36 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
                     to={category.href}
                     aria-current={activeCategory === category.name ? 'page' : undefined}
                     className={desktopNavClass(activeCategory === category.name)}
-                    style={{ fontSize: 'min(16px, 1.11vw)' }}
                   >
                     {category.name}
                   </Link>
                 ))}
 
                 <Link
+                  to="/promotion"
+                  aria-current={location.pathname === '/promotion' ? 'page' : undefined}
+                  className={desktopNavClass(location.pathname === '/promotion')}
+                >
+                  優惠活動
+                </Link>
+
+                <Link
                   to="/community"
                   className={desktopNavClass(location.pathname.startsWith('/community') || location.pathname.startsWith('/blog'))}
-                  style={{ fontSize: 'min(16px, 1.11vw)' }}
                 >
                   LUCISSI Talk
                 </Link>
               </nav>
 
-              {/* 右側 - 功能圖標 - 手機版優化 */}
-              <div
-                className="flex items-center ml-auto"
-                style={{ gap: 'min(16px, 1.39vw)' }} // 手機版減少間距
-              >
-                {/* 搜尋按鈕 - 手機版也顯示 */}
+              {/* 右側 - 功能圖標（統一 44px 點擊區與 24px 圖示比例） */}
+              <div className="flex items-center ml-auto gap-1.5 xl:gap-2">
+                {/* 搜尋按鈕 */}
                 <button
                   onClick={handleSearchIconClick}
                   aria-label="開啟商品搜尋"
-                  className="flex items-center justify-center cursor-pointer transition-colors duration-200 hover:text-brand outline-hidden focus:outline-hidden border-none bg-transparent"
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    border: 'none',
-                    background: 'transparent'
-                  }}
+                  className="flex h-11 w-11 items-center justify-center cursor-pointer transition-colors duration-200 text-[#2A2725] hover:text-brand outline-hidden focus:outline-hidden border-none bg-transparent"
                 >
-                  <i
-                    className="ri-search-line"
-                    style={{
-                      fontSize: '28px',
-                      color: '#2A2725'
-                    }}
-                  ></i>
+                  <i className="ri-search-line text-2xl leading-none" aria-hidden="true"></i>
                 </button>
 
                 {/* 用戶選單 - 桌面版 */}
@@ -309,21 +298,9 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
                   <button
                     onClick={handleUserIconClick}
                     aria-label={user ? '開啟會員選單' : '前往會員登入'}
-                    className="flex items-center justify-center cursor-pointer transition-colors duration-200 hover:text-brand outline-hidden focus:outline-hidden border-none bg-transparent"
-                    style={{
-                      width: 'min(24px, 1.67vw)',
-                      height: 'min(24px, 1.67vw)',
-                      border: 'none',
-                      background: 'transparent'
-                    }}
+                    className="flex h-11 w-11 items-center justify-center cursor-pointer transition-colors duration-200 text-[#2A2725] hover:text-brand outline-hidden focus:outline-hidden border-none bg-transparent"
                   >
-                    <i
-                      className="ri-user-line"
-                      style={{
-                        fontSize: 'min(24px, 1.67vw)',
-                        color: '#2A2725'
-                      }}
-                    ></i>
+                    <i className="ri-user-line text-2xl leading-none" aria-hidden="true"></i>
                   </button>
 
                   {/* 用戶下拉選單 */}
@@ -393,39 +370,22 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
                   )}
                 </div>
 
-                {/* 購物車按鈕 - 手機版優化 */}
+                {/* 購物車按鈕 - 桌面版（0 件時隱藏徽章，與手機版一致） */}
                 <button
                   onClick={handleCartClick}
                   aria-label="開啟購物車"
                   data-testid="desktop-cart-button"
-                  className="flex items-center justify-center cursor-pointer relative transition-colors duration-200 hover:text-brand outline-hidden focus:outline-hidden border-none bg-transparent"
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    border: 'none',
-                    background: 'transparent'
-                  }}
+                  className="flex h-11 w-11 items-center justify-center cursor-pointer relative transition-colors duration-200 text-[#2A2725] hover:text-brand outline-hidden focus:outline-hidden border-none bg-transparent"
                 >
-                  <i
-                    className="ri-shopping-bag-line"
-                    style={{
-                      fontSize: '28px',
-                      color: '#2A2725'
-                    }}
-                  ></i>
-                  <span
-                    className="absolute -top-1 -right-1 text-white flex items-center justify-center text-center leading-none"
-                    style={{
-                      backgroundColor: '#EF4444',
-                      borderRadius: '50%',
-                      width: '20px',
-                      height: '20px',
-                      fontSize: '12px',
-                      fontWeight: '600'
-                    }}
-                  >
-                    {getTotalItems()}
-                  </span>
+                  <i className="ri-shopping-bag-line text-2xl leading-none" aria-hidden="true"></i>
+                  {getTotalItems() > 0 && (
+                    <span
+                      data-testid="desktop-cart-badge"
+                      className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 bg-brand text-white flex items-center justify-center text-center text-[11px] font-semibold leading-none"
+                    >
+                      {getTotalItems()}
+                    </span>
+                  )}
                 </button>
               </div>
             </div>
@@ -503,15 +463,7 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
             <span className="text-sm font-semibold text-gray-900">購物車</span>
             {getTotalItems() > 0 && (
               <span
-                className="absolute -top-1 -right-1 text-white flex items-center justify-center"
-                style={{
-                  backgroundColor: '#EF4444',
-                  borderRadius: '50%',
-                  width: '22px',
-                  height: '22px',
-                  fontSize: '12px',
-                  fontWeight: '600'
-                }}
+                className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 bg-brand text-white flex items-center justify-center text-xs font-semibold leading-none"
               >
                 {getTotalItems()}
               </span>

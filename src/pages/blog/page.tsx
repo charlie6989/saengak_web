@@ -22,7 +22,6 @@ interface TocItem {
 export default function BlogArticle() {
   const { handle } = useParams<{ handle?: string }>();
   const navigate = useNavigate();
-  const [isBookmarked, setIsBookmarked] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [article, setArticle] = useState<ShopifyArticle | null>(null);
   // 標題、說明、canonical 與 BlogPosting：與伺服器產生的 head 相同（src/lib/structuredData.ts）
@@ -317,22 +316,8 @@ export default function BlogArticle() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-start">
             {/* 左側主文章內容 (8 欄) */}
             <article className="lg:col-span-8 bg-white p-6 sm:p-10 md:p-12 rounded-2xl shadow-xs border border-gray-100/80">
-              {/* Article Top Actions */}
-              <div className="flex items-center justify-between pb-6 mb-8 border-b border-gray-100">
-                <div className="flex items-center space-x-3">
-                  <button
-                    onClick={() => setIsBookmarked(!isBookmarked)}
-                    className={`flex items-center space-x-2 px-4 py-2 text-sm rounded-lg transition-all cursor-pointer font-medium ${
-                      isBookmarked
-                        ? 'bg-brand text-white'
-                        : 'bg-gray-50 text-gray-700 hover:bg-blush hover:text-brand'
-                    }`}
-                  >
-                    <i className={isBookmarked ? 'ri-bookmark-fill' : 'ri-bookmark-line'}></i>
-                    <span>{isBookmarked ? '已收藏' : '收藏'}</span>
-                  </button>
-                </div>
-
+              {/* Article Top Actions（只保留實際可用的分享功能，移除未寫入儲存的假書籤按鈕） */}
+              <div className="flex items-center justify-end pb-6 mb-8 border-b border-gray-100">
                 <div className="relative">
                   <button
                     onClick={() => setShowShareMenu(!showShareMenu)}

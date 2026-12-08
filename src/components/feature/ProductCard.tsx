@@ -5,6 +5,7 @@ import { resolveDisplayVendor } from '../../lib/brandOwnership';
 import { isProductSoldOut } from '../../domain/algorithms';
 import { compareAtPriceLabel } from '../../domain/solutionSection';
 import { shopifyImageUrl } from '../../lib/shopifyImage';
+import { useFavorites } from '../../contexts/FavoritesContext';
 
 interface Product {
   id: string | number;
@@ -66,7 +67,8 @@ export function extractSingleSentenceDescription(product: Product): string {
 }
 
 export default function ProductCard({ product, priority = false }: ProductCardProps) {
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const isWishlisted = isFavorite(product.id);
   // 圖片載入失敗時不再換成圖庫照片，改為隱藏圖片、只留底色
   const [imageSrc, setImageSrc] = useState(shopifyImageUrl(product.image, 600));
   const [hoverSrc, setHoverSrc] = useState(shopifyImageUrl(product.hoverImage || product.image, 600));
@@ -96,11 +98,17 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
     ? product.id.split('/').pop()
     : product.id;
 
-  // 卡片本身是商品連結；收藏按鈕在連結內，點擊時不觸發導頁
+  // 卡片本身是商品連結；收藏按鈕在連結內，點擊時不觸發導頁，並寫入真實收藏狀態
   const handleWishlistClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsWishlisted(!isWishlisted);
+    void toggleFavorite({
+      id: product.id,
+      name: displayTitle || product.name,
+      price: product.price,
+      image: product.image,
+      variantGid: product.variants?.[0]?.id ?? null,
+    });
   };
 
   return (
@@ -228,11 +236,13 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
 
           {/* Wishlist Icon - Moved to right side of content */}
           <button
+            type="button"
             onClick={handleWishlistClick}
+            aria-pressed={isWishlisted}
             aria-label={isWishlisted ? `從收藏移除 ${product.name}` : `收藏 ${product.name}`}
             className="w-6 h-6 flex items-center justify-center hover:bg-gray-100 rounded-sm transition-colors cursor-pointer shrink-0"
           >
-            <i className={`${isWishlisted ? 'ri-heart-fill text-red-500' : 'ri-heart-line text-gray-500'} text-sm`}></i>
+            <i className={`${isWishlisted ? 'ri-heart-fill text-brand' : 'ri-heart-line text-gray-500'} text-sm`}></i>
           </button>
         </div>
 

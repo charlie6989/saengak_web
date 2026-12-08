@@ -8,6 +8,7 @@ import { compareAtPriceLabel, isBundleProduct, selectSolutionView, type Solution
 import { captureExceptionSafe } from '../../../lib/sentry';
 import { shopifyImageUrl } from '../../../lib/shopifyImage';
 import { isNonSaengakOwnBrandProduct, resolveDisplayVendor } from '../../../lib/brandOwnership';
+import { useFavorites } from '../../../contexts/FavoritesContext';
 
 interface Product {
   id: string;
@@ -39,6 +40,7 @@ const hasHoverImage = (product: { image: string; hoverImage?: string }) =>
   Boolean(product.hoverImage) && product.hoverImage !== product.image;
 
 export default function SolutionSection() {
+  const { isFavorite, toggleFavorite } = useFavorites();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<SolutionTab>('bundles');
@@ -325,18 +327,31 @@ export default function SolutionSection() {
                               </p>
                             </div>
 
-                            <button
-                              type="button"
-                              aria-label={`收藏 ${product.name}`}
-                              onClick={(e) => {
-                                // 收藏按鈕在商品連結內，點擊時不導頁
-                                e.preventDefault();
-                                e.stopPropagation();
-                              }}
-                              className="w-6 h-6 flex items-center justify-center hover:bg-gray-100 rounded-sm transition-colors cursor-pointer shrink-0"
-                            >
-                              <i className="ri-heart-line text-gray-500 text-sm"></i>
-                            </button>
+                            {(() => {
+                              const wishlisted = isFavorite(product.id);
+                              return (
+                                <button
+                                  type="button"
+                                  aria-pressed={wishlisted}
+                                  aria-label={wishlisted ? `從收藏移除 ${product.name}` : `收藏 ${product.name}`}
+                                  onClick={(e) => {
+                                    // 收藏按鈕在商品連結內，點擊時不導頁，並同步寫入收藏
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    void toggleFavorite({
+                                      id: product.id,
+                                      name: product.name,
+                                      price: product.price,
+                                      image: product.image,
+                                      variantGid: product.variants?.[0]?.id ?? null,
+                                    });
+                                  }}
+                                  className="w-6 h-6 flex items-center justify-center hover:bg-gray-100 rounded-sm transition-colors cursor-pointer shrink-0"
+                                >
+                                  <i className={`${wishlisted ? 'ri-heart-fill text-brand' : 'ri-heart-line text-gray-500'} text-sm`}></i>
+                                </button>
+                              );
+                            })()}
                           </div>
 
                           {/* Price Block */}

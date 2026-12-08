@@ -1,5 +1,16 @@
 # 項目狀態
 
+## 全站 UX 第 1 波止血修復（2026-12-09，店主指示「整批第 1 波」，分支 `fix/wave1-ux-polish`）
+
+- 程式碼設定：
+  - Tailwind v4 全黑遮罩修復：`src/components/feature/AuthModal.tsx`、`src/pages/search/page.tsx`、`src/pages/profile/page.tsx` 3 處已移除的 `bg-opacity-50` 改為 `bg-black/50`。
+  - `/welcome` 改版（`src/pages/welcome/page.tsx`）：移除過時的 3 步驟精靈與「目前未公告新會員折扣或免運門檻」舊文案、彩紅漸層與舊四分類；改為 Calm Care 單頁歡迎頁，保留新舊會員問候（加 `ph-no-capture`），直接內嵌 `LucissiMemberPerkCard` 與現行 `CARE_PILLARS` 三大照護分類入口。
+  - 收藏功能接通與移除假書籤：新增 `src/contexts/FavoritesContext.tsx`（登入會員讀寫既有 Supabase `user_favorites`、未登入暫存 `localStorage` `lucissi:guest-favorites`，正規化 Shopify Product ID），掛載於 `src/App.tsx`；`ProductCard` 與首頁 `SolutionSection` 收藏按鈕改接 `useFavorites()`，`profile/page.tsx` 移除收藏時同步更新 `markRemoved()`；`src/pages/blog/page.tsx` 移除未寫入儲存的假 `isBookmarked` 書籤按鈕。
+  - 導覽列與登入窗：`src/components/feature/Header.tsx` 桌面導覽補上「優惠活動」（`/promotion`），修正桌面導覽字級與 44px 會員圖示尺寸，0 件時隱藏桌面購物車徽章並改用 `bg-brand`；`AuthModal` 移除 `default` 模式上方多餘的藍色「使用獨立頁面獲得更好的體驗」導頁框。
+  - 回歸測試：新增 `tests/wave1-ux-polish.test.tsx`（8 項），保護上述修復並禁止 `src/` 殘留 `bg-opacity-*`。
+- 已執行驗證（本機）：`npm run typecheck`、`npm run build`、`npm run verify:content`（215 檔）、`npm run verify:supabase`、`npm audit --omit=dev --audit-level=moderate`（0 vulnerabilities）均通過；Vitest 共 98/99 檔、970 項通過（含新增 8 項與 `posthog`、`member-auth-ui`、`prelaunch-pages`、`website-modification-checklist`）；僅 `tests/shopify-client.test.ts` 的 9 項 Live Shopify Storefront API 連線測試因本機執行環境無對外網路（`fetch failed`）未通過。`tsconfig.app.json` 檢查未在本次新增任何診斷錯誤。
+- 尚未確認：遠端 GitHub CI（含 Live Shopify 測試）、PR 合併與正式站部署、登入會員實際寫入正式 `user_favorites` 與正式站瀏覽器畫面待上線後實測。
+
 ## 手機選單看不到「登入 / 註冊」（2026-12-08，店主手機截圖「手機近來看不到 登入」，分支 `claude/mobile-menu-login`）
 
 - 原因：手機全屏選單貼齊畫面底部，底部浮動按鈕列（選單／搜尋／購物車，約 104px，z-50）蓋住選單最後幾列；未登入時「登入 / 註冊」是最後一列，被完全蓋住，選單也沒有留白可以捲上來。
