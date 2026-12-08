@@ -538,7 +538,20 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
               animation: 'slideUp 0.3s ease-out'
             }}
           >
-            <nav className="py-6">
+            {/* 底部留白：選單貼齊畫面底部，最後幾列會被底部浮動按鈕列（約 104px）蓋住，要能捲到按鈕上方 */}
+            <nav className="pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))]">
+              {/* 未登入：登入入口放在最上方，打開選單就看得到 */}
+              {!user && (
+                <Link
+                  to="/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-left px-6 py-4 text-lg font-semibold text-gray-800 hover:bg-gray-50 transition-colors duration-200 border-b border-gray-100 flex items-center"
+                >
+                  <i className="ri-user-line mr-3 text-xl text-brand"></i>
+                  登入 / 註冊
+                </Link>
+              )}
+
               {/* 全部商品 */}
               <Link
                 to="/products"
@@ -594,10 +607,9 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
                 </Link>
               </div>
 
-              {/* 用戶選單 */}
+              {/* 用戶選單（已登入；未登入的登入入口在選單最上方） */}
+              {user && (
               <div className="pt-2">
-                {user ? (
-                  <>
                     {/* ph-no-capture：會員姓名與 Email 不進入 PostHog 畫面錄影（src/lib/posthog.ts） */}
                     <div className="px-6 py-4 bg-gray-50 border-b border-gray-200 ph-no-capture">
                       <div
@@ -651,18 +663,8 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
                       <i className="ri-logout-box-line mr-3 text-xl text-brand"></i>
                       登出
                     </button>
-                  </>
-                ) : (
-                  <Link
-                    to="/login"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full text-left px-6 py-4 text-lg font-semibold text-gray-800 hover:bg-gray-50 transition-colors duration-200 flex items-center"
-                  >
-                    <i className="ri-user-line mr-3 text-xl text-brand"></i>
-                    登入 / 註冊
-                  </Link>
-                )}
               </div>
+              )}
             </nav>
           </div>
         </div>
