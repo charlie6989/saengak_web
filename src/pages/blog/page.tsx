@@ -12,6 +12,9 @@ import { lookupPageState, servedDocumentFor } from '../../lib/servedDocument';
 import { articleBreadcrumbs, articleMeta, breadcrumbJsonLd, buildArticleJsonLd } from '../../lib/structuredData';
 import { getShopifyArticles, lookupShopifyArticleByHandle, getShopifyProducts, type ShopifyArticle, type ShopifyProduct } from '../../lib/shopify';
 import { compareAtPriceLabel } from '../../domain/solutionSection';
+import { selectArticleRecommendedProducts } from '../../domain/articleRecommendations';
+import { shopifyImageUrl } from '../../lib/shopifyImage';
+import { LUCISSI_MEMBER_PERK_ENABLED } from '../../lib/memberPerk';
 
 interface TocItem {
   id: string;
@@ -44,6 +47,7 @@ export default function BlogArticle() {
   const [reloadKey, setReloadKey] = useState(0);
   const [activeTocId, setActiveTocId] = useState<string>('');
   const [readingProgress, setReadingProgress] = useState(0);
+  const [isMobileTocOpen, setIsMobileTocOpen] = useState(false);
 
   const activeHandle = handle || 'daily-feminine-care-guide';
 
@@ -155,21 +159,27 @@ export default function BlogArticle() {
     }
   }, [article]);
 
-  // 推薦商品改用 Shopify 真實商品（有貨優先）；讀取失敗時整張卡片不顯示
-  const [recommendedProducts, setRecommendedProducts] = useState<ShopifyProduct[]>([]);
+  // 推薦商品改用精簡查詢抓完整商品池，再依文章主題精準配對（有貨優先）；讀取失敗時區塊不顯示
+  const [catalogProducts, setCatalogProducts] = useState<ShopifyProduct[]>([]);
   useEffect(() => {
     let cancelled = false;
-    getShopifyProducts({ first: 12 })
+    getShopifyProducts({ first: 50, fields: 'list' })
       .then((items) => {
-        if (!cancelled) setRecommendedProducts(sortAvailableFirst(items || []).slice(0, 3));
+        if (!cancelled) setCatalogProducts(sortAvailableFirst(items || []));
       })
       .catch(() => {
-        if (!cancelled) setRecommendedProducts([]);
+        if (!cancelled) setCatalogProducts([]);
       });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const recommendationPlan = useMemo(
+    () => selectArticleRecommendedProducts(article, catalogProducts, 3),
+    [article, catalogProducts],
+  );
+  const recommendedProducts = recommendationPlan.products;
 
   const handleShare = (platform: string) => {
     const url = window.location.href;
@@ -273,10 +283,10 @@ export default function BlogArticle() {
 
   return (
     <div className="flow-root min-h-screen bg-ivory" style={{ fontFamily: 'Noto Sans TC, sans-serif' }}>
-      {/* 頂部閱讀進度條 */}
+      {/* 頂部閱讀進度條（移至 Header 下緣，不與頂部公告列重疊） */}
       <div
-        className="fixed top-0 left-0 h-1 bg-brand z-50 transition-all duration-150 ease-out"
-        style={{ width: `${readingProgress}%` }}
+        className="fixed left-0 h-1 bg-brand z-40 transition-all duration-150 ease-out"
+        style={{ top: 'calc(var(--marquee-height) + 64px)', width: `${readingProgress}%` }}
       />
 
       <Header />
@@ -371,11 +381,117 @@ export default function BlogArticle() {
                 </div>
               </div>
 
+              {/* 手機版文首可折疊章節目錄：一進文章就能快速跳轉重點，不再掉到 3,000 字文末 */}
+              {toc.length > 0 && (
+                <div className="mb-8 border border-gray-200 bg-ivory lg:hidden" data-testid="mobile-article-toc">
+                  <button
+                    type="button"
+                    onClick={() => setIsMobileTocOpen((open) => !open)}
+                    aria-expanded={isMobileTocOpen}
+                    className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-brand cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2">
+                      <i className="ri-list-check text-base" aria-hidden="true"></i>
+                      <span>文章章節目錄（{toc.length} 段重點）</span>
+                    </span>
+                    <i
+                      className={`ri-arrow-down-s-line text-lg transition-transform ${isMobileTocOpen ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
+                    ></i>
+                  </button>
+                  {isMobileTocOpen && (
+                    <nav aria-label="文章快速章節目錄" className="border-t border-gray-200 px-3 py-2 space-y-1">
+                      {toc.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setIsMobileTocOpen(false);
+                            handleTocClick(item.id);
+                          }}
+                          className={`block w-full text-left py-2 px-2 text-xs text-gray-700 hover:bg-white hover:text-brand cursor-pointer ${
+                            item.level === 3 ? 'pl-5 text-gray-500' : 'font-medium'
+                          }`}
+                        >
+                          {item.text}
+                        </button>
+                      ))}
+                    </nav>
+                  )}
+                </div>
+              )}
+
               {/* 文章正文內容 (注入專屬排版系統) */}
               <div
                 className="article-content"
                 dangerouslySetInnerHTML={{ __html: processedHtml }}
               />
+
+              {/* 文末對題日常選品導購區塊（桌機與手機皆在正文結束後立即可見） */}
+              {recommendedProducts.length > 0 && (
+                <section
+                  aria-labelledby="article-contextual-products-heading"
+                  data-testid="article-contextual-products"
+                  className="mt-12 border border-brand/25 bg-ivory p-5 sm:p-7"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-gray-200">
+                    <div>
+                      <p className="text-xs font-medium tracking-[0.16em] text-brand">CURATED FOR THIS TOPIC</p>
+                      <h3 id="article-contextual-products-heading" className="mt-1 text-lg sm:text-xl font-bold text-gray-900">
+                        {recommendationPlan.heading}
+                      </h3>
+                      <p className="mt-1 text-xs sm:text-sm text-gray-600">{recommendationPlan.subtitle}</p>
+                    </div>
+                    <Link
+                      to={recommendationPlan.ctaHref}
+                      className="inline-flex shrink-0 items-center text-xs sm:text-sm font-semibold text-brand underline underline-offset-4 hover:text-brand-ink"
+                    >
+                      {recommendationPlan.ctaLabel}
+                      <span aria-hidden="true" className="ml-1.5">→</span>
+                    </Link>
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {recommendedProducts.map((product) => {
+                      const productNumericId = product.id.split('/').pop() || product.id;
+                      return (
+                        <Link
+                          key={product.id}
+                          to={`/product/${productNumericId}`}
+                          className="group flex sm:flex-col gap-3.5 sm:gap-0 border border-gray-200 bg-white p-3 sm:p-0 transition-colors hover:border-brand"
+                        >
+                          <div className="w-20 h-20 sm:w-full sm:h-auto sm:aspect-square overflow-hidden bg-gray-50 shrink-0">
+                            <img
+                              src={shopifyImageUrl(product.image, 400)}
+                              alt={product.name || product.title}
+                              loading="lazy"
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0 sm:p-3.5 flex flex-col justify-between">
+                            <h4 className="text-sm font-semibold text-gray-900 line-clamp-2 group-hover:text-brand transition-colors leading-snug">
+                              {product.name || product.title}
+                            </h4>
+                            <div className="mt-2 flex items-center justify-between gap-2">
+                              <span className="text-sm font-bold text-brand">{formatTwd(product.price)}</span>
+                              <span className="text-xs font-medium text-brand group-hover:underline">查看商品 →</span>
+                            </div>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+
+                  {LUCISSI_MEMBER_PERK_ENABLED && (
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-3.5 text-xs text-gray-600">
+                      <span>新會員首次購物可領取不限金額免運代碼（超商與宅配皆適用）。</span>
+                      <Link to="/promotion" className="font-semibold text-brand underline underline-offset-4 hover:text-brand-ink">
+                        前往領取首單免運 →
+                      </Link>
+                    </div>
+                  )}
+                </section>
+              )}
 
               {/* 專欄標籤 */}
               {visibleTags.length > 0 && (
@@ -417,9 +533,9 @@ export default function BlogArticle() {
             {/* 右側重點摘要與互動目錄側邊欄 (4 欄 - Sticky) */}
             <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
               {/* 「本篇核心速讀」已移除（2026-11-29）：原本依網址關鍵字挑三組固定文字，多數文章不對題 */}
-              {/* 卡片 2: 📑 文章目錄導覽 (Interactive Table of Contents) */}
+              {/* 卡片 2: 📑 文章目錄導覽 (桌機側欄常駐；手機改由文首折疊目錄顯示) */}
               {toc.length > 0 && (
-                <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90">
+                <div className="hidden lg:block bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90">
                   <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
                     <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
                       <i className="ri-list-check text-brand text-lg"></i>
@@ -459,15 +575,17 @@ export default function BlogArticle() {
                 </div>
               )}
 
-              {/* 卡片 3: 🌿 推薦日常護理品 (Recommended Products) */}
+              {/* 卡片 3: 🌿 本篇相關選品 (對題推薦，含縮圖與分類連結) */}
               {recommendedProducts.length > 0 && (
               <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90">
                 <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
                   <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
                     <i className="ri-heart-3-line text-brand text-lg"></i>
-                    推薦日常護理
+                    {recommendationPlan.pillar.name}推薦
                   </h3>
-                  <span className="text-xs text-gray-500 font-normal">編輯推薦</span>
+                  <Link to={recommendationPlan.ctaHref} className="text-xs text-brand font-medium hover:underline">
+                    看全部 →
+                  </Link>
                 </div>
                 <div className="space-y-3.5">
                   {recommendedProducts.map((product) => (
@@ -478,8 +596,9 @@ export default function BlogArticle() {
                     >
                       <div className="w-14 h-14 rounded-lg overflow-hidden bg-gray-50 shrink-0">
                         <img
-                          src={product.image}
+                          src={shopifyImageUrl(product.image, 200)}
                           alt={product.name}
+                          loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       </div>
@@ -540,20 +659,20 @@ export default function BlogArticle() {
             </aside>
           </div>
 
-          {/* 底部導覽與返回按鈕 */}
-          <div className="flex items-center justify-between mt-14 pt-8 border-t border-gray-200">
+          {/* 底部導覽與對應分類探索按鈕 */}
+          <div className="flex flex-wrap items-center justify-between gap-3 mt-14 pt-8 border-t border-gray-200">
             <Link
               to="/community"
-              className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-brand transition-colors cursor-pointer bg-white px-5 py-2.5 rounded-xl border border-gray-200 shadow-xs hover:shadow-sm"
+              className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-brand transition-colors cursor-pointer bg-white px-5 py-2.5 border border-gray-200"
             >
               <i className="ri-arrow-left-line mr-2 text-base"></i>
               返回 LUCISSI Talk
             </Link>
             <Link
-              to="/"
-              className="inline-flex items-center text-sm font-semibold text-gray-700 hover:text-brand transition-colors cursor-pointer bg-white px-5 py-2.5 rounded-xl border border-gray-200 shadow-xs hover:shadow-sm"
+              to={recommendationPlan.ctaHref}
+              className="inline-flex items-center text-sm font-semibold text-white bg-brand hover:bg-brand-ink transition-colors cursor-pointer px-5 py-2.5"
             >
-              回首頁探索目錄
+              {recommendationPlan.ctaLabel}
               <i className="ri-arrow-right-line ml-2 text-base"></i>
             </Link>
           </div>

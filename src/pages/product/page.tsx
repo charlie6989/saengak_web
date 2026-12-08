@@ -35,6 +35,9 @@ import { lookupPageState, servedDocumentFor } from '../../lib/servedDocument';
 import { isSealedCareProduct, SEALED_CARE_NOTICE } from '../../domain/returnPolicy';
 import { trackViewItem } from '../../lib/funnelEvents';
 import { compareAtPriceLabel } from '../../domain/solutionSection';
+import { classifyCarePillar, getCarePillar } from '../../content/carePillars';
+import { LUCISSI_MEMBER_PERK_ENABLED } from '../../lib/memberPerk';
+import { useFavorites } from '../../contexts/FavoritesContext';
 
 interface Product {
   id: string;
@@ -106,9 +109,10 @@ export default function ProductPage() {
   }, [location.pathname, resolvedId, navigate]);
 
   const { user } = useAuth();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [selectedTab, setSelectedTab] = useState<'details' | 'reviews' | 'related' | 'qa'>('details');
+  const [selectedTab, setSelectedTab] = useState<'details' | 'reviews' | 'qa'>('details');
   const [isZoomModalOpen, setIsZoomModalOpen] = useState(false);
   const [product, setProduct] = useState<Product | null>(null);
 
@@ -121,11 +125,10 @@ export default function ProductPage() {
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [catalogPool, setCatalogPool] = useState<Product[]>([]);
-  const [recommendationMode, setRecommendationMode] = useState<'category' | 'popular' | 'top_rated' | 'random'>('category');
+  const [recommendationMode] = useState<'category' | 'popular' | 'top_rated' | 'random'>('category');
   const [rotationIndex, setRotationIndex] = useState(0);
   const [isRotating, setIsRotating] = useState(false);
   const [ratingsMap, setRatingsMap] = useState<Record<string, { rating: number; count: number }>>({});
-  const [relatedWishlist, setRelatedWishlist] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   // Shopify 暫時讀不到，或伺服器已確認有這個商品但瀏覽器沒有讀到
   const [lookupUnavailable, setLookupUnavailable] = useState(false);
@@ -1068,11 +1071,39 @@ export default function ProductPage() {
     );
   }
 
+  const productPillar = useMemo(() => {
+    if (!product) return null;
+    const pillarId = classifyCarePillar(product);
+    return pillarId ? getCarePillar(pillarId) : null;
+  }, [product]);
+
   return (
     <div className="min-h-screen pb-24 lg:pb-0" style={{ backgroundColor: '#F7F6F3' }}>
       <Header hideMobileBottomNav />
 
       <main className="mx-auto max-w-[1280px] px-4 pb-16 pt-[108px] sm:pt-[116px] md:pt-[124px] lg:pt-[132px]">
+        {/* 麵包屑導覽（與頁面 BreadcrumbList JSON-LD 一致，方便搜尋直達訪客回到對應分類） */}
+        {productPillar && (
+          <nav
+            aria-label="路徑導覽"
+            data-testid="product-breadcrumb"
+            className="mb-5 flex items-center gap-1.5 text-xs sm:text-sm text-gray-500 overflow-x-auto whitespace-nowrap no-scrollbar"
+          >
+            <Link to="/" className="shrink-0 hover:text-brand transition-colors">
+              首頁
+            </Link>
+            <i className="ri-arrow-right-s-line shrink-0 text-gray-400" aria-hidden="true"></i>
+            <Link
+              to={`/products?category=${encodeURIComponent(productPillar.name)}`}
+              className="shrink-0 font-medium text-brand hover:underline underline-offset-4"
+            >
+              {productPillar.name}
+            </Link>
+            <i className="ri-arrow-right-s-line shrink-0 text-gray-400" aria-hidden="true"></i>
+            <span className="min-w-0 truncate text-gray-800 font-medium">{product.name}</span>
+          </nav>
+        )}
+
         {/* =========================================================================
             1. 上方核心商品展示區塊 (Top Section)
             ========================================================================= */}
@@ -1336,6 +1367,20 @@ export default function ProductPage() {
                   )}
                 </span>
               </div>
+              {LUCISSI_MEMBER_PERK_ENABLED &&
+                freeShippingGap.status !== 'already-free' &&
+                freeShippingGap.status !== 'free-after-add' && (
+                  <div
+                    className="pt-1 flex flex-wrap items-center gap-1.5 text-xs text-eucalyptus"
+                    data-testid="product-member-perk-hint"
+                  >
+                    <i className="ri-gift-line" aria-hidden="true"></i>
+                    <span>新會員領碼享首單不限金額免運</span>
+                    <Link to="/promotion" className="font-semibold underline underline-offset-4 hover:text-brand">
+                      前往領取 →
+                    </Link>
+                  </div>
+                )}
             </div>
 
             {/* 4. 產品變體選擇 (膠囊風格) */}
@@ -1505,37 +1550,30 @@ export default function ProductPage() {
           ========================================================================= */}
       <div className="w-full bg-white py-16">
         <div className="max-w-7xl mx-auto px-4">
-          {/* 頁籤選單導航列 (4 大頁籤：產品內容、評論、相關產品、詢問) */}
-          <div className="mb-12">
-            <div className="flex gap-0 justify-center">
+          {/* 頁籤選單導航列 (3 大頁籤：產品內容、顧客評價、商品詢問；採 Calm Care 底線風格) */}
+          <div className="mb-10 border-b border-gray-200">
+            <div className="grid grid-cols-3 max-w-3xl mx-auto" role="tablist" aria-label="商品資訊分頁">
               {[
-                { id: 'details', label: '產品內容' },
-                { id: 'reviews', label: totalReviews > 0 ? `顧客評價 (${totalReviews})` : '顧客評價' },
-                { id: 'related', label: '相關產品' },
-                { id: 'qa', label: '商品詢問' }
+                { id: 'details' as const, label: '產品內容' },
+                { id: 'reviews' as const, label: totalReviews > 0 ? `顧客評價 (${totalReviews})` : '顧客評價' },
+                { id: 'qa' as const, label: '商品詢問' },
               ].map((tab) => {
                 const isActive = selectedTab === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
+                    role="tab"
+                    aria-selected={isActive}
                     onClick={(e) => {
-                      setSelectedTab(tab.id as any);
+                      setSelectedTab(tab.id);
                       (e.currentTarget as HTMLButtonElement).blur();
                     }}
-                    className={`text-base font-normal transition-all duration-300 flex-1 max-w-[355px] cursor-pointer select-none ${isActive ? 'text-gray-900 font-semibold' : 'text-gray-500 hover:text-gray-700'
-                      }`}
-                    style={{
-                      fontFamily: '"Noto Sans TC", sans-serif',
-                      height: '50px',
-                      fontSize: '16px',
-                      backgroundColor: isActive ? 'rgb(216, 214, 202)' : 'rgb(235, 243, 236)',
-                      borderWidth: 'medium',
-                      borderStyle: 'none',
-                      borderColor: 'currentColor',
-                      borderImage: 'none',
-                      borderRadius: '0px',
-                    }}
+                    className={`py-3.5 text-sm sm:text-base transition-colors cursor-pointer select-none border-b-2 -mb-px ${
+                      isActive
+                        ? 'border-brand text-brand font-semibold'
+                        : 'border-transparent text-gray-500 hover:text-gray-900 font-normal'
+                    }`}
                   >
                     {tab.label}
                   </button>
@@ -1675,219 +1713,7 @@ export default function ProductPage() {
             )}
 
             {/* -------------------------------------------------------------
-                頁籤三：【相關推薦】 (支援同類精選、暢銷熱賣、好評榜單、隨機探索與換一批輪動)
-                ------------------------------------------------------------- */}
-            {selectedTab === 'related' && (
-              <div className="animate-fadeIn space-y-6">
-                {/* 頂部標題、推薦維度切換與換一批輪動按鈕 */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 pb-5">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-brand inline-block"></span>
-                      <h3
-                        className="text-xl sm:text-2xl font-bold text-gray-900"
-                        style={{ fontFamily: 'Noto Sans TC, sans-serif' }}
-                      >
-                        相關產品推薦
-                      </h3>
-                    </div>
-                    <p className="text-xs sm:text-sm text-gray-500">
-                      根據當前商品品類與人氣指標，為妳智慧搭配專屬生活美學好物
-                    </p>
-                  </div>
-
-                  {/* 模式切換器與換一批輪動按鈕 */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center bg-stone-100 p-1 rounded-xl text-xs font-semibold">
-                      <button
-                        type="button"
-                        onClick={() => { setRecommendationMode('category'); setRotationIndex(0); }}
-                        className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${recommendationMode === 'category'
-                            ? 'bg-white text-brand font-bold'
-                            : 'text-gray-600 hover:text-gray-900'
-                          }`}
-                      >
-                        <i className="ri-layout-grid-line text-xs"></i>
-                        <span>同類精選</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => { setRecommendationMode('popular'); setRotationIndex(0); }}
-                        className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${recommendationMode === 'popular'
-                            ? 'bg-white text-brand font-bold'
-                            : 'text-gray-600 hover:text-gray-900'
-                          }`}
-                      >
-                        <i className="ri-fire-line text-xs"></i>
-                        <span>暢銷熱賣</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => { setRecommendationMode('top_rated'); setRotationIndex(0); }}
-                        className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${recommendationMode === 'top_rated'
-                            ? 'bg-white text-brand font-bold'
-                            : 'text-gray-600 hover:text-gray-900'
-                          }`}
-                      >
-                        <i className="ri-star-smile-line text-xs"></i>
-                        <span>好評榜單</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => { setRecommendationMode('random'); setRotationIndex((r) => r + 1); }}
-                        className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${recommendationMode === 'random'
-                            ? 'bg-white text-brand font-bold'
-                            : 'text-gray-600 hover:text-gray-900'
-                          }`}
-                      >
-                        <i className="ri-shuffle-line text-xs"></i>
-                        <span>隨機探索</span>
-                      </button>
-                    </div>
-
-                    {/* 換一批輪動按鈕 */}
-                    <button
-                      type="button"
-                      onClick={handleRotateRelated}
-                      className="px-3.5 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-blush/80 hover:border-brand/40 text-brand text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-                      title="點擊換一批商品輪動"
-                    >
-                      <i className={`ri-refresh-line text-sm transition-transform duration-500 ${isRotating ? 'rotate-180 text-brand' : ''}`}></i>
-                      <span>換一批</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* 卡片網格 */}
-                {displayedRelatedProducts.length > 0 ? (
-                  <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 transition-opacity duration-300 ${isRotating ? 'opacity-40' : 'opacity-100'}`}>
-                    {displayedRelatedProducts.map((item) => {
-                      const cleanId = (item.id || '').split('/').pop() || item.id;
-                      const isWishlisted = !!(relatedWishlist[item.id] || relatedWishlist[cleanId]);
-                      const itemDiscount = item.originalPrice && item.originalPrice > item.price
-                        ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
-                        : 0;
-
-                      // Badge 徽章文案
-                      const badgeLabel = (() => {
-                        if (recommendationMode === 'category') return item.category || '同類精選';
-                        if (recommendationMode === 'popular') return '暢銷推薦';
-                        if (recommendationMode === 'top_rated') {
-                          const rating = ratingsMap[item.id]?.rating ?? ratingsMap[cleanId]?.rating;
-                          return rating ? `★ ${rating.toFixed(1)} 好評` : '精選推薦';
-                        }
-                        return '生活精選';
-                      })();
-
-                      return (
-                        <div
-                          key={item.id}
-                          className="group flex flex-col h-full bg-white rounded-2xl overflow-hidden border border-gray-200/80 hover:shadow-md hover:border-brand/40 transition-all duration-300"
-                        >
-                          {/* 3:4 直長型長方形圖片 */}
-                          <div className="relative aspect-3/4 overflow-hidden bg-[#F7F6F3]">
-                            <Link to={`/product/${cleanId}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-                              <img
-                                src={shopifyImageUrl(item.image, 600)}
-                                alt={item.name}
-                                onError={hideBrokenImage}
-                                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                                loading="lazy"
-                              />
-                            </Link>
-
-                            {/* 左上角徽章 */}
-                            <span className="absolute top-3 left-3 bg-black/65 text-white text-[11px] font-bold px-2.5 py-1 rounded-full tracking-wider uppercase pointer-events-none">
-                              {badgeLabel}
-                            </span>
-
-                            {/* 懸浮查看商品按鈕 */}
-                            <div className="absolute inset-x-3 bottom-3 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
-                              <Link
-                                to={`/product/${cleanId}`}
-                                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                                className="block w-full py-2.5 bg-white/95 hover:bg-brand hover:text-white text-gray-900 text-xs sm:text-sm font-semibold rounded-xl transition-all text-center cursor-pointer"
-                                style={{ fontFamily: '"Noto Sans TC", sans-serif' }}
-                              >
-                                查看商品
-                              </Link>
-                            </div>
-                          </div>
-
-                          {/* 商品資訊區塊 */}
-                          <div className="p-4 sm:p-5 space-y-1.5 flex-1 flex flex-col justify-between">
-                            <div className="space-y-1">
-                              <div className="flex items-center justify-between text-xs text-gray-500">
-                                <span>{item.category || '女性護理'}</span>
-                                <button
-                                  type="button"
-                                  aria-label="收藏商品"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setRelatedWishlist((prev) => ({
-                                      ...prev,
-                                      [item.id]: !prev[item.id],
-                                      [cleanId]: !prev[cleanId]
-                                    }));
-                                  }}
-                                  className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer p-0.5"
-                                >
-                                  <i
-                                    className={
-                                      isWishlisted
-                                        ? 'ri-heart-fill text-red-500 text-base'
-                                        : 'ri-heart-line text-base'
-                                    }
-                                  ></i>
-                                </button>
-                              </div>
-
-                              <Link
-                                to={`/product/${cleanId}`}
-                                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                                className="font-bold text-gray-900 text-sm sm:text-base sm:leading-6 group-hover:text-brand transition-colors line-clamp-2 leading-snug"
-                                style={{ fontFamily: '"Noto Sans TC", sans-serif' }}
-                              >
-                                {item.name}
-                              </Link>
-                            </div>
-
-                            <div className="pt-2 border-t border-gray-100 space-y-0.5">
-                              {item.originalPrice && item.originalPrice > item.price && (
-                                <div className={`text-xs text-gray-500 ${compareAtPriceLabel(item).struck ? 'line-through' : ''}`}>
-                                  {compareAtPriceLabel(item).prefix}{formatTwd(item.originalPrice)}
-                                </div>
-                              )}
-                              <div className="flex items-baseline gap-2">
-                                {itemDiscount > 0 && (
-                                  <span className="text-sm font-extrabold text-brand">
-                                    -{itemDiscount}%
-                                  </span>
-                                )}
-                                <span className="text-base sm:text-lg font-black text-gray-900">
-                                  {formatTwd(item.price)}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="text-center py-16 bg-white rounded-2xl border border-gray-200/70 text-gray-500 space-y-2">
-                    <i className="ri-inbox-line text-3xl text-gray-400"></i>
-                    <p className="text-sm">暫無更多相關產品推薦</p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* -------------------------------------------------------------
-                頁籤四：【商品詢問】 (真實 Supabase 問答)
+                頁籤三：【商品詢問】 (真實 Supabase 問答)
                 ------------------------------------------------------------- */}
             {selectedTab === 'qa' && (
               <div className="space-y-8 animate-fadeIn" data-testid="product-qa-tab">
@@ -2094,6 +1920,122 @@ export default function ProductPage() {
           </div>
         </div>
       </div>
+
+      {/* =========================================================================
+          3. 常駐「同分類與湊免運推薦」區塊（移出頁籤，讓所有訪客自然看到其他選品）
+          ========================================================================= */}
+      {displayedRelatedProducts.length > 0 && (
+        <section
+          aria-labelledby="product-related-section-title"
+          data-testid="product-related-section"
+          className="w-full border-t border-gray-200 bg-ivory py-14"
+        >
+          <div className="max-w-7xl mx-auto px-4">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <div>
+                <p className="text-xs font-medium tracking-[0.18em] text-brand">MORE TO EXPLORE</p>
+                <h2
+                  id="product-related-section-title"
+                  className="mt-1.5 text-2xl sm:text-3xl font-bold text-gray-900"
+                >
+                  {productPillar ? `更多${productPillar.name}・一起湊免運` : '同分類推薦好物'}
+                </h2>
+                <p className="mt-1 text-xs sm:text-sm text-gray-600">
+                  搭配日常會用到的貼身選品，輕鬆達免運門檻。
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleRotateRelated}
+                  className="inline-flex items-center gap-1.5 border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold text-brand hover:border-brand transition-colors cursor-pointer"
+                >
+                  <i className={`ri-refresh-line text-sm transition-transform duration-500 ${isRotating ? 'rotate-180' : ''}`} aria-hidden="true"></i>
+                  <span>換一批</span>
+                </button>
+                {productPillar && (
+                  <Link
+                    to={`/products?category=${encodeURIComponent(productPillar.name)}`}
+                    className="inline-flex items-center text-xs sm:text-sm font-semibold text-brand underline underline-offset-4 hover:text-brand-ink"
+                  >
+                    全部{productPillar.name} →
+                  </Link>
+                )}
+              </div>
+            </div>
+
+            <div className={`grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 transition-opacity duration-300 ${isRotating ? 'opacity-40' : 'opacity-100'}`}>
+              {displayedRelatedProducts.map((item) => {
+                const cleanId = (item.id || '').split('/').pop() || item.id;
+                const wishlisted = isFavorite(item.id);
+                return (
+                  <div
+                    key={item.id}
+                    className="group flex flex-col h-full bg-white border border-gray-200 hover:border-brand/50 transition-colors"
+                  >
+                    <Link
+                      to={`/product/${cleanId}`}
+                      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                      className="block aspect-square overflow-hidden bg-gray-50"
+                    >
+                      <img
+                        src={shopifyImageUrl(item.image, 600)}
+                        alt={item.name}
+                        onError={hideBrokenImage}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </Link>
+
+                    <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-2">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 text-xs text-gray-500 mb-1">
+                          <span className="truncate">{item.category || productPillar?.name || '日常照護'}</span>
+                          <button
+                            type="button"
+                            aria-pressed={wishlisted}
+                            aria-label={wishlisted ? `從收藏移除 ${item.name}` : `收藏 ${item.name}`}
+                            onClick={() => {
+                              void toggleFavorite({
+                                id: item.id,
+                                name: item.name,
+                                price: item.price,
+                                image: item.image,
+                                variantGid: item.variants?.[0]?.id ?? null,
+                              });
+                            }}
+                            className="shrink-0 p-1 text-gray-400 hover:text-brand cursor-pointer"
+                          >
+                            <i className={wishlisted ? 'ri-heart-fill text-brand text-sm' : 'ri-heart-line text-sm'} aria-hidden="true"></i>
+                          </button>
+                        </div>
+                        <Link
+                          to={`/product/${cleanId}`}
+                          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                          className="text-sm font-semibold text-gray-900 group-hover:text-brand line-clamp-2 leading-snug"
+                        >
+                          {item.name}
+                        </Link>
+                      </div>
+
+                      <div className="pt-2 border-t border-gray-100 flex items-baseline justify-between gap-2">
+                        <span className="text-sm sm:text-base font-bold text-brand">
+                          {formatTwd(item.price)}
+                        </span>
+                        {item.originalPrice && item.originalPrice > item.price && (
+                          <span className={`text-xs text-gray-500 ${compareAtPriceLabel(item).struck ? 'line-through' : ''}`}>
+                            {compareAtPriceLabel(item).prefix}{formatTwd(item.originalPrice)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 尺寸指南彈窗：從尺寸選項旁開啟，不必切換到下方頁籤 */}
       {isSizeGuideOpen && hasSizeChart && product.sizeChart && (

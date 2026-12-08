@@ -1,5 +1,15 @@
 # 項目狀態
 
+## 全站 UX 第 2 波轉換流程優化（2026-12-09，店主指示「好 開始第二波」，分支 `feat/wave2-conversion-flow`，基於 `fix/wave1-ux-polish`）
+
+- 程式碼設定：
+  - 專欄文章頁對題導購與手機閱讀（`src/domain/articleRecommendations.ts`、`src/pages/blog/page.tsx`）：改用精簡查詢 `fields: 'list'` 並依文章 handle／標題／標籤對照對應照護分類與優先關鍵字推薦有貨商品（例：安全褲文推安全褲與無痕內褲、分類 CTA 指向「舒適內搭」）；手機版在正文前加可折疊章節目錄（桌機維持側欄常駐）；正文結束處加對題商品卡與首單免運導引；閱讀進度條下移至 Header 下緣避免重疊公告列；側欄與文末商品縮圖改用 `shopifyImageUrl`。
+  - 購物車首單免運與湊免運推薦（`src/domain/cartUpsell.ts`、`src/components/feature/CartSidebar.tsx`）：購物車開啟時讀取會員首單免運狀態（`fetchMyMemberPerk`），未達免運時顯示「新會員首單不限金額免運」一鍵領取並套用卡，且套用本人可用 `LC...` 代碼時即時更新預估運費為免運；登入完成後（`handleAuthenticated`）不再直接跳離購物車，讓會員先自動套用或領取首單免運；未滿免運時加「常一起帶・輕鬆湊免運」推薦（最多 2 件，支援購物車內一鍵「＋加入」）；空購物車加「瀏覽全部商品」CTA；移除購物車內整頁重載連結改用 `<Link>`／`navigate()`；手機補填彈窗改 `z-60`、半透明遮罩與 Remix Icon。
+  - 商品頁導覽回流與常駐推薦（`src/pages/product/page.tsx`）：主圖上方補麵包屑導覽（首頁 › 照護分類 › 商品名）；運費差額列下方補「新會員領碼享首單不限金額免運」提示；頁籤精簡為 3 欄（產品內容、顧客評價、商品詢問）改用 Calm Care 底線風格（移除舊灰米／淺綠寫死背景色）；原藏在第 3 頁籤的「相關產品」抽出為頁籤下方常駐「更多分類・一起湊免運」區塊，並改接 `useFavorites()` 移除假收藏 state。
+  - 回歸測試：新增 `tests/wave2-conversion-flow.test.tsx`（10 項）。
+- 已執行驗證（本機）：`npm run typecheck`、`npm run build`、`npm run verify:content`（216 檔）、`npm run verify:supabase`、`npm audit --omit=dev --audit-level=moderate`（0 漏洞）均通過；Vitest 排除需對外連線的 `tests/shopify-client.test.ts` 後 99/99 檔、964 項全數通過（含新增 10 項、`wave1-ux-polish`、`cart-estimated-total`、`guest-checkout-ui`、`member-auth-ui`、`website-modification-checklist`）。
+- 尚未確認：遠端 GitHub CI（含 Live Shopify 測試）、PR 合併與正式站部署、登入後實際一鍵領取首單免運／湊免運加購與正式站瀏覽器畫面待部署後實測。
+
 ## 全站 UX 第 1 波止血修復（2026-12-09，店主指示「整批第 1 波」，分支 `fix/wave1-ux-polish`）
 
 - 程式碼設定：
