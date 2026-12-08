@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '../api/share/product.js';
-import { careSpecFields, toProductSeoRecord, type ProductSeoRecord } from '../api/_lib/document-head.js';
-import { feedTitle, formatFeedPrice, merchantFeedItem, merchantFeedItems, renderMerchantFeed } from '../api/_lib/merchant-feed.js';
+import { careSpecFields, productOptions, toProductSeoRecord, type ProductSeoRecord } from '../api/_lib/document-head.js';
+import { colorFromOption, feedMaterial, feedTitle, formatFeedPrice, merchantFeedItem, merchantFeedItems, productColors, renderMerchantFeed } from '../api/_lib/merchant-feed.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -30,6 +30,65 @@ const record = (node: Record<string, unknown>): ProductSeoRecord => {
   if (!product) throw new Error('fixture did not parse');
   return product;
 };
+
+describe('apparel color and material', () => {
+  const pantiesNode = {
+    ...mousseNode,
+    id: 'gid://shopify/Product/7800000000001',
+    title: '雲朵棉混紡中腰三角褲',
+    description: '中腰三角剪裁。',
+    vendor: 'LUCISSI CARE',
+    productType: '舒適穿著',
+    tags: ['內褲'],
+    variants: {
+      nodes: [
+        { sku: 'A-BLUE-M', availableForSale: false, price: { amount: '290.0' }, selectedOptions: [{ name: '顏色', value: '霧光藍' }, { name: '尺寸', value: 'M' }] },
+        { sku: 'A-WHITE-M', availableForSale: true, price: { amount: '290.0' }, selectedOptions: [{ name: '顏色', value: '奶油白' }, { name: '尺寸', value: 'M' }] },
+      ],
+    },
+    options: [{ name: '顏色', optionValues: [{ name: '霧光藍' }, { name: '奶油白' }] }, { name: '尺寸', optionValues: [{ name: 'M' }, { name: 'L' }] }],
+  };
+  const apparel = (node: Record<string, unknown>, texture?: string): ProductSeoRecord => ({
+    ...record(node),
+    feedInfo: { highlights: [], careInstructions: [], options: productOptions(node) },
+    careSpecs: texture ? { texture } : {},
+  });
+
+  it('reads colors from a color option or from 規格 values that combine color and size', () => {
+    expect(colorFromOption('顏色', '霧光藍')).toBe('霧光藍');
+    expect(colorFromOption('規格', '午夜藍,M (40~55kg)')).toBe('午夜藍');
+    expect(colorFromOption('規格', '[款式一] 隱形中腰無痕內褲-翠綠幽夢,M（40-49kg）')).toBe('翠綠幽夢');
+    expect(colorFromOption('規格', '杏仁白')).toBe('杏仁白');
+    expect(colorFromOption('規格', 'M (40-50kg)')).toBeUndefined();
+    expect(colorFromOption('尺寸', 'M')).toBeUndefined();
+    expect(productColors([{ name: '規格', values: ['極雅黑,M（40-50kg）', '極雅黑,L（50-60kg）', '霧灰色,M（40-50kg）'] }])).toEqual(['極雅黑', '霧灰色']);
+  });
+
+  it('takes the main fabric from care_specs without percentages', () => {
+    expect(feedMaterial('主布：棉 46.7%、嫘縈（再生纖維素纖維）46.3%、彈性纖維 7%；底襠：嫘縈 100%')).toBe('棉/嫘縈/彈性纖維');
+    expect(feedMaterial('主布：尼龍 90%、彈性纖維 10%；底襠：嫘縈（再生纖維）95%、彈性纖維 5%')).toBe('尼龍/彈性纖維');
+    expect(feedMaterial(undefined)).toBeUndefined();
+  });
+
+  it('marks the default variant color, the main fabric and the available colors for apparel only', () => {
+    const item = merchantFeedItem(apparel(pantiesNode, '主布：棉 95%、彈性纖維 5%；底襠：棉 100%'))!;
+    // 第一個有貨的規格（奶油白）是商品頁預設規格
+    expect(item.color).toBe('奶油白');
+    expect(item.material).toBe('棉/彈性纖維');
+    expect(item.description).toContain('可選顏色：霧光藍、奶油白。');
+    const xml = renderMerchantFeed([item]);
+    expect(xml).toContain('<g:color>奶油白</g:color>');
+    expect(xml).toContain('<g:material>棉/彈性纖維</g:material>');
+
+    // 沒有填材質就不標，不另寫
+    expect(merchantFeedItem(apparel(pantiesNode))!.material).toBeUndefined();
+    // 非服飾不標顏色與材質
+    const mousse = merchantFeedItem(apparel({ ...mousseNode, options: [{ name: '容量規格', optionValues: [{ name: '160ml' }] }] }, '泡沫潔淨露'))!;
+    expect(mousse.color).toBeUndefined();
+    expect(mousse.material).toBeUndefined();
+    expect(mousse.description).not.toContain('可選顏色');
+  });
+});
 
 describe('merchant feed item', () => {
   it('uses the product page default variant price, canonical url, brand and all distinct images', () => {

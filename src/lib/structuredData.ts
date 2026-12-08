@@ -42,7 +42,7 @@ export interface ProductSeoSource extends ProductMetaSource {
   productType?: string;
   tags?: string[];
   availableForSale?: boolean;
-  variants?: { availableForSale?: boolean; sku?: string; price?: number }[];
+  variants?: { availableForSale?: boolean; sku?: string; price?: number; selectedOptions?: { name: string; value: string }[] }[];
 }
 
 export function productPageTitle(product: ProductMetaSource): string {
