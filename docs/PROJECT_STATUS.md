@@ -9,7 +9,7 @@
 - 已執行驗證：後台重新載入範本只含這一行、整塊版已移除；Shopify 預覽顯示在頁尾連結列下方；測試信（#9999，12/9 00:48）已寄到店主 Gmail，純文字版可見該行與上述網址。母站本機 `docs/00_DECISION_LOG.md`（只留本機）同步記錄。
 - 未確認：真實訂單寄出後的點擊；之後在本站 Vercel／GA4 以 `utm_campaign=order_confirmation` 查成效。
 - PostHog 逐工作階段復盤（2026-12-09，PostHog 官方連接器，專案 774518）：11/29–12/8 判斷為外部真人的每天 0–2 位（多數從 Google 進文章：安全褲、無痕內褲、私密處保養；從 lucissi.com 來的只有 12/7 一位），真人都沒有加入購物車；其餘是店主手機（判斷）、Claude 的模擬手機、店內桌機、測試訂單回訪與爬蟲。店主確認兩台 Mac 桌機（Chrome、Edge，1920 寬）是我們自己的，之後復盤一律排除。
-- 排除做法：網站設定 `person_profiles: 'identified_only'`，匿名訪客沒有人員資料（專案人員數 0），PostHog 的「Internal / Test users」動態名單（人員屬性 `$internal_or_test_user`）對它們無效，設定人員屬性回 404；過去資料改在查詢時依人員 ID 排除。之後的資料：已在這台 Mac 的三個 Chrome 設定檔開過 `?ga_internal=1`，回讀 `lucissi_ga_internal=1`、PostHog 未載入。未完成：Mac Edge 需店主自己開一次該連結。
+- 排除做法：網站設定 `person_profiles: 'identified_only'`，匿名訪客沒有人員資料（專案人員數 0），PostHog 的「Internal / Test users」動態名單（人員屬性 `$internal_or_test_user`）對它們無效，設定人員屬性回 404；過去資料改在查詢時依人員 ID 排除。之後的資料：已在這台 Mac 的三個 Chrome 設定檔開過 `?ga_internal=1`，回讀 `lucissi_ga_internal=1`、PostHog 未載入。Mac Edge 店主已於 2026-12-09 自行開過該連結（店主回報，未由 Claude 回讀）。
 
 ## 手機選單看不到「登入 / 註冊」（2026-12-08，店主手機截圖「手機近來看不到 登入」，分支 `claude/mobile-menu-login`）
 
