@@ -225,9 +225,27 @@ export interface ProductSeoRecord extends ProductSeoSource {
   /** 商品詳情頁籤的文字（副標、特點、特色、細節、說明），給爬蟲備援內容；沒有填寫時為空陣列。 */
   details: FallbackBlock[];
   /** 只有 Merchant Center 商品資料（fetchFeedProducts）會帶：副標、產品特點、使用／洗滌說明。 */
-  feedInfo?: Pick<ProductDetails, 'subtitle' | 'highlights' | 'careInstructions'>;
+  feedInfo?: Pick<ProductDetails, 'subtitle' | 'highlights' | 'careInstructions'> & {
+    /** Shopify 商品規格選項（名稱與全部選項值，依商品設定的順序），用來列出服飾的可選顏色。 */
+    options?: ProductOption[];
+  };
   /** 只有 Merchant Center 商品資料會帶：care_specs（規格、質地、用途、產地、成分、保存），沒有填寫時為空物件。 */
   careSpecs?: CareSpecFields;
+}
+
+export interface ProductOption {
+  name: string;
+  values: string[];
+}
+
+/** Shopify 商品的規格選項（options.optionValues）。 */
+export function productOptions(node: GraphRecord): ProductOption[] {
+  if (!Array.isArray(node.options)) return [];
+  return node.options.map(record).flatMap((option) => {
+    const name = text(option.name).trim();
+    const values = Array.isArray(option.optionValues) ? option.optionValues.map((value) => text(record(value).name).trim()).filter(Boolean) : [];
+    return name && values.length ? [{ name, values }] : [];
+  });
 }
 
 export interface CareSpecFields {
@@ -324,11 +342,18 @@ export function toProductSeoRecord(node: GraphRecord): ProductSeoRecord | null {
     productType: text(node.productType),
     tags,
     availableForSale: node.availableForSale !== false,
-    variants: nodes(node.variants).map((variant) => ({
-      sku: text(variant.sku),
-      availableForSale: variant.availableForSale !== false,
-      price: amount(variant.price),
-    })),
+    variants: nodes(node.variants).map((variant) => {
+      // 只有 Merchant Center 商品資料的查詢會取 selectedOptions（用來標示預設規格的顏色）
+      const selectedOptions = Array.isArray(variant.selectedOptions)
+        ? variant.selectedOptions.map(record).map((option) => ({ name: text(option.name), value: text(option.value) })).filter((option) => option.name && option.value)
+        : undefined;
+      return {
+        sku: text(variant.sku),
+        availableForSale: variant.availableForSale !== false,
+        price: amount(variant.price),
+        ...(selectedOptions?.length ? { selectedOptions } : {}),
+      };
+    }),
     featuredImage: text(featured.url).startsWith('https://')
       ? {
           url: text(featured.url),
@@ -410,7 +435,8 @@ const FEED_PRODUCT_FIELDS = `id title handle description vendor productType tags
   featuredImage { url width height altText }
   images(first: 10) { nodes { url } }
   priceRange { minVariantPrice { amount } }
-  variants(first: 100) { nodes { sku availableForSale price { amount } } }
+  variants(first: 100) { nodes { sku availableForSale price { amount } selectedOptions { name value } } }
+  options { name optionValues { name } }
   subtitle: metafield(namespace: "custom", key: "subtitle") { value }
   highlights: metafield(namespace: "custom", key: "highlights") { value }
   careInstructions: metafield(namespace: "custom", key: "care_instructions") { value }
@@ -452,7 +478,7 @@ export async function fetchFeedProducts(options: StorefrontOptions): Promise<Pro
       const product = toProductSeoRecord(node);
       if (!product) continue;
       const { subtitle, highlights, careInstructions } = productDetails(node);
-      products.push({ ...product, feedInfo: { subtitle, highlights, careInstructions }, careSpecs: careSpecFields(node) });
+      products.push({ ...product, feedInfo: { subtitle, highlights, careInstructions, options: productOptions(node) }, careSpecs: careSpecFields(node) });
     }
     const pageInfo = record(record(data.products).pageInfo);
     if (pageInfo.hasNextPage !== true) return products;
