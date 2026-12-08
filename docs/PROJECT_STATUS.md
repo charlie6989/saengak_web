@@ -4,7 +4,8 @@
 
 - 背景：Merchant Center LUCISSI CARE 子帳戶 27 項商品全部核准，沒有政策或帳戶問題；通知只有成長建議，其中內褲 14 項建議在說明補「顏色、材質」。
 - 程式碼：`api/_lib/merchant-feed.ts` 對服飾（`isApparelProduct`）標 `g:color`（預設規格的顏色）與 `g:material`（care_specs 主布纖維，例如「棉/嫘縈/彈性纖維」），說明在產品特點後加「可選顏色：…」。顏色來自 Shopify 規格：「顏色」選項，或「規格／款式」選項值（如「午夜藍,M (40~55kg)」「[款式一] 隱形中腰無痕內褲-翠綠幽夢,M（40-49kg）」）。商品資料查詢多取 `variants.selectedOptions` 與 `options`。非服飾不變。測試補在 `tests/merchant-feed.test.ts`。
-- 已執行驗證：typecheck、vitest、build、`verify:content` 通過；以正式 Shopify 資料執行，15 件服飾都有顏色，10 件有材質；側邊細帶三角褲、雙細帶高衩三角褲、舒適透氣內褲、冰絲無痕平口安全褲、乾爽透氣運動內衣 5 件的 care_specs 沒填材質，不標 material（要補請在 Shopify 填 `care_specs` 的質地／材質）。
+- 已執行驗證：typecheck、vitest、build、`verify:content` 通過；以正式 Shopify 資料執行，16 件服飾都有顏色，11 件有材質；側邊細帶三角褲、雙細帶高衩三角褲、舒適透氣內褲、冰絲無痕平口安全褲、乾爽透氣運動內衣 5 件的 care_specs 沒填材質，不標 material（要補請在 Shopify 填 `care_specs` 的質地／材質）。
+- 已上線：PR #290 於 2026-12-08 合併（`172a820`），合併前 CI 與 Codex 審查（無意見）皆通過。正式站 `/merchant-feed.xml` 回讀：27 項商品，16 項有 `g:color` 與「可選顏色」，11 項有 `g:material`（例如雲朵棉混紡中腰三角褲：霧光藍、棉/嫘縈/彈性纖維）。
 - 未確認：Merchant Center 下次抓取後建議是否消失。
 
 ## 固定頁伺服器本文與 Organization 公司資料（2026-12-08，SEO／GEO 健檢後店主說「好，兩項都做」，分支 `claude/seo-static-pages-org`）
