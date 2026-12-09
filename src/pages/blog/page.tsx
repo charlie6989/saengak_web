@@ -10,7 +10,10 @@ import { NOINDEX_ROBOTS } from '../../lib/seo';
 import { replaceStructuredData, setPageMeta } from '../../lib/documentMeta';
 import { lookupPageState, servedDocumentFor } from '../../lib/servedDocument';
 import { articleBreadcrumbs, articleMeta, breadcrumbJsonLd, buildArticleJsonLd } from '../../lib/structuredData';
-import { getShopifyArticles, lookupShopifyArticleByHandle, getShopifyProducts, type ShopifyArticle, type ShopifyProduct } from '../../lib/shopify';
+import { getShopifyArticles, lookupShopifyArticleByHandle, getShopifyProducts, getShopifyProductsByIds, type ShopifyArticle, type ShopifyProduct } from '../../lib/shopify';
+import { articleProductPlan, orderPlannedProducts, splitArticleBlocks, type ArticleBlock } from '../../domain/articleProducts';
+import { trackSelectArticleItem } from '../../lib/funnelEvents';
+import ArticleProductCard from '../../components/feature/ArticleProductCard';
 import { compareAtPriceLabel } from '../../domain/solutionSection';
 
 interface TocItem {
@@ -115,10 +118,10 @@ export default function BlogArticle() {
   }, [article]);
 
   // 解析文章 HTML 並自動注入 ID 以便目錄跳轉
-  const { processedHtml, toc } = useMemo(() => {
+  const { processedHtml, toc, blocks } = useMemo(() => {
     const rawHtml = article?.contentHtml || article?.excerpt || '';
     if (!rawHtml || typeof window === 'undefined') {
-      return { processedHtml: rawHtml, toc: [] };
+      return { processedHtml: rawHtml, toc: [], blocks: [] as ArticleBlock[] };
     }
 
     try {
@@ -147,14 +150,55 @@ export default function BlogArticle() {
         });
       });
 
+      // 正文最上層區塊（商品卡插在區塊之間）：只包一層外框時往內一層，H2 才會在最上層
+      let container: Element = doc.body;
+      while (container.children.length === 1 && container.firstElementChild?.tagName !== 'H2' && container.querySelector('h2')) {
+        container = container.firstElementChild as Element;
+      }
+      const blockList: ArticleBlock[] = [];
+      container.childNodes.forEach((node) => {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          blockList.push({ tag: (node as Element).tagName, html: (node as Element).outerHTML });
+        } else if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
+          const span = doc.createElement('span');
+          span.textContent = node.textContent;
+          blockList.push({ tag: '#text', html: span.innerHTML });
+        }
+      });
+
       return {
         processedHtml: doc.body.innerHTML,
         toc: tocList,
+        blocks: blockList,
       };
     } catch {
-      return { processedHtml: rawHtml, toc: [] };
+      return { processedHtml: rawHtml, toc: [], blocks: [] as ArticleBlock[] };
     }
   }, [article]);
+
+  // 文章內商品卡：依文章挑的商品（src/domain/articleProducts.ts）；沒有對應或讀取失敗時不插卡
+  const [articleProducts, setArticleProducts] = useState<ShopifyProduct[]>([]);
+  useEffect(() => {
+    const plan = articleProductPlan(activeHandle);
+    setArticleProducts([]);
+    if (!plan) return;
+    let cancelled = false;
+    getShopifyProductsByIds(plan.productIds)
+      .then((items) => {
+        if (!cancelled) setArticleProducts(orderPlannedProducts(plan, items || []));
+      })
+      .catch(() => {
+        if (!cancelled) setArticleProducts([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeHandle]);
+  const articleSplit = useMemo(
+    () => (articleProducts.length > 0 && blocks.length > 0 ? splitArticleBlocks(blocks) : null),
+    [articleProducts.length, blocks],
+  );
+  const showEarlyCard = Boolean(articleSplit?.hasEarlySlot && articleProductPlan(activeHandle)?.early);
 
   // 推薦商品改用 Shopify 真實商品（有貨優先）；讀取失敗時整張卡片不顯示
   const [recommendedProducts, setRecommendedProducts] = useState<ShopifyProduct[]>([]);
@@ -171,6 +215,9 @@ export default function BlogArticle() {
       cancelled = true;
     };
   }, []);
+
+  // 側欄：有依文章挑的商品就用它，否則用有貨優先的前三個
+  const sidebarProducts = articleProducts.length > 0 ? articleProducts.slice(0, 3) : recommendedProducts;
 
   const handleShare = (platform: string) => {
     const url = window.location.href;
@@ -387,10 +434,20 @@ export default function BlogArticle() {
               </div>
 
               {/* 文章正文內容 (注入專屬排版系統) */}
-              <div
-                className="article-content"
-                dangerouslySetInnerHTML={{ __html: processedHtml }}
-              />
+              {articleSplit ? (
+                <>
+                  {articleSplit.intro && <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.intro }} />}
+                  {showEarlyCard && <ArticleProductCard products={articleProducts} variant="early" articleHandle={activeHandle} />}
+                  <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.middle }} />
+                  <ArticleProductCard products={articleProducts} variant="mid" articleHandle={activeHandle} />
+                  {articleSplit.rest && <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.rest }} />}
+                </>
+              ) : (
+                <div
+                  className="article-content"
+                  dangerouslySetInnerHTML={{ __html: processedHtml }}
+                />
+              )}
 
               {/* 專欄標籤 */}
               {visibleTags.length > 0 && (
@@ -475,7 +532,7 @@ export default function BlogArticle() {
               )}
 
               {/* 卡片 3: 🌿 推薦日常護理品 (Recommended Products) */}
-              {recommendedProducts.length > 0 && (
+              {sidebarProducts.length > 0 && (
               <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90">
                 <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
                   <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
@@ -485,10 +542,11 @@ export default function BlogArticle() {
                   <span className="text-xs text-gray-500 font-normal">編輯推薦</span>
                 </div>
                 <div className="space-y-3.5">
-                  {recommendedProducts.map((product) => (
+                  {sidebarProducts.map((product) => (
                     <Link
                       key={product.id}
                       to={`/product/${product.id.split('/').pop() || product.id}`}
+                      onClick={() => trackSelectArticleItem({ id: product.id, name: product.name || product.title, price: product.price }, 'sidebar', activeHandle)}
                       className="cursor-pointer group flex items-center gap-3.5 p-2 rounded-xl hover:bg-gray-50 transition-colors"
                     >
                       <div className="w-14 h-14 rounded-lg overflow-hidden bg-gray-50 shrink-0">
