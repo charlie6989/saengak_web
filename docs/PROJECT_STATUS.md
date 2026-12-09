@@ -1,5 +1,13 @@
 # 項目狀態
 
+## 文章內依主題放商品卡（2026-12-09，店主同意「做商品卡」，分支 `claude/article-product-cards`）
+
+- 原因（PostHog 11/19–12/9，排除內部裝置）：從 Google 進文章的真人訪客多半只看一頁、停留 0–95 秒，手機捲動最多約 25%，沒有人點商品頁。原本推薦商品只在側欄：手機版排在整篇文章之後，而且固定是前三個有貨商品，和文章主題無關。
+- 程式碼：`src/domain/articleProducts.ts` 依文章網址列出 CARE 商品（14 篇，商品編號由正式站 sitemap 與商品頁標題核對）；`src/components/feature/ArticleProductCard.tsx`；`src/pages/blog/page.tsx` 把正文依最上層區塊切段，開頭段落後放一張精簡卡（只放第一個商品），中間那個 H2 之前放完整卡；側欄改用同一組商品，沒有對應時照舊。談症狀與就醫的 4 篇（分泌物、反覆不適、搔癢看哪科、異味）不放開頭卡，只在中段放純棉內褲與清潔慕斯。缺貨或讀不到的商品不顯示。
+- 點擊事件：GA4 與 PostHog 都送 `select_item`，`item_list_id` 為 `article_early`／`article_mid`／`article_sidebar`，`article_handle` 為文章網址（`src/lib/funnelEvents.ts`）。
+- 已執行驗證：typecheck、vitest（99 檔 979 項）通過；本機 dev server 375 寬看安全褲文章，開頭卡在第一個 H2 前、中段卡三個商品、圖片與價格正常；搔癢看哪科文章只有中段卡；1280 寬側欄改為對題商品；點開頭卡進到對應商品頁。這個 worktree 原本連到主資料夾的 node_modules 少了 framer-motion，改在 worktree 內 `npm ci`。
+- 未確認：合併部署後正式站實測；之後在 PostHog 看 `select_item` 次數與後續加購。
+
 ## 手機選單看不到「登入 / 註冊」（2026-12-08，店主手機截圖「手機近來看不到 登入」，分支 `claude/mobile-menu-login`）
 
 - 原因：手機全屏選單貼齊畫面底部，底部浮動按鈕列（選單／搜尋／購物車，約 104px，z-50）蓋住選單最後幾列；未登入時「登入 / 註冊」是最後一列，被完全蓋住，選單也沒有留白可以捲上來。
