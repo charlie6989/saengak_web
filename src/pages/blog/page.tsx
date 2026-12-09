@@ -1,7 +1,7 @@
 import EditorialHero from '../../components/feature/EditorialHero';
 import { editorialImage, editorialImageAlt } from '../../content/editorialImages';
 import { displayArticleTags } from '../../domain/storefrontCopy';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, type MouseEvent } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import Header from '../../components/feature/Header';
 import Footer from '../../components/feature/Footer';
@@ -241,7 +241,9 @@ export default function BlogArticle() {
     setShowShareMenu(false);
   };
 
-  const handleTocClick = (id: string) => {
+  const handleTocClick = (id: string, event?: MouseEvent<HTMLElement>) => {
+    // 手機版目錄是收合區塊：點了章節就收起來
+    event?.currentTarget.closest('details')?.removeAttribute('open');
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -433,6 +435,31 @@ export default function BlogArticle() {
                 </div>
               </div>
 
+              {/* 手機版目錄（2026-12-09）：側邊欄在手機排到文章結束之後才出現，改放在開頭、預設收合，只列 h2 */}
+              {toc.some((item) => item.level === 2) && (
+                <details className="lg:hidden group mb-8 rounded-xl border border-gray-100 bg-[#F7F6F3]">
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-gray-800 [&::-webkit-details-marker]:hidden">
+                    <span className="flex items-center gap-2">
+                      <i className="ri-list-check text-brand text-base"></i>
+                      本文章節（{toc.filter((item) => item.level === 2).length}）
+                    </span>
+                    <i className="ri-arrow-down-s-line text-lg text-gray-500 transition-transform group-open:rotate-180"></i>
+                  </summary>
+                  <nav aria-label="本文章節" className="space-y-1 px-2 pb-3">
+                    {toc.filter((item) => item.level === 2).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={(event) => handleTocClick(item.id, event)}
+                        className="w-full text-left rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-white cursor-pointer"
+                      >
+                        {item.text}
+                      </button>
+                    ))}
+                  </nav>
+                </details>
+              )}
+
               {/* 文章正文內容 (注入專屬排版系統) */}
               {articleSplit ? (
                 <>
@@ -490,8 +517,9 @@ export default function BlogArticle() {
             <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
               {/* 「本篇核心速讀」已移除（2026-11-29）：原本依網址關鍵字挑三組固定文字，多數文章不對題 */}
               {/* 卡片 2: 📑 文章目錄導覽 (Interactive Table of Contents) */}
+              {/* 手機版不顯示：改用文章開頭的收合目錄 */}
               {toc.length > 0 && (
-                <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90">
+                <div className="hidden lg:block bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90">
                   <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
                     <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
                       <i className="ri-list-check text-brand text-lg"></i>
