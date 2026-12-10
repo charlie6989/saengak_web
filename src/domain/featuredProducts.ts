@@ -1,4 +1,11 @@
-import { isProductSoldOut, type AvailabilityInput } from './algorithms';
+import { isProductSoldOut, type AvailabilityInput } from './algorithms.js';
+
+/** Shopify 精選標籤（middleware 的精選商品頁備援內容也用，所以放在這裡、import 寫 .js 副檔名）。 */
+export const FEATURED_PRODUCT_TAG_PATTERN = /^(featured|精選|精選商品|featured[-_]?product|人氣推薦)$/i;
+
+export function hasFeaturedTag(tags: readonly unknown[] | undefined): boolean {
+  return Array.isArray(tags) && tags.some((tag) => typeof tag === 'string' && FEATURED_PRODUCT_TAG_PATTERN.test(tag.trim()));
+}
 
 /** 精選區最少要填滿的位置數（桌機一列四張卡片）。 */
 export const FEATURED_MIN_SLOTS = 4;

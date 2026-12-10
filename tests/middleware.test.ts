@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import middleware, {
   SHELL_REQUEST_HEADER,
   canonicalRedirectPath,
@@ -795,5 +795,91 @@ describe('home, listing and article pages', () => {
     const head = await documentHeadFor(new URL('https://lucissicare.com/login'), fakeFetch().impl);
     expect(head).toMatchObject({ title: '會員登入｜LUCISSI CARE', robots: 'noindex,nofollow', status: 200 });
     expect(head.fallback).toBeUndefined();
+  });
+});
+
+describe('listing structured data and article update times (2026-12-10)', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const listingNode = (id: number, title: string, overrides: Record<string, unknown> = {}) => ({
+    id: `gid://shopify/Product/${id}`, title, handle: `p${id}`, productType: '每日清潔', tags: [] as string[], ...overrides,
+  });
+
+  it('marks product listings as a CollectionPage of the same products, in page order', async () => {
+    const listing = { nodes: [listingNode(4, 'Saengak 私密潔淨慕斯'), listingNode(5, 'Saengak 益生菌私密濕巾'), listingNode(2, '純棉內褲', { productType: '舒適內搭' })] };
+    const category = await render(`/products?category=${encodeURIComponent('私密保養')}`, { listing });
+    const [collection, breadcrumbs] = jsonLdBlocks(category.html);
+    expect(collection).toMatchObject({
+      '@type': 'CollectionPage',
+      url: `https://lucissicare.com/products?category=${encodeURIComponent('私密保養')}`,
+      isPartOf: { '@id': 'https://lucissicare.com/#website' },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: 2,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Saengak 私密潔淨慕斯', url: 'https://lucissicare.com/product/4' },
+          { '@type': 'ListItem', position: 2, name: 'Saengak 益生菌私密濕巾', url: 'https://lucissicare.com/product/5' },
+        ],
+      },
+    });
+    expect(breadcrumbs['@type']).toBe('BreadcrumbList');
+
+    const all = await render('/products', { listing });
+    expect(jsonLdBlocks(all.html)[0].mainEntity.numberOfItems).toBe(3);
+    // 讀不到商品時不放空的清單
+    expect(jsonLdBlocks((await render('/products', { listing: new Error('timeout') })).html)).toEqual([]);
+  });
+
+  it('gives the featured page the same picks as the page, with price and a short description', async () => {
+    const listing = { nodes: [
+      listingNode(1, '純棉內褲', { availableForSale: true, priceRange: { minVariantPrice: { amount: '390.0' } }, description: '純棉\n雙層底襠' }),
+      listingNode(2, '益生菌私密舒緩凝膠', { availableForSale: true, priceRange: { minVariantPrice: { amount: '650.0' } }, description: '舒緩凝膠' }),
+      listingNode(3, '精選慕斯', { tags: ['精選'], availableForSale: false, priceRange: { minVariantPrice: { amount: '480.0' } }, description: '' }),
+      listingNode(6, '洗衣袋', { availableForSale: true, priceRange: { minVariantPrice: { amount: '199.0' } }, description: '洗衣袋' }),
+      listingNode(7, '除毛刀', { availableForSale: true, priceRange: { minVariantPrice: { amount: '150.0' } }, description: '除毛刀' }),
+    ] };
+    const { html, queries } = await render('/best-rated', { listing });
+    expect(queries.find((query) => query.name === 'SeoListing')).toBeDefined();
+    const fallback = html.match(/<div data-seo-fallback[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    // 核心商品先、其他有貨商品補滿 4 格；售完的標籤精選不放
+    expect(fallback).toContain('<h2><a href="/product/2">益生菌私密舒緩凝膠</a></h2><p>NT$650｜舒緩凝膠</p>');
+    expect(fallback).toContain('<h2><a href="/product/1">純棉內褲</a></h2><p>NT$390｜純棉 雙層底襠</p>');
+    expect(fallback).not.toContain('/product/3"');
+    const [collection] = jsonLdBlocks(html);
+    expect(collection.mainEntity.itemListElement.map((item: { url: string }) => item.url)).toEqual([
+      'https://lucissicare.com/product/2', 'https://lucissicare.com/product/1', 'https://lucissicare.com/product/6', 'https://lucissicare.com/product/7',
+    ]);
+    expect(fallback).toContain('<a href="/products">全部商品</a>');
+
+    const offline = await render('/best-rated', { listing: new Error('timeout') });
+    expect(offline.response.status).toBe(200);
+    expect(jsonLdBlocks(offline.html)).toEqual([]);
+  });
+
+  it('uses the Admin API update time for an article dateModified when app credentials are set', async () => {
+    const shopifyArticle = { title: '安全褲', handle: 'safety-shorts-underwear', excerpt: '摘要', publishedAt: '2026-11-22T13:09:54Z', seo: { title: null, description: null }, image: null, tags: ['公開'] };
+    // 沒有金鑰（本機、測試、預覽）：dateModified 用發布時間，也不呼叫 Admin API
+    const plain = await render('/blog/safety-shorts-underwear', { articles: { nodes: [shopifyArticle] } });
+    expect(jsonLdBlocks(plain.html)[0]).toMatchObject({ datePublished: '2026-11-22T13:09:54Z', dateModified: '2026-11-22T13:09:54Z' });
+
+    vi.stubEnv('SHOPIFY_APP_CLIENT_ID', 'id');
+    vi.stubEnv('SHOPIFY_APP_CLIENT_SECRET', 'secret');
+    const storefront = fakeFetch({ articles: { nodes: [shopifyArticle] } });
+    const adminCalls: string[] = [];
+    const impl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes('/admin/')) {
+        adminCalls.push(url);
+        if (url.endsWith('/access_token')) return new Response(JSON.stringify({ access_token: 'tok' }));
+        return new Response(JSON.stringify({ data: { articles: { nodes: [{ handle: 'safety-shorts-underwear', updatedAt: '2026-12-09T15:49:06Z' }] } } }));
+      }
+      return storefront.impl(input, init);
+    }) as typeof fetch;
+    const response = await handleRequest(request('/blog/safety-shorts-underwear'), impl);
+    const [posting] = jsonLdBlocks(await response.text());
+    expect(posting).toMatchObject({ datePublished: '2026-11-22T13:09:54Z', dateModified: '2026-12-09T15:49:06Z' });
+    expect(adminCalls).toHaveLength(2);
   });
 });

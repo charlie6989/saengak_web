@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { applyRouteSeo, replaceStructuredData, setCanonical, setPageMeta } from '../src/lib/documentMeta';
+import { applyRouteSeo, replaceStructuredData, servedArticleModified, setCanonical, setPageMeta } from '../src/lib/documentMeta';
 import { applyProductSeo } from '../src/lib/productMeta';
 
 /** 最小的 head 模擬：只支援 documentMeta 用到的選擇器（tag 加上 [attr] 或 [attr="value"]）。 */
@@ -89,6 +89,18 @@ describe('browser head updates', () => {
     replaceStructuredData([{ '@type': 'Product', name: 'server' }]);
     applyRouteSeo('/product/1', '', { initial: true });
     expect(jsonLd()).toEqual([{ '@type': 'Product', name: 'server' }]);
+  });
+
+  it('reads the server dateModified of the same article only', () => {
+    const url = 'https://lucissicare.com/blog/safety-shorts-underwear';
+    replaceStructuredData([
+      { '@type': 'BreadcrumbList' },
+      { '@type': 'BlogPosting', url, datePublished: '2026-11-22T13:09:54Z', dateModified: '2026-12-09T15:49:06Z' },
+    ]);
+    applyRouteSeo('/blog/safety-shorts-underwear', '', { initial: true });
+    expect(servedArticleModified(url)).toBe('2026-12-09T15:49:06Z');
+    // 站內換到別篇文章：不沿用上一篇的日期
+    expect(servedArticleModified('https://lucissicare.com/blog/period-underwear-guide')).toBeUndefined();
   });
 
   it('keeps a server noindex on the first render and uses the route table after navigation', () => {

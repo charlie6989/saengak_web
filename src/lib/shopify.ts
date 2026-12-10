@@ -5,6 +5,7 @@ import { isNonSaengakOwnBrandProduct, resolveDisplayVendor } from './brandOwners
 import { hasTestProductMarker } from '../domain/testProducts';
 import { articleBylineAuthor, hasPublicArticleTag, normalizeLegacyStorefrontCopy } from '../domain/storefrontCopy';
 import { CURATED_ARTICLES, type CuratedArticle } from '../content/curatedArticles';
+import { hasFeaturedTag } from '../domain/featuredProducts';
 
 /**
  * Shopify Storefront GraphQL API Client
@@ -391,14 +392,13 @@ export const CORE_SAENGAK_KEYWORDS = [
   'soothing-gel',
 ];
 
-export const FEATURED_PRODUCT_TAG_PATTERN = /^(featured|精選|精選商品|featured[-_]?product|人氣推薦)$/i;
+export { FEATURED_PRODUCT_TAG_PATTERN } from '../domain/featuredProducts';
 
 /**
  * 智慧識別是否為精選商品（優先讀取 Shopify Tags 標籤）
  */
 export function isFeaturedShopifyProduct(product: ShopifyProduct): boolean {
-  const tags = Array.isArray(product.tags) ? product.tags : [];
-  return tags.some((tag) => typeof tag === 'string' && FEATURED_PRODUCT_TAG_PATTERN.test(tag.trim()));
+  return hasFeaturedTag(product.tags);
 }
 
 export function isPublicShopifyProduct(product: ShopifyProduct): boolean {
