@@ -15,6 +15,7 @@ import { articleProductPlan, orderPlannedProducts, splitArticleBlocks, type Arti
 import { trackSelectArticleItem } from '../../lib/funnelEvents';
 import ArticleProductCard from '../../components/feature/ArticleProductCard';
 import { compareAtPriceLabel } from '../../domain/solutionSection';
+import { shopifyImageUrl } from '../../lib/shopifyImage';
 
 interface TocItem {
   id: string;
@@ -223,11 +224,16 @@ export default function BlogArticle() {
     };
   }, []);
 
-  // 側欄「推薦日常護理」：只在正文沒有商品卡的文章顯示（有貨優先的前三個）。
-  // 正文已有依文章挑的商品卡時不再列，避免同一組商品在同一頁出現兩次（店主 2026-12-10 回饋）
-  // 有挑商品的文章：讀完且正文確定沒有卡（讀取失敗或都缺貨）才退回有貨優先的前三個
+  // 依文章挑的商品放哪裡（店主 2026-12-10：「相關商品放在右側」）：
+  // 桌機放在右側欄「本篇相關商品」（大圖），正文不放；手機沒有右側（側欄排在整篇文章之後），仍插在正文中。
+  // 同一組商品同一頁只出現一次。沒有挑商品的文章，或讀完確定沒有可顯示的商品（讀取失敗或都缺貨），側欄列有貨優先的前三個。
   const hasArticlePlan = Boolean(articleProductPlan(activeHandle));
-  const sidebarProducts = !hasArticlePlan || (articleProductsSettled && articleProducts.length === 0) ? recommendedProducts : [];
+  const showsArticleProducts = articleProducts.length > 0;
+  const sidebarProducts = showsArticleProducts
+    ? articleProducts
+    : !hasArticlePlan || articleProductsSettled
+      ? recommendedProducts
+      : [];
 
   const handleShare = (platform: string) => {
     const url = window.location.href;
@@ -474,7 +480,10 @@ export default function BlogArticle() {
               {articleSplit ? (
                 <>
                   <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.before }} />
-                  <ArticleProductCard products={articleProducts} articleHandle={activeHandle} />
+                  {/* 桌機改放右側欄，這裡只在手機與平板顯示 */}
+                  <div className="lg:hidden">
+                    <ArticleProductCard products={articleProducts} articleHandle={activeHandle} />
+                  </div>
                   {articleSplit.after && <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.after }} />}
                 </>
               ) : (
@@ -522,7 +531,52 @@ export default function BlogArticle() {
             </article>
 
             {/* 右側重點摘要與互動目錄側邊欄 (4 欄 - Sticky) */}
-            <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
+            <aside className="lg:col-span-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:[scrollbar-width:thin] space-y-6">
+              {/* 本篇相關商品（依文章挑選，只在桌機；手機在正文中）或推薦日常護理。放在側欄最上方，固定側欄時一定看得到（2026-12-10） */}
+              {sidebarProducts.length > 0 && (
+              <div className={`${showsArticleProducts ? 'hidden lg:block ' : ''}bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90`}>
+                <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
+                  <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                    <i className="ri-heart-3-line text-brand text-lg"></i>
+                    {showsArticleProducts ? '本篇相關商品' : '推薦日常護理'}
+                  </h3>
+                  <span className="text-xs text-gray-500 font-normal">{showsArticleProducts ? '依文章主題挑選' : '編輯推薦'}</span>
+                </div>
+                <div className="space-y-3">
+                  {sidebarProducts.map((product) => (
+                    <Link
+                      key={product.id}
+                      to={`/product/${product.id.split('/').pop() || product.id}`}
+                      onClick={() => trackSelectArticleItem({ id: product.id, name: product.name || product.title, price: product.price }, 'sidebar', activeHandle)}
+                      className="cursor-pointer group flex items-center gap-4 p-2 rounded-xl hover:bg-gray-50 transition-colors"
+                    >
+                      <div className="w-20 h-20 rounded-lg overflow-hidden bg-gray-50 shrink-0">
+                        <img
+                          src={shopifyImageUrl(product.image, 240)}
+                          alt={product.name}
+                          loading="lazy"
+                          width={80}
+                          height={80}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-bold text-sm leading-snug text-gray-900 line-clamp-2 group-hover:text-brand transition-colors mb-1.5">
+                          {product.name || product.title}
+                        </h4>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-sm text-brand">{formatTwd(product.price)}</span>
+                          {product.originalPrice && product.originalPrice > product.price && (
+                            <span className={`text-[10px] text-gray-500 ${compareAtPriceLabel(product).struck ? 'line-through' : ''}`}>{compareAtPriceLabel(product).prefix}{formatTwd(product.originalPrice)}</span>
+                          )}
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              )}
+
               {/* 「本篇核心速讀」已移除（2026-11-29）：原本依網址關鍵字挑三組固定文字，多數文章不對題 */}
               {/* 卡片 2: 📑 文章目錄導覽 (Interactive Table of Contents) */}
               {/* 手機版不顯示：改用文章開頭的收合目錄 */}
@@ -565,48 +619,6 @@ export default function BlogArticle() {
                     })}
                   </nav>
                 </div>
-              )}
-
-              {/* 卡片 3: 🌿 推薦日常護理品 (Recommended Products) */}
-              {sidebarProducts.length > 0 && (
-              <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90">
-                <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
-                  <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                    <i className="ri-heart-3-line text-brand text-lg"></i>
-                    推薦日常護理
-                  </h3>
-                  <span className="text-xs text-gray-500 font-normal">編輯推薦</span>
-                </div>
-                <div className="space-y-3.5">
-                  {sidebarProducts.map((product) => (
-                    <Link
-                      key={product.id}
-                      to={`/product/${product.id.split('/').pop() || product.id}`}
-                      onClick={() => trackSelectArticleItem({ id: product.id, name: product.name || product.title, price: product.price }, 'sidebar', activeHandle)}
-                      className="cursor-pointer group flex items-center gap-3.5 p-2 rounded-xl hover:bg-gray-50 transition-colors"
-                    >
-                      <div className="w-14 h-14 rounded-lg overflow-hidden bg-gray-50 shrink-0">
-                        <img
-                          src={product.image}
-                          alt={product.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-bold text-xs text-gray-900 line-clamp-1 group-hover:text-brand transition-colors mb-1">
-                          {product.name || product.title}
-                        </h4>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs text-brand">{formatTwd(product.price)}</span>
-                          {product.originalPrice && product.originalPrice > product.price && (
-                            <span className={`text-[10px] text-gray-500 ${compareAtPriceLabel(product).struck ? 'line-through' : ''}`}>{compareAtPriceLabel(product).prefix}{formatTwd(product.originalPrice)}</span>
-                          )}
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
               )}
 
               {/* 卡片 4: 📖 更多專欄 (Related Articles) */}
