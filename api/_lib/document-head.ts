@@ -492,13 +492,25 @@ export interface ListingProduct {
   name: string;
   productType?: string;
   tags: string[];
+  /** 以下只有 `details` 時才有（精選商品頁備援內容用） */
+  availableForSale?: boolean;
+  price?: number;
+  description?: string;
 }
 
-/** 列表頁與首頁備援內容的商品連結：一次輕量查詢（只取名稱與分類欄位），排除內部驗收商品。 */
-export async function fetchListingProducts(options: StorefrontOptions, first = 60): Promise<ListingProduct[]> {
+/**
+ * 列表頁與首頁備援內容的商品連結：一次輕量查詢（只取名稱與分類欄位），排除內部驗收商品。
+ * `details`：另取可售狀態、最低價與說明（取全文，由 cardDescription 取商品卡同樣的第一句）（精選商品頁，2026-12-10 加入）。
+ */
+export async function fetchListingProducts(
+  options: StorefrontOptions,
+  first = 60,
+  { details = false }: { details?: boolean } = {},
+): Promise<ListingProduct[]> {
+  const extra = details ? ' availableForSale priceRange { minVariantPrice { amount } } description' : '';
   const data = await storefrontQuery(
     options,
-    'query SeoListing($first: Int!) { products(first: $first, sortKey: BEST_SELLING) { nodes { id title handle vendor productType tags } } }',
+    `query SeoListing($first: Int!) { products(first: $first, sortKey: BEST_SELLING) { nodes { id title handle vendor productType tags${extra} } } }`,
     { first },
   );
   if (!('products' in data)) throw new Error('Storefront lookup failed.');
@@ -507,6 +519,16 @@ export async function fetchListingProducts(options: StorefrontOptions, first = 6
     const name = text(node.title).trim();
     const tags = strings(node.tags);
     if (!numericId || !name || hasTestProductMarker([name, text(node.handle), text(node.vendor), ...tags])) return [];
-    return [{ numericId, name, productType: text(node.productType), tags }];
+    if (!details) return [{ numericId, name, productType: text(node.productType), tags }];
+    const amount = Number(text(record(record(node.priceRange).minVariantPrice).amount));
+    return [{
+      numericId,
+      name,
+      productType: text(node.productType),
+      tags,
+      availableForSale: node.availableForSale !== false,
+      ...(Number.isFinite(amount) && amount > 0 ? { price: amount } : {}),
+      description: text(node.description).replace(/\s+/g, ' ').trim(),
+    }];
   });
 }

@@ -7,7 +7,7 @@ import Header from '../../components/feature/Header';
 import Footer from '../../components/feature/Footer';
 import { formatTwd, estimateReadingMinutes, sortAvailableFirst } from '../../domain/algorithms';
 import { NOINDEX_ROBOTS } from '../../lib/seo';
-import { replaceStructuredData, setPageMeta } from '../../lib/documentMeta';
+import { replaceStructuredData, servedArticleModified, setPageMeta } from '../../lib/documentMeta';
 import { lookupPageState, servedDocumentFor } from '../../lib/servedDocument';
 import { articleBreadcrumbs, articleMeta, breadcrumbJsonLd, buildArticleJsonLd } from '../../lib/structuredData';
 import { getShopifyArticles, lookupShopifyArticleByHandle, getShopifyProducts, getShopifyProductsByIds, type ShopifyArticle, type ShopifyProduct } from '../../lib/shopify';
@@ -33,7 +33,9 @@ export default function BlogArticle() {
     if (!article?.title || !article.handle) return;
     const meta = articleMeta(article);
     setPageMeta({ title: meta.title, description: meta.description || undefined, canonicalUrl: meta.canonicalUrl });
-    return replaceStructuredData([buildArticleJsonLd(article), breadcrumbJsonLd(articleBreadcrumbs(article))]);
+    // 實際更新時間只有伺服器讀得到，沿用第一份 HTML 的 dateModified
+    const updatedAt = servedArticleModified(meta.canonicalUrl);
+    return replaceStructuredData([buildArticleJsonLd({ ...article, updatedAt }), breadcrumbJsonLd(articleBreadcrumbs(article))]);
   }, [article]);
   const [relatedArticles, setRelatedArticles] = useState<ShopifyArticle[]>([]);
   const [loading, setLoading] = useState(true);

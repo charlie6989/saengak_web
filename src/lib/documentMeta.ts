@@ -52,6 +52,23 @@ export function setPageMeta({ title, description, robots, canonicalUrl, type }: 
   setCanonical(canonicalUrl);
 }
 
+/**
+ * 頁面上同一篇文章 BlogPosting 的 dateModified（2026-12-10 加入）。
+ * 實際更新時間只有伺服器讀得到（Admin API，見 api/_lib/article-updates.ts），瀏覽器端重建結構化資料時沿用，
+ * 避免搜尋引擎轉譯後看到的又變回發布時間。站內換到別篇文章時找不到相同網址，回傳 undefined。
+ */
+export function servedArticleModified(canonicalUrl: string): string | undefined {
+  for (const element of Array.from(document.head.querySelectorAll(JSON_LD_SELECTOR))) {
+    try {
+      const data = JSON.parse(element.textContent || '') as { '@type'?: unknown; url?: unknown; dateModified?: unknown };
+      if (data['@type'] === 'BlogPosting' && data.url === canonicalUrl && typeof data.dateModified === 'string') return data.dateModified;
+    } catch {
+      // 格式不對的 JSON-LD 略過
+    }
+  }
+  return undefined;
+}
+
 /** 以新的結構化資料取代頁面上所有 JSON-LD，回傳移除這次新增項目的函式。 */
 export function replaceStructuredData(items: JsonLd[]): () => void {
   document.head.querySelectorAll(JSON_LD_SELECTOR).forEach((element) => element.remove());
