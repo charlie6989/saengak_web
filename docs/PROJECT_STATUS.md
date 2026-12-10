@@ -10,7 +10,7 @@
 - IndexNow（2026-12-10，店主同意）：三篇改寫的文章（安全褲、生理褲、純棉 vs 冰絲）送出，Bing 回 200。
 - 程式：
   - `api/_lib/article-updates.ts` 以網站既有的 Shopify App client credentials 讀 Admin API 文章 `updatedAt`（App scope 含 content）；`src/domain/articleDates.ts` 取發布與更新中較晚者。middleware 的文章頁 `dateModified` 與建置時 sitemap `lastmod` 都用它；瀏覽器端文章頁重建結構化資料時沿用第一份 HTML 的 `dateModified`（`servedArticleModified`）。沒有金鑰或失敗時退回發布時間。
-  - `/best-rated` 伺服器備援內容依頁面同樣的精選規則列商品名稱連結、價格與 100 字內說明（`fetchListingProducts(..., { details: true })`）；精選標籤規則移到 `src/domain/featuredProducts.ts` 共用。
+  - `/best-rated` 伺服器備援內容依頁面同樣的精選規則列商品名稱連結、價格與商品卡上的一句說明（`fetchListingProducts(..., { details: true })`，說明經 `cardDescription` 與商品卡共用；Codex 審查指出原本取 100 字會比卡片多）；精選標籤規則移到 `src/domain/featuredProducts.ts` 共用。
   - 全部商品、三個分類頁與精選頁加 `CollectionPage`（ItemList 只放商品名稱與網址）與 BreadcrumbList；讀不到商品時不放。
 - 已執行驗證（本機）：typecheck、Vitest 100 檔 990 項（新增 `tests/article-dates.test.ts`，middleware 與 document-meta 測試補列表、精選頁、文章日期案例）、build、`verify:content`（216 個檔案）通過。以正式 Admin 金鑰在本機建置一次（暫存環境變數檔用完即刪）：sitemap 三篇改寫文章的 lastmod 為 12/9（安全褲 15:48、生理褲 15:49、純棉 vs 冰絲 15:50 UTC），其他文章為各自的更新時間；沒有金鑰時與原本相同（發布時間）。
 - 預覽部署實測（2026-12-10，Googlebot UA）：`/best-rated` 備援內文 553 字、CollectionPage 4 項（與頁面 4 張卡相同）；`/products` 27 項、私密保養分類 9 項，都有 BreadcrumbList；安全褲文章 `dateModified` 2026-12-09T15:48:07Z，瀏覽器載入後仍保留；預覽 sitemap lastmod 同步更新（預覽環境有 Admin 金鑰）。回應時間 0.6 秒左右，與未改動的 /faq 相同。

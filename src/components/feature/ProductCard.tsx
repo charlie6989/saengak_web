@@ -5,6 +5,7 @@ import { resolveDisplayVendor } from '../../lib/brandOwnership';
 import { isProductSoldOut } from '../../domain/algorithms';
 import { compareAtPriceLabel } from '../../domain/solutionSection';
 import { shopifyImageUrl } from '../../lib/shopifyImage';
+import { cardDescription } from '../../domain/productCardText';
 
 interface Product {
   id: string | number;
@@ -54,15 +55,7 @@ export function sanitizeProductTitle(rawName: string): string {
  * 只使用 Shopify 實際填寫的文字，不依品名套用預設標語；沒有描述時回傳空字串、卡片不顯示這一行。
  */
 export function extractSingleSentenceDescription(product: Product): string {
-  const rawDesc = (product.description || '').replace(/<[^>]+>/g, '').trim();
-  if (!rawDesc) return '';
-
-  const firstSentence = rawDesc.split(/[。！？!?\n\r]/)[0] ?? '';
-  return firstSentence
-    .replace(/[，；;：:、\-_—–~～()（）「」『』\t]+/g, ' ')
-    .replace(/\.{2,}|…/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return cardDescription(product.description);
 }
 
 export default function ProductCard({ product, priority = false }: ProductCardProps) {

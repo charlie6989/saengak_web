@@ -18,6 +18,7 @@ import { htmlToFallbackBlocks, type FallbackBlock } from './api/_lib/crawler-con
 import { staticPageBlocks } from './api/_lib/static-page-content.js';
 import { formatTwd, sortAvailableFirst } from './src/domain/algorithms.js';
 import { hasFeaturedTag, selectFeaturedProducts } from './src/domain/featuredProducts.js';
+import { cardDescription } from './src/domain/productCardText.js';
 import { normalizeLegacyStorefrontCopy } from './src/domain/storefrontCopy.js';
 import { resolveShippingMethods } from './src/domain/shippingMethods.js';
 import { buildFaqItems } from './src/content/faq.js';
@@ -360,7 +361,7 @@ function listingJsonLd(route: RouteSeo, base: RenderedHead, crumbs: Crumb[], pro
 
 /**
  * 精選商品（2026-12-10 加入）：與頁面相同的挑選規則（src/domain/featuredProducts.ts，暢銷排序、有貨優先），
- * 每項附價格與簡短說明。健檢時伺服器 HTML 只有標題與一句說明（約 150 字），Search Console 一直「已發現－尚未建立索引」。
+ * 每項附價格與商品卡上的一句說明。健檢時伺服器 HTML 只有標題與一句說明（約 150 字），Search Console 一直「已發現－尚未建立索引」。
  */
 async function bestRatedHead(base: RenderedHead, route: RouteSeo, crumbs: Crumb[], options: StorefrontOptions): Promise<RenderedHead> {
   const listing = await fetchListingProducts(options, 50, { details: true }).catch(() => []);
@@ -369,7 +370,8 @@ async function bestRatedHead(base: RenderedHead, route: RouteSeo, crumbs: Crumb[
     (product) => hasFeaturedTag(product.tags),
   ));
   const content: FallbackBlock[] = featured.flatMap((product): FallbackBlock[] => {
-    const detail = [product.price ? formatTwd(product.price) : '', product.description ?? ''].filter(Boolean).join('｜');
+    // 價格與說明都和商品卡顯示的相同（cardDescription 只取第一句）
+    const detail = [product.price ? formatTwd(product.price) : '', cardDescription(product.description)].filter(Boolean).join('｜');
     return [
       { kind: 'h2', inlines: [{ text: product.name, href: `/product/${product.numericId}` }] },
       ...(detail ? [{ kind: 'p' as const, inlines: [{ text: detail }] }] : []),

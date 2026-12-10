@@ -834,7 +834,7 @@ describe('listing structured data and article update times (2026-12-10)', () => 
 
   it('gives the featured page the same picks as the page, with price and a short description', async () => {
     const listing = { nodes: [
-      listingNode(1, '純棉內褲', { availableForSale: true, priceRange: { minVariantPrice: { amount: '390.0' } }, description: '純棉\n雙層底襠' }),
+      listingNode(1, '純棉內褲', { availableForSale: true, priceRange: { minVariantPrice: { amount: '390.0' } }, description: '純棉、透氣。雙層底襠\n第二行' }),
       listingNode(2, '益生菌私密舒緩凝膠', { availableForSale: true, priceRange: { minVariantPrice: { amount: '650.0' } }, description: '舒緩凝膠' }),
       listingNode(3, '精選慕斯', { tags: ['精選'], availableForSale: false, priceRange: { minVariantPrice: { amount: '480.0' } }, description: '' }),
       listingNode(6, '洗衣袋', { availableForSale: true, priceRange: { minVariantPrice: { amount: '199.0' } }, description: '洗衣袋' }),
@@ -845,8 +845,10 @@ describe('listing structured data and article update times (2026-12-10)', () => 
     const fallback = html.match(/<div data-seo-fallback[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
     // 核心商品先、其他有貨商品補滿 4 格；售完的標籤精選不放
     expect(fallback).toContain('<h2><a href="/product/2">益生菌私密舒緩凝膠</a></h2><p>NT$650｜舒緩凝膠</p>');
-    expect(fallback).toContain('<h2><a href="/product/1">純棉內褲</a></h2><p>NT$390｜純棉 雙層底襠</p>');
+    expect(fallback).toContain('<h2><a href="/product/1">純棉內褲</a></h2><p>NT$390｜純棉 透氣</p>');
     expect(fallback).not.toContain('/product/3"');
+    // 說明與商品卡相同，只有第一句
+    expect(fallback).not.toContain('雙層底襠');
     const [collection] = jsonLdBlocks(html);
     expect(collection.mainEntity.itemListElement.map((item: { url: string }) => item.url)).toEqual([
       'https://lucissicare.com/product/2', 'https://lucissicare.com/product/1', 'https://lucissicare.com/product/6', 'https://lucissicare.com/product/7',

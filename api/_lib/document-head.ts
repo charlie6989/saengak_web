@@ -500,14 +500,14 @@ export interface ListingProduct {
 
 /**
  * 列表頁與首頁備援內容的商品連結：一次輕量查詢（只取名稱與分類欄位），排除內部驗收商品。
- * `details`：另取可售狀態、最低價與 100 字內的說明（精選商品頁，2026-12-10 加入）。
+ * `details`：另取可售狀態、最低價與說明（取全文，由 cardDescription 取商品卡同樣的第一句）（精選商品頁，2026-12-10 加入）。
  */
 export async function fetchListingProducts(
   options: StorefrontOptions,
   first = 60,
   { details = false }: { details?: boolean } = {},
 ): Promise<ListingProduct[]> {
-  const extra = details ? ' availableForSale priceRange { minVariantPrice { amount } } description(truncateAt: 100)' : '';
+  const extra = details ? ' availableForSale priceRange { minVariantPrice { amount } } description' : '';
   const data = await storefrontQuery(
     options,
     `query SeoListing($first: Int!) { products(first: $first, sortKey: BEST_SELLING) { nodes { id title handle vendor productType tags${extra} } } }`,
