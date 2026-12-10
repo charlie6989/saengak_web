@@ -180,9 +180,12 @@ export default function BlogArticle() {
 
   // 文章內商品卡：依文章挑的商品（src/domain/articleProducts.ts）；沒有對應或讀取失敗時不插卡
   const [articleProducts, setArticleProducts] = useState<ShopifyProduct[]>([]);
+  // 依文章挑的商品讀完了沒（含失敗）：讀取中側欄先不列商品，避免先出現再消失
+  const [articleProductsSettled, setArticleProductsSettled] = useState(false);
   useEffect(() => {
     const plan = articleProductPlan(activeHandle);
     setArticleProducts([]);
+    setArticleProductsSettled(false);
     if (!plan) return;
     let cancelled = false;
     getShopifyProductsByIds(plan.productIds)
@@ -191,6 +194,9 @@ export default function BlogArticle() {
       })
       .catch(() => {
         if (!cancelled) setArticleProducts([]);
+      })
+      .finally(() => {
+        if (!cancelled) setArticleProductsSettled(true);
       });
     return () => {
       cancelled = true;
@@ -217,10 +223,11 @@ export default function BlogArticle() {
     };
   }, []);
 
-  // 側欄：有依文章挑的商品就用它，否則用有貨優先的前三個。
-  // 正文已有商品卡時，手機版不再於文末重複列同一組商品（側欄在手機上排在文章之後），只留桌機的側欄（2026-12-10）
-  const sidebarProducts = articleProducts.length > 0 ? articleProducts.slice(0, 3) : recommendedProducts;
-  const sidebarProductsDesktopOnly = articleProducts.length > 0;
+  // 側欄「推薦日常護理」：只在正文沒有商品卡的文章顯示（有貨優先的前三個）。
+  // 正文已有依文章挑的商品卡時不再列，避免同一組商品在同一頁出現兩次（店主 2026-12-10 回饋）
+  // 有挑商品的文章：讀完且正文確定沒有卡（讀取失敗或都缺貨）才退回有貨優先的前三個
+  const hasArticlePlan = Boolean(articleProductPlan(activeHandle));
+  const sidebarProducts = !hasArticlePlan || (articleProductsSettled && articleProducts.length === 0) ? recommendedProducts : [];
 
   const handleShare = (platform: string) => {
     const url = window.location.href;
@@ -562,7 +569,7 @@ export default function BlogArticle() {
 
               {/* 卡片 3: 🌿 推薦日常護理品 (Recommended Products) */}
               {sidebarProducts.length > 0 && (
-              <div className={`${sidebarProductsDesktopOnly ? 'hidden lg:block ' : ''}bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90`}>
+              <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90">
                 <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
                   <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
                     <i className="ri-heart-3-line text-brand text-lg"></i>
