@@ -197,10 +197,9 @@ export default function BlogArticle() {
     };
   }, [activeHandle]);
   const articleSplit = useMemo(
-    () => (articleProducts.length > 0 && blocks.length > 0 ? splitArticleBlocks(blocks) : null),
-    [articleProducts.length, blocks],
+    () => (articleProducts.length > 0 && blocks.length > 0 ? splitArticleBlocks(blocks, articleProductPlan(activeHandle)?.early ?? false) : null),
+    [articleProducts.length, blocks, activeHandle],
   );
-  const showEarlyCard = Boolean(articleSplit?.hasEarlySlot && articleProductPlan(activeHandle)?.early);
 
   // 推薦商品改用 Shopify 真實商品（有貨優先）；讀取失敗時整張卡片不顯示
   const [recommendedProducts, setRecommendedProducts] = useState<ShopifyProduct[]>([]);
@@ -218,8 +217,10 @@ export default function BlogArticle() {
     };
   }, []);
 
-  // 側欄：有依文章挑的商品就用它，否則用有貨優先的前三個
+  // 側欄：有依文章挑的商品就用它，否則用有貨優先的前三個。
+  // 正文已有商品卡時，手機版不再於文末重複列同一組商品（側欄在手機上排在文章之後），只留桌機的側欄（2026-12-10）
   const sidebarProducts = articleProducts.length > 0 ? articleProducts.slice(0, 3) : recommendedProducts;
+  const sidebarProductsDesktopOnly = articleProducts.length > 0;
 
   const handleShare = (platform: string) => {
     const url = window.location.href;
@@ -465,11 +466,9 @@ export default function BlogArticle() {
               {/* 文章正文內容 (注入專屬排版系統) */}
               {articleSplit ? (
                 <>
-                  {articleSplit.intro && <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.intro }} />}
-                  {showEarlyCard && <ArticleProductCard products={articleProducts} variant="early" articleHandle={activeHandle} />}
-                  <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.middle }} />
-                  <ArticleProductCard products={articleProducts} variant="mid" articleHandle={activeHandle} />
-                  {articleSplit.rest && <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.rest }} />}
+                  <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.before }} />
+                  <ArticleProductCard products={articleProducts} articleHandle={activeHandle} />
+                  {articleSplit.after && <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.after }} />}
                 </>
               ) : (
                 <div
@@ -563,7 +562,7 @@ export default function BlogArticle() {
 
               {/* 卡片 3: 🌿 推薦日常護理品 (Recommended Products) */}
               {sidebarProducts.length > 0 && (
-              <div className="bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90">
+              <div className={`${sidebarProductsDesktopOnly ? 'hidden lg:block ' : ''}bg-white rounded-2xl p-6 shadow-xs border border-gray-100/90`}>
                 <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
                   <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
                     <i className="ri-heart-3-line text-brand text-lg"></i>

@@ -17,7 +17,7 @@ describe('articleProductPlan', () => {
     }
   });
 
-  it('keeps symptom and doctor articles free of the early card', () => {
+  it('keeps product cards out of the first section of symptom and doctor articles', () => {
     for (const handle of ['vaginal-discharge-normal-changes', 'recurrent-intimate-discomfort-follow-up', 'intimate-itch-which-doctor', 'intimate-odor-without-shame']) {
       expect(ARTICLE_PRODUCTS[handle].early).toBe(false);
     }
@@ -37,36 +37,27 @@ describe('orderPlannedProducts', () => {
 });
 
 describe('splitArticleBlocks', () => {
-  it('puts the early slot before the first H2 and the mid slot before the middle H2', () => {
-    const blocks = [b('P', 'intro'), b('H2', 'a'), b('P'), b('H2', 'b'), b('P'), b('H2', 'c'), b('P'), b('H2', 'd'), b('P')];
-    const split = splitArticleBlocks(blocks);
-    expect(split.intro).toBe('<p>intro</p>');
-    expect(split.middle.startsWith('<h2>a</h2>')).toBe(true);
-    expect(split.rest.startsWith('<h2>c</h2>')).toBe(true);
-    expect(split.hasEarlySlot).toBe(true);
-    expect(split.hasMidSlot).toBe(true);
-    expect(split.intro + split.middle + split.rest).toBe(blocks.map((x) => x.html).join(''));
+  const blocks = [b('P', 'intro'), b('H2', 'a'), b('P'), b('H2', 'b'), b('P'), b('H2', 'c'), b('P'), b('H2', 'd'), b('P')];
+  const whole = blocks.map((x) => x.html).join('');
+
+  it('puts the card after the first section for product articles', () => {
+    const split = splitArticleBlocks(blocks, true);
+    expect(split.after.startsWith('<h2>b</h2>')).toBe(true);
+    expect(split.before + split.after).toBe(whole);
   });
 
-  it('has no early slot when the article starts with an H2', () => {
-    const split = splitArticleBlocks([b('H2', 'a'), b('P'), b('H2', 'b'), b('P')]);
-    expect(split.hasEarlySlot).toBe(false);
-    expect(split.intro).toBe('');
-    expect(split.hasMidSlot).toBe(true);
-    expect(split.rest.startsWith('<h2>b</h2>')).toBe(true);
+  it('puts the card before the middle H2 for symptom articles', () => {
+    const split = splitArticleBlocks(blocks, false);
+    expect(split.after.startsWith('<h2>c</h2>')).toBe(true);
+    expect(split.before + split.after).toBe(whole);
   });
 
   it('falls back to the end of the article with fewer than two H2', () => {
-    const blocks = [b('P', 'intro'), b('H2', 'a'), b('P')];
-    const split = splitArticleBlocks(blocks);
-    expect(split.hasEarlySlot).toBe(true);
-    expect(split.hasMidSlot).toBe(false);
-    expect(split.rest).toBe('');
-    expect(split.intro + split.middle).toBe(blocks.map((x) => x.html).join(''));
+    expect(splitArticleBlocks([b('P', 'intro'), b('H2', 'a'), b('P')], true)).toEqual({ before: '<p>intro</p><h2>a</h2><p>P</p>', after: '' });
+    expect(splitArticleBlocks([b('P'), b('P')], false)).toEqual({ before: '<p>P</p><p>P</p>', after: '' });
   });
 
-  it('keeps everything in one piece when there are no H2', () => {
-    const split = splitArticleBlocks([b('P'), b('P')]);
-    expect(split).toEqual({ intro: '', middle: '<p>P</p><p>P</p>', rest: '', hasEarlySlot: false, hasMidSlot: false });
+  it('lists at most three products per article', () => {
+    for (const plan of Object.values(ARTICLE_PRODUCTS)) expect(plan.productIds.length).toBeLessThanOrEqual(3);
   });
 });

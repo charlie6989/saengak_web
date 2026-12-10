@@ -1,18 +1,19 @@
 /**
- * 文章內商品卡（2026-12-09 加入）。
+ * 文章內商品卡（2026-12-09 加入，2026-12-10 改為每篇一張）。
  *
  * 原因：11/19–12/9 從 Google 進文章的真人訪客多半只看一頁、手機捲不到 25%；
  * 原本的推薦商品放在側欄，手機版排在整篇文章之後，而且固定是前三個有貨商品、和文章主題無關。
- * 改成依文章挑商品，插在正文中：開頭段落之後一張精簡卡（只放第一個商品），文章中段一張完整卡。
+ * 改成依文章挑商品，插在正文中。12/9 版本在開頭之後放精簡卡、中段再放完整卡，手機上連同文末側欄同一組商品出現三次，
+ * 店主覺得太多、圖太小，12/10 改成每篇只放一張大圖卡：一般文章放在第一個章節之後，談症狀的文章放在中段。
  *
  * 商品編號是 CARE Shopify 的數字編號（和 /product/<編號> 網址相同）。沒有列在這裡的文章不插卡，側欄照舊。
- * 談症狀、看醫生的文章（early: false）不在開頭放商品，只在中段放日常用品，避免讀起來像在推薦治療。
+ * 談症狀、看醫生的文章（early: false）不在前段放商品，只在中段放日常用品，避免讀起來像在推薦治療。
  */
 
 export interface ArticleProductPlan {
-  /** 依顯示順序；第一個也用在開頭的精簡卡 */
+  /** 依顯示順序，最多 3 個 */
   productIds: string[];
-  /** 是否在開頭段落之後放精簡卡 */
+  /** true：卡片放在第一個章節之後；false（談症狀的文章）：放在中段 */
   early: boolean;
 }
 
@@ -75,30 +76,20 @@ export interface ArticleBlock {
 }
 
 export interface ArticleSplit {
-  /** 開頭段落（第一個 H2 之前）；沒有開頭段落時為空字串，精簡卡不放 */
-  intro: string;
-  /** 開頭之後到中段 H2 之前 */
-  middle: string;
-  /** 中段 H2 之後；只有 0–1 個 H2 時為空字串，完整卡放在文末 */
-  rest: string;
-  hasEarlySlot: boolean;
-  hasMidSlot: boolean;
+  /** 商品卡之前的正文 */
+  before: string;
+  /** 商品卡之後的正文；卡片放在文末時為空字串 */
+  after: string;
 }
 
 /**
- * 依正文最上層區塊切成三段，讓商品卡插在段落之間（不會切到標籤中間）。
- * 精簡卡在第一個 H2 之前（前面要有開頭段落），完整卡在中間那個 H2 之前（至少要有 2 個 H2，且不和精簡卡同一處）。
+ * 依正文最上層區塊切成兩段，商品卡插在中間（不會切到標籤中間）。
+ * early：放在第二個 H2 之前（讀完第一個章節）；否則放在中間那個 H2 之前。
+ * 不足兩個 H2 時放在文末。
  */
-export function splitArticleBlocks(blocks: ArticleBlock[]): ArticleSplit {
+export function splitArticleBlocks(blocks: ArticleBlock[], early: boolean): ArticleSplit {
   const h2 = blocks.map((b, i) => (b.tag === 'H2' ? i : -1)).filter((i) => i >= 0);
   const join = (from: number, to: number) => blocks.slice(from, to).map((b) => b.html).join('');
-
-  const earlyAt = h2.length > 0 && h2[0] > 0 ? h2[0] : 0;
-  const midIndex = h2.length >= 2 ? h2[Math.floor(h2.length / 2)] : -1;
-  const midAt = midIndex > earlyAt ? midIndex : -1;
-
-  if (midAt < 0) {
-    return { intro: join(0, earlyAt), middle: join(earlyAt, blocks.length), rest: '', hasEarlySlot: earlyAt > 0, hasMidSlot: false };
-  }
-  return { intro: join(0, earlyAt), middle: join(earlyAt, midAt), rest: join(midAt, blocks.length), hasEarlySlot: earlyAt > 0, hasMidSlot: true };
+  const at = h2.length < 2 ? blocks.length : early ? h2[1] : h2[Math.floor(h2.length / 2)];
+  return { before: join(0, at), after: join(at, blocks.length) };
 }

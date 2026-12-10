@@ -1,5 +1,16 @@
 # 項目狀態
 
+## 文章商品卡改為每篇一張大圖卡（2026-12-10，店主回饋「文章裡好多個點在推薦商品、商品圖小看不清楚」，分支 `claude/blog-product-cards-tidy`）
+
+- 正式站手機實測（安全褲文章）：同一組商品出現 4 處：開頭精簡卡（約 20%）、中段完整卡（約 48%）、正文內文字連結（Shopify 文章本文，未改）、文末側欄「推薦日常護理」；圖片 64px。
+- 程式：
+  - 每篇只放一張卡（`ArticleProductCard`）：一般文章放在第二個 H2 之前（讀完第一個章節，安全褲約 23%），談症狀的文章（`early: false`）維持中段；不足兩個 H2 放文末（`splitArticleBlocks(blocks, early)`）。
+  - 方形大圖：手機一列約兩張半、可左右滑（375 寬每張 117px），平板以上三欄（1280 寬每張 207px）。
+  - 正文有商品卡時，側欄「推薦日常護理」只在桌機顯示，手機文末不再重複。
+  - 點擊事件 `item_list_id` 改為 `article_inline`（12/9–12/10 的 `article_early`／`article_mid` 合併看）。
+- 已執行驗證：typecheck、Vitest 100 檔 990 項、build、`verify:content` 通過；本機 dev server 375 寬看安全褲（3 張、可滑）、生理褲（2 張）文章，1280 寬看安全褲（三欄、側欄仍在），重新載入後沒有失敗的請求。
+- 未確認：正式站實測；改版後的 `select_item` 點擊。
+
 ## SEO／GEO：文章實際更新日期、列表頁結構化資料與精選頁內容（2026-12-10，店主問「SEO GEO 有可以優化的嗎」→「好，都做」，分支 `claude/seo-article-dates-listings`）
 
 - 健檢（正式站與 Search Console）：已收錄 53 頁（12/3 為 42），sitemap 55 個網址；洗衣袋「重複網頁」已消失。未收錄 9 頁：轉址 5、404 2（舊的站內備用文章）、已發現－尚未建立索引 2（`/best-rated`、`/customer-service`）。robots、canonical、商品與文章結構化資料、爬蟲備援內容都正常。
