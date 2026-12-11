@@ -1,5 +1,16 @@
 # 項目狀態
 
+## 第 2 波只取購物車與商品頁（2026-12-11，店主說「開新 PR」，分支 `claude/wave2-cart-product`，取代 PR #296）
+
+- 背景：PR #295（第 1 波）已於 12/11 更新到最新 main、解衝突後合併（`a21375c`），正式站實測商品卡收藏按鈕、移除假書籤正常。PR #296（第 2 波）疊在 #295 上且與 main 衝突；其中「文章對題導購」（`articleRecommendations.ts`）與已上線的每篇指定商品卡（`src/domain/articleProducts.ts`）重複，「手機文首可折疊目錄」也已由 PR #298 上線，所以這兩部分不取。
+- 程式碼設定：從最新 main 取 #296 的 `src/components/feature/CartSidebar.tsx`、`src/domain/cartUpsell.ts`、`src/pages/product/page.tsx` 與 `tests/wave2-conversion-flow.test.tsx`（刪掉文章推薦相關測試），內容見 #296 說明：購物車首單免運領取卡、「常一起帶・輕鬆湊免運」最多 2 件一鍵加入、空購物車「瀏覽全部商品」；商品頁麵包屑、首單免運提示、3 頁籤、「更多〔分類〕・一起湊免運」常駐推薦。
+- 修正 #296 原有的 2 個錯誤：
+  - 商品頁 `productPillar` 的 `useMemo` 放在載入中的提早 return 之後，商品載入完成時 hook 數量改變，整頁顯示「頁面載入發生異常」。已移到提早 return 之前；用 `react-hooks/rules-of-hooks` 檢查，#296 原版 1 個錯誤、修正後 0 個。
+  - 購物車用 state 記錄「已請求推薦商品」，設值後 effect 重跑先清理、丟掉進行中的請求，「湊免運」推薦永遠不出現。改用 ref 記錄，請求失敗時下次開啟再試。
+  - 兩者都加了回歸測試。
+- 已執行驗證（本機）：`npm run typecheck`、Vitest 102 檔 1,006 項、`npm run build`、`npm run verify:content`（218 檔）、`npm run verify:supabase` 均通過。本機手機寬度實際操作：商品頁不再崩潰，麵包屑「首頁 › 舒適內搭 › 冰絲無痕平口安全褲」、3 頁籤、常駐推薦 8 件；空購物車按鈕；放 1 件後「常一起帶・輕鬆湊免運」顯示 2 件，按「＋加入」後變 2 件、小計與差額更新。開啟 `VITE_PUBLIC_LUCISSI_MEMBER_PERK_ENABLED=true`（正式站 Vercel 有此變數）時，商品頁顯示「新會員領碼享首單不限金額免運 前往領取 →」，未登入購物車顯示「登入領取」卡。
+- 尚未確認：登入會員在購物車一鍵領取並套用首單免運（本機未登入）；GitHub CI、合併與正式站部署。
+
 ## 桌機的文章相關商品改放右側欄（2026-12-10，店主說「相關商品放在右側」，分支 `claude/blog-related-products-sidebar`）
 
 - 桌機（lg 以上）：依文章挑的商品只放在右側欄最上方「本篇相關商品」（80px 圖、名稱兩行），正文不放；側欄固定在畫面上，太長時側欄自己捲動（`lg:max-h-[calc(100vh-7rem)]`），商品一定看得到，目錄排在商品之後。
