@@ -86,11 +86,14 @@ export default function Header() {
 
   const handleCartClick = (device: 'mobile' | 'desktop') => {
     trackNav('cart', device);
+    // 選單層級高於購物車抽屜（z-50），開購物車前先收起選單
+    setIsMobileMenuOpen(false);
     setIsCartOpen(true);
   };
 
   const handleSearchIconClick = (device: 'mobile' | 'desktop') => {
     trackNav('search', device);
+    setIsMobileMenuOpen(false);
     setIsSearchOverlayOpen(true);
   };
 
@@ -383,7 +386,8 @@ export default function Header() {
       {/* 手機版全屏選單 */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-x-0 bottom-0 z-40 lg:hidden"
+          // z-[55]：要蓋過商品頁手機購買列（z-50），選單底部的會員操作才不會被擋住；頂部列不在這個範圍內
+          className="fixed inset-x-0 bottom-0 z-[55] lg:hidden"
           style={{ top: 'calc(var(--marquee-height) + 64px)' }}
           data-testid="mobile-menu"
         >

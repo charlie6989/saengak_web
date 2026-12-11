@@ -89,6 +89,17 @@ describe('手機導覽移到頂部列（2026-12-11）', () => {
     expect(footer).toContain('env(safe-area-inset-bottom)');
   });
 
+  it('手機選單蓋過商品頁購買列，開搜尋或購物車時先收起選單', () => {
+    const header = readSrc('src/components/feature/Header.tsx');
+    const product = readSrc('src/pages/product/page.tsx');
+    expect(product).toMatch(/fixed inset-x-0 bottom-0 z-50[^"]*"?[\s\S]{0,400}data-testid="mobile-buy-bar"/);
+    expect(header).toContain('className="fixed inset-x-0 bottom-0 z-[55] lg:hidden"');
+    const search = header.slice(header.indexOf('const handleSearchIconClick'), header.indexOf('const handleMobileMenuToggle'));
+    expect(search).toContain('setIsMobileMenuOpen(false)');
+    const cart = header.slice(header.indexOf('const handleCartClick'), header.indexOf('const handleSearchIconClick'));
+    expect(cart).toContain('setIsMobileMenuOpen(false)');
+  });
+
   it('導覽按鈕點擊同時送 GA4 與 PostHog，只帶按鈕、裝置與路徑', () => {
     trackNavClick('cart', 'mobile', '/products');
     const props = { nav_target: 'cart', nav_device: 'mobile', page_path: '/products' };
