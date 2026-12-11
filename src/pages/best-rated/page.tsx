@@ -17,7 +17,7 @@ export default function BestRated() {
     const loadFeaturedProducts = async () => {
       setLoading(true);
       try {
-        const items = await getShopifyProducts({ first: 50 });
+        const items = await getShopifyProducts({ first: 50, fields: 'list' });
         if (items && items.length > 0) {
           const displayItems: ShopifyProduct[] = selectFeaturedProducts(items, isFeaturedShopifyProduct);
 
@@ -31,6 +31,9 @@ export default function BestRated() {
               originalPrice: p.originalPrice,
               description: p.description,
               model: p.handle,
+              productType: p.productType,
+              vendor: p.vendor,
+              tags: p.tags,
               isNew: deriveCatalogSignals({ tags: p.tags }).isNew,
               availableForSale: p.availableForSale,
               variants: p.variants,
@@ -69,13 +72,13 @@ export default function BestRated() {
               {loadFailed ? '目前無法載入商品，請稍後重新整理頁面。' : '精選商品整理中，歡迎先瀏覽全部商品。'}
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((product) => (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 lg:gap-6">
+              {products.map((product, index) => (
                 <div key={product.id} className="relative">
-                  <span className="absolute right-3 top-3 z-10 rounded-sm bg-white/90 px-2 py-1 text-xs font-medium text-brand">
+                  <span className="absolute right-3 top-3 z-10 rounded-xs bg-white/90 px-2 py-1 text-xs font-medium text-brand">
                     精選
                   </span>
-                  <ProductCard product={product} />
+                  <ProductCard product={product} priority={index < 4} />
                 </div>
               ))}
             </div>

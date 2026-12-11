@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
-import { mockUsers, mockAuthState, simulateApiDelay } from '../../mocks/userData';
 import Header from '../../components/feature/Header';
 import Footer from '../../components/feature/Footer';
 import AuthCaptcha, {
@@ -37,10 +36,12 @@ export default function LoginPage() {
   };
 
   const handleMockLogin = async () => {
+    if (!import.meta.env.DEV) return;
     setLoading(true);
     setMessage('');
 
     try {
+      const { mockUsers, mockAuthState, simulateApiDelay } = await import('../../mocks/userData');
       await simulateApiDelay(1500);
 
       // 查找匹配的假用戶

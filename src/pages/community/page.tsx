@@ -2,7 +2,6 @@ import EditorialHero from '../../components/feature/EditorialHero';
 import { editorialImage, editorialImageAlt } from '../../content/editorialImages';
 import { displayArticleTags } from '../../domain/storefrontCopy';
 import { useState, useEffect } from 'react';
-import { motion } from "framer-motion";
 import { Link, useNavigate } from 'react-router-dom';
 import Header from '../../components/feature/Header';
 import Footer from '../../components/feature/Footer';
@@ -253,24 +252,12 @@ export default function Community() {
                 )}
 
                 {/* Articles Grid - 手機版優化 */}
-                <motion.div
-                  className="pb-12"
-                  initial="hidden"
-                  animate="show"
-                  variants={{
-                    hidden: { opacity: 1 },
-                    show: { opacity: 1, transition: { staggerChildren: 0.05 } },
-                  }}
-                >
+                <div className="pb-12">
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
                     {filteredArticles.slice(1).map((article) => (
-                      <motion.article
+                      <article
                         key={article.id}
                         className="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer group"
-                        variants={{
-                          hidden: { opacity: 0, y: 16 },
-                          show: { opacity: 1, y: 0, transition: { duration: 0.2 } },
-                        }}
                       >
                         <Link to={articlePath(article)} className="block">
                         {/* 手機版使用 16:10 比例 */}
@@ -333,10 +320,10 @@ export default function Community() {
                           </div>
                         </div>
                         </Link>
-                      </motion.article>
+                      </article>
                     ))}
                   </div>
-                </motion.div>
+                </div>
 
                 {/* No Results */}
                 {filteredArticles.length === 0 && (

@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
-import { mockUsers, mockAuthState, simulateApiDelay } from '../../mocks/userData';
 import Header from '../../components/feature/Header';
 import Footer from '../../components/feature/Footer';
 import AuthCaptcha, {
@@ -52,10 +51,12 @@ export default function RegisterPage() {
   };
 
   const handleMockRegister = async () => {
+    if (!import.meta.env.DEV) return;
     setLoading(true);
     setMessage('');
 
     try {
+      const { mockAuthState, simulateApiDelay } = await import('../../mocks/userData');
       await simulateApiDelay(1500);
 
       // 建立新的假用戶

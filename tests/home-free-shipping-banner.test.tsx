@@ -12,12 +12,16 @@ const render = (node: React.ReactNode) => renderToStaticMarkup(<MemoryRouter>{no
 describe('home hero (LUCISSI-style split banner)', () => {
   const html = render(<HeroSection />);
 
-  it('has one h1, the category buttons and the free-shipping line', () => {
+  it('has one h1, one primary CTA, the 3 care pillar buttons and the free-shipping line', () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain(`>${homeHero.title}</h1>`);
-    for (const href of ['/products?category=私密保養', '/products?category=舒適內搭', '/products?category=生理期照護', '/products', '/best-rated', '/promotion']) {
+    expect(html).toContain(`href="${homeHero.primaryCta.href}"`);
+    expect(html).toContain(homeHero.primaryCta.label);
+    for (const href of ['/products?category=私密保養', '/products?category=舒適內搭', '/products?category=生理期照護']) {
       expect(html).toContain(`href="${href}"`);
     }
+    expect(html).not.toContain('href="/best-rated"');
+    expect(html).not.toContain('href="/promotion"');
     // 讀到 site_settings 前超商取貨視為未開放
     expect(html).toContain('台灣宅配單筆滿 NT$1,500 免運');
   });

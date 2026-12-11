@@ -7,7 +7,6 @@ import Footer from '../../components/feature/Footer';
 import HeroSection from './components/HeroSection';
 import FreeShippingBanner from './components/FreeShippingBanner';
 import ProductSection from './components/ProductSection';
-import BrandSection from './components/BrandSection';
 import SolutionSection from './components/SolutionSection';
 import PillarSection from './components/PillarSection';
 import FromLucissiSection from './components/FromLucissiSection';
@@ -52,141 +51,79 @@ export default function Home() {
       <main className="pt-24">
         <HeroSection />
 
-        <FreeShippingBanner />
-
-        <PillarSection />
-
         <ProductSection
           title="本季精選"
           subtitle="從私密保養到舒適內搭，先從這些開始。"
         />
 
-        <BrandSection />
+        <FreeShippingBanner />
+
+        <PillarSection />
 
         <SolutionSection />
 
-        {/* LUCISSI Talk｜私密對話 區塊：白底與上方象牙色主視覺區隔 */}
-        <section className="py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                LUCISSI Talk｜私密對話
-              </h2>
-              <p className="text-xl text-gray-600 mb-8 leading-relaxed max-w-4xl mx-auto" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                談身體，也談心。<br />
-                在這裡，我們分享最真實的女性話題，<br />
-                讓每一位女性都能在溫柔與理解中，找到屬於自己的自信與平衡。
-              </p>
+        {/* LUCISSI Talk｜私密對話 區塊：精簡為 Calm Care 專欄精選 3 欄，移除重複大圖與舊式圓角陰影 */}
+        <section aria-labelledby="home-talk-title" className="bg-white py-16 md:py-20">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="mb-2 text-xs font-medium tracking-[0.18em] text-brand">LUCISSI TALK · EDITORIAL</p>
+                <h2 id="home-talk-title" className="text-3xl font-semibold text-brand md:text-4xl">
+                  LUCISSI Talk｜私密對話
+                </h2>
+                <p className="mt-2 max-w-2xl text-base leading-relaxed text-gray-500">
+                  整理女性健康、私密護理與貼身材質的日常指南，從生活習慣到選購重點一次讀懂。
+                </p>
+              </div>
+              <Link
+                to="/community"
+                className="inline-flex min-h-11 items-center gap-2 self-start whitespace-nowrap border-b border-brand pb-1 text-sm font-medium text-brand transition-colors hover:text-brand-hover sm:self-auto"
+              >
+                探索全部文章
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-stretch">
-              {/* 左側內容 */}
-              <div className="flex flex-col justify-center">
-                <div className="space-y-8">
-                  {/* 專業文章 */}
-                  <div className="bg-white p-8 shadow-xs border border-gray-100 transition-all duration-300 hover:shadow-md">
-                    <div className="flex items-start space-x-6">
-                      <div className="w-16 h-16 flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--color-sage)', borderRadius: '12px' }}>
-                        <i className="ri-article-line text-2xl" style={{ color: '#5B3D48' }}></i>
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                          專業文章
-                        </h4>
-                        <p className="text-gray-600 leading-relaxed text-lg" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                          整理女性健康與私密護理主題，<br />
-                          從日常習慣到選購重點，一次讀懂。
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 按鈕組 */}
-                  <div className="flex flex-col sm:flex-row gap-4 pt-6">
-                    <a
-                      href="/community"
-                      className="inline-flex items-center justify-center px-8 py-4 font-semibold text-lg transition-all duration-300 cursor-pointer whitespace-nowrap hover:transform hover:scale-105 shadow-xs"
-                      style={{
-                        fontFamily: "Noto Sans TC, sans-serif",
-                        backgroundColor: '#5B3D48',
-                        color: '#FFFFFF',
-                        borderRadius: '12px'
-                      }}
-                    >
-                      探索更多內容
-                      <i className="ri-arrow-right-line ml-2"></i>
-                    </a>
-                  </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {articles.length === 0 ? (
+                <div className="col-span-full py-10 text-center">
+                  <div className="inline-block h-8 w-8 animate-spin rounded-full border-b-2 border-brand"></div>
                 </div>
-              </div>
-
-              {/* 右側圖片 */}
-              <div className="flex items-stretch">
-                <div className="w-full h-full min-h-[500px] relative overflow-hidden shadow-lg" style={{ borderRadius: '16px' }}>
-                  <img
-                    src="/images/lucissi-v5/home-talk-portrait.webp"
-                    alt="LUCISSI Talk 私密對話"
-                    className="w-full h-full origin-top scale-[1.15] object-cover"
-                  />
-                  <div className="absolute inset-0 bg-linear-to-t/srgb from-black/20 via-transparent to-transparent"></div>
-                  <div className="absolute bottom-8 left-8 right-8">
-                    <div className="bg-white/90 backdrop-blur-xs p-6" style={{ borderRadius: '12px' }}>
-                      <h5 className="text-xl font-bold text-gray-900 mb-2" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                        真實分享，溫暖陪伴
-                      </h5>
-                      <p className="text-gray-600" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                        每一個故事都值得被聆聽
-                      </p>
+              ) : articles.map((article: any) => (
+                <Link
+                  key={article.id}
+                  to={`/blog/${article.handle || article.id}`}
+                  className="group flex h-full flex-col overflow-hidden rounded-xs border border-border bg-ivory transition-colors hover:border-brand/40"
+                >
+                  <div className="aspect-4/3 overflow-hidden bg-blush">
+                    <img
+                      src={article.image?.url || '/images/lucissi-v5/thumb-standards.webp'}
+                      alt={article.image?.altText || article.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="mb-2.5 flex items-center justify-between gap-2">
+                      <span className="rounded-xs bg-brand px-2.5 py-0.5 text-xs font-medium text-white">
+                        {article.tags && article.tags.length > 0 ? article.tags[0] : '專欄文章'}
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        {new Date(article.publishedAt).toLocaleDateString('zh-TW')}
+                      </span>
                     </div>
+                    <h3 className="mb-2 line-clamp-2 text-base font-semibold leading-snug text-charcoal transition-colors group-hover:text-brand md:text-lg">
+                      {article.title}
+                    </h3>
+                    <p className="line-clamp-2 flex-1 text-sm leading-relaxed text-gray-600">
+                      {article.excerpt || article.contentHtml?.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...'}
+                    </p>
+                    <span className="mt-4 inline-flex items-center text-sm font-medium text-brand group-hover:underline">
+                      閱讀全文<span aria-hidden="true" className="ml-1.5">→</span>
+                    </span>
                   </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 最新話題 */}
-            <div className="mt-20">
-              <h3 className="text-3xl font-bold text-center text-gray-900 mb-12" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                最新話題
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {articles.length === 0 ? (
-                  <div className="col-span-3 text-center py-10">
-                    <div className="inline-block animate-spin h-8 w-8 border-b-2 border-gray-900"></div>
-                  </div>
-                ) : articles.map((article: any) => (
-                    <Link
-                      key={article.id}
-                      to={`/blog/${article.handle || article.id}`}
-                      className="bg-white shadow-xs border border-gray-100 overflow-hidden transition-all duration-300 hover:shadow-lg hover:transform hover:scale-105 cursor-pointer flex flex-col h-full"
-                      style={{ borderRadius: '16px' }}
-                    >
-                      <div className="aspect-4/3 overflow-hidden">
-                        <img
-                          src={article.image?.url || '/images/lucissi-v5/thumb-standards.webp'}
-                          alt={article.image?.altText || article.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover transition-transform duration-300 hover:scale-110"
-                        />
-                      </div>
-                      <div className="p-6 flex-1 flex flex-col">
-                        <div className="flex items-center mb-3">
-                          <span className="px-3 py-1 text-sm font-medium text-white" style={{ backgroundColor: '#5B3D48', borderRadius: '20px' }}>
-                            {article.tags && article.tags.length > 0 ? article.tags[0] : '專欄文章'}
-                          </span>
-                        </div>
-                        <h4 className="text-lg font-bold text-gray-900 mb-2 line-clamp-2" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                          {article.title}
-                        </h4>
-                        <p className="text-gray-600 text-sm line-clamp-2 flex-1" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                          {article.excerpt || article.contentHtml?.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...'}
-                        </p>
-                        <p className="text-xs text-gray-500 mt-4">
-                          {new Date(article.publishedAt).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </Link>
-                  ))}
-              </div>
+                </Link>
+              ))}
             </div>
           </div>
         </section>
