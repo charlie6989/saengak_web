@@ -1,4 +1,5 @@
 import { isProductSoldOut } from '../domain/algorithms.js';
+import { articleModifiedAt } from '../domain/articleDates.js';
 import { isSealedCareProduct } from '../domain/returnPolicy.js';
 import { structuredDataShippingRate } from '../domain/structuredDataShipping.js';
 import { ARTICLE_EDITORIAL_AUTHOR, normalizeLegacyStorefrontCopy } from '../domain/storefrontCopy.js';
@@ -90,6 +91,36 @@ export function breadcrumbJsonLd(crumbs: Crumb[]): JsonLd {
  * 常見問題頁的 FAQPage（問答與頁面顯示的文字相同，見 src/content/faq.ts）。
  * Google 自 2023 年起只對政府與健康權威網站顯示 FAQ 複合式搜尋結果；放這段主要是讓搜尋引擎與 AI 搜尋讀懂問答結構。
  */
+/**
+ * 商品列表頁（全部商品、分類、精選，2026-12-10 加入）：CollectionPage，主要內容是依頁面順序的商品 ItemList。
+ * 只放名稱與網址，價格與庫存以各商品頁的 Product 為準。
+ */
+export function collectionPageJsonLd(
+  page: { name: string; description?: string; url: string },
+  items: Array<{ name: string; url: string }>,
+): JsonLd {
+  const url = absoluteUrl(page.url);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: page.name,
+    ...(page.description ? { description: page.description } : {}),
+    url,
+    inLanguage: 'zh-TW',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.name,
+        url: absoluteUrl(item.url),
+      })),
+    },
+  };
+}
+
 export function faqPageJsonLd(items: Array<{ question: string; answer: string }>): JsonLd {
   return {
     '@context': 'https://schema.org',
@@ -250,6 +281,8 @@ export interface ArticleSeoSource {
   seoTitle?: string;
   seoDescription?: string;
   publishedAt?: string;
+  /** Shopify 文章實際更新時間（Admin API；Storefront 沒有這個欄位），只用在 dateModified */
+  updatedAt?: string;
   image?: { url: string; altText?: string } | null;
 }
 
@@ -289,6 +322,7 @@ const validDate = (value?: string) => (value && !Number.isNaN(Date.parse(value))
 export function buildArticleJsonLd(article: ArticleSeoSource): JsonLd {
   const meta = articleMeta(article);
   const published = validDate(article.publishedAt);
+  const modified = articleModifiedAt(article.publishedAt, article.updatedAt);
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -296,7 +330,7 @@ export function buildArticleJsonLd(article: ArticleSeoSource): JsonLd {
     ...(meta.description ? { description: meta.description } : {}),
     // 第一張與 og:image 相同（文章沒有圖片時用網站分享圖），再加上 Google 建議的 16:9、4:3、1:1 版本
     image: [(meta.image ?? DEFAULT_SHARE_IMAGE).url, ...editorialStructuredImages(article.handle).map(absoluteUrl)],
-    ...(published ? { datePublished: published, dateModified: published } : {}),
+    ...(published ? { datePublished: published, dateModified: modified ?? published } : {}),
     inLanguage: 'zh-TW',
     url: meta.canonicalUrl,
     mainEntityOfPage: { '@type': 'WebPage', '@id': meta.canonicalUrl },

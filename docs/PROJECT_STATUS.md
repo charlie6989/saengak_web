@@ -1,5 +1,99 @@
 # 項目狀態
 
+## 桌機的文章相關商品改放右側欄（2026-12-10，店主說「相關商品放在右側」，分支 `claude/blog-related-products-sidebar`）
+
+- 桌機（lg 以上）：依文章挑的商品只放在右側欄最上方「本篇相關商品」（80px 圖、名稱兩行），正文不放；側欄固定在畫面上，太長時側欄自己捲動（`lg:max-h-[calc(100vh-7rem)]`），商品一定看得到，目錄排在商品之後。
+- 手機與平板：沒有右側（側欄排在整篇文章之後），商品卡仍插在正文第一個章節後，側欄不列商品。
+- 沒有挑商品的文章，或讀完確定沒有可顯示的商品：側欄照舊列「推薦日常護理」有貨優先的前三個。
+- 點擊事件：桌機側欄為 `article_sidebar`，手機正文為 `article_inline`。
+- 已執行驗證：typecheck、Vitest 100 檔 990 項、build 通過；本機 1280×800 看安全褲文章，捲到中段時右側欄商品在畫面 96–517px、三張圖 80px，正文沒有商品卡；375 寬正文 1 張卡、側欄沒有商品。
+- 已合併（PR #307，merge `43e8d52`，店主說「合併 PR」；CI 通過、Codex 無意見）。正式站實測（2026-12-10，Chrome 1808 寬）：清潔文章捲到後段時，右側欄最上方「本篇相關商品」兩項（80px 圖，畫面 96–409px），目錄在其下，正文沒有商品卡。
+- 未確認：改版後側欄與正文商品卡的點擊（約 12/16 一併復查）。
+
+## 文章商品卡改為每篇一張大圖卡（2026-12-10，店主回饋「文章裡好多個點在推薦商品、商品圖小看不清楚」，分支 `claude/blog-product-cards-tidy`）
+
+- 正式站手機實測（安全褲文章）：同一組商品出現 4 處：開頭精簡卡（約 20%）、中段完整卡（約 48%）、正文內文字連結（Shopify 文章本文，未改）、文末側欄「推薦日常護理」；圖片 64px。
+- 程式：
+  - 每篇只放一張卡（`ArticleProductCard`）：一般文章放在第二個 H2 之前（讀完第一個章節，安全褲約 23%），談症狀的文章（`early: false`）維持中段；不足兩個 H2 放文末（`splitArticleBlocks(blocks, early)`）。
+  - 方形大圖：手機一列約兩張半、可左右滑（375 寬每張 117px），平板以上三欄（1280 寬每張 207px）。
+  - 正文有商品卡時，側欄「推薦日常護理」不顯示（PR #304 原本只拿掉手機版；店主看桌機清潔文章仍看到正文卡與側欄同兩項商品，同日改為桌機也不顯示，分支 `claude/blog-sidebar-no-duplicate`）。有挑商品的文章在讀取商品時側欄先不列，讀完確定正文沒有卡（讀取失敗或都缺貨）才退回有貨優先的前三個；沒有挑商品的文章照舊。本機 1280 寬看清潔文章：正文 1 張卡、側欄沒有商品。目前 14 篇公開文章都有挑商品，所以側欄商品實際上不會出現。
+  - 點擊事件 `item_list_id` 改為 `article_inline`（12/9–12/10 的 `article_early`／`article_mid` 合併看）。
+- 已執行驗證：typecheck、Vitest 100 檔 990 項、build、`verify:content` 通過；本機 dev server 375 寬看安全褲（3 張、可滑）、生理褲（2 張）文章，1280 寬看安全褲（三欄、側欄仍在），重新載入後沒有失敗的請求。
+- 已合併（PR #304，merge `288e7a1`，店主說「合併」；合併時 CI 通過，Codex 審查尚在進行）。正式站實測（2026-12-10，Chrome 窄視窗 492 寬）：安全褲文章只有 1 張卡（約 23% 處），3 張商品圖各 169px、可左右滑，手機版文末不再出現「推薦日常護理」。
+- 側欄修正已合併（PR #306，merge `3d9d3fc`，店主說「合併 PR」；CI 通過、Codex 無意見）。正式站實測（2026-12-10，Chrome 1808 寬）：清潔文章正文 1 張卡，右側欄只剩章節目錄與更多精選專欄，「推薦日常護理」不再出現。
+- 未確認：改版後的 `select_item` 點擊（約 12/16 一併復查）。
+
+## SEO／GEO：文章實際更新日期、列表頁結構化資料與精選頁內容（2026-12-10，店主問「SEO GEO 有可以優化的嗎」→「好，都做」，分支 `claude/seo-article-dates-listings`）
+
+- 健檢（正式站與 Search Console）：已收錄 53 頁（12/3 為 42），sitemap 55 個網址；洗衣袋「重複網頁」已消失。未收錄 9 頁：轉址 5、404 2（舊的站內備用文章）、已發現－尚未建立索引 2（`/best-rated`、`/customer-service`）。robots、canonical、商品與文章結構化資料、爬蟲備援內容都正常。
+- 發現的問題：
+  - 文章 `dateModified` 與 sitemap `lastmod` 都是發布時間：Storefront API 的 Article 沒有 `updatedAt`，12/9 改寫的三篇仍顯示 11/22。
+  - `/best-rated` 伺服器 HTML 內文只有 152 字（標題與一句說明），沒有商品清單，一直未收錄。
+  - 全部商品與分類頁沒有結構化資料。
+- IndexNow（2026-12-10，店主同意）：三篇改寫的文章（安全褲、生理褲、純棉 vs 冰絲）送出，Bing 回 200。
+- 程式：
+  - `api/_lib/article-updates.ts` 以網站既有的 Shopify App client credentials 讀 Admin API 文章 `updatedAt`（App scope 含 content）；`src/domain/articleDates.ts` 取發布與更新中較晚者。middleware 的文章頁 `dateModified` 與建置時 sitemap `lastmod` 都用它；瀏覽器端文章頁重建結構化資料時沿用第一份 HTML 的 `dateModified`（`servedArticleModified`）。沒有金鑰或失敗時退回發布時間。
+  - `/best-rated` 伺服器備援內容依頁面同樣的精選規則列商品名稱連結、價格與商品卡上的一句說明（`fetchListingProducts(..., { details: true })`，說明經 `cardDescription` 與商品卡共用；Codex 審查指出原本取 100 字會比卡片多）；精選標籤規則移到 `src/domain/featuredProducts.ts` 共用。
+  - 全部商品、三個分類頁與精選頁加 `CollectionPage`（ItemList 只放商品名稱與網址）與 BreadcrumbList；讀不到商品時不放。
+- 已執行驗證（本機）：typecheck、Vitest 100 檔 990 項（新增 `tests/article-dates.test.ts`，middleware 與 document-meta 測試補列表、精選頁、文章日期案例）、build、`verify:content`（216 個檔案）通過。以正式 Admin 金鑰在本機建置一次（暫存環境變數檔用完即刪）：sitemap 三篇改寫文章的 lastmod 為 12/9（安全褲 15:48、生理褲 15:49、純棉 vs 冰絲 15:50 UTC），其他文章為各自的更新時間；沒有金鑰時與原本相同（發布時間）。
+- 預覽部署實測（2026-12-10，Googlebot UA）：`/best-rated` 備援內文 553 字、CollectionPage 4 項（與頁面 4 張卡相同）；`/products` 27 項、私密保養分類 9 項，都有 BreadcrumbList；安全褲文章 `dateModified` 2026-12-09T15:48:07Z，瀏覽器載入後仍保留；預覽 sitemap lastmod 同步更新（預覽環境有 Admin 金鑰）。回應時間 0.6 秒左右，與未改動的 /faq 相同。
+- 已合併（PR #302，merge `e7115c9`，含 Codex 審查修正：精選頁說明改用商品卡同樣的第一句）。正式站實測（2026-12-10，Googlebot UA）：`/best-rated` 4 項商品（名稱連結、價格、與卡片相同的一句說明）與 CollectionPage 4 項；`/products` 27 項、私密保養分類 9 項；三篇改寫文章 `dateModified` 與 sitemap `lastmod` 皆為 12/9（正式建置讀得到 Admin 金鑰）。
+- IndexNow（2026-12-10）：`/best-rated`、`/products` 與三個分類頁送出，Bing 回 200（其中一次誤送不存在的 `?category=生活選物`，無影響）。
+- 未確認：Search Console 之後 `/best-rated` 是否收錄（約 12/16 一併復查）。
+
+## 12/9–12/10 數據復盤（2026-12-10，店主說「請復盤一下最近數據」）
+
+- 範圍：台北時間 12/9 00:00 到 12/10 查詢當下。只讀資料，沒有改任何設定。
+- 銷售與會員（Supabase `tmqzkagkrzhioftvwbqo`）：訂單 0（最後 11/9）、結帳連結 0、新會員 0、會員登入 0（最後註冊與登入都是 12/3）、評論／提問／收藏 0。Vercel 近 48 小時伺服器錯誤 0。
+- 訪客（PostHog 專案 774518，排除我們兩台 Mac 的人員 ID）：外部約 3 位，加上店主手機 1 位（iOS 402 寬，判斷）；沒有加入購物車、沒有 `select_item`。
+  - 12/9 00:27 iPhone 直接進常見問題，點開「可以修改或取消已下的訂單嗎？」，約 22 秒離開。本站 11/9 後沒有訂單，可能是母站顧客（推測，無法確認）。
+  - 12/9 16:54 iPhone 從 lucissi.com 首頁進私密保養分類，看除毛刀商品頁約 35 秒，回列表後離開。
+  - 12/10 01:47 Android 直接進安全褲文章，約 6 秒離開。這是商品卡上線後唯一一位進文章的外部訪客，沒有點商品卡。
+- 母站訂單確認信的 CARE 連結：母站（Shopify `j97kr5-7b`）最後一筆訂單是 #1025（12/8 14:36），早於 12/9 改信，之後沒有新訂單，所以還沒有真實顧客收到含連結的確認信。母站近期約 1–2 天一筆訂單。
+- 文章開頭改寫：12/9 才更新，Search Console 資料約晚 2–3 天，這次沒查。
+- 判斷：外部真人每天 0–2 位，瓶頸是流量，不是站內轉換；商品卡、確認信連結、文章改寫都要累積幾週才看得出效果。
+- 未確認：建議約 12/16 一起看 PostHog 文章商品卡 `select_item`、網站分析的 `utm_campaign=order_confirmation`（Vercel 的 UTM 維度需要付費方案，改用 PostHog 或 GA4）、Search Console 三篇文章的排名與點擊。
+
+## 三篇文章開頭改成直接回答搜尋問題（2026-12-09，店主同意草稿「可以，更新上線」）
+
+- 來源：Search Console 近 28 天（資料到 12/7）總曝光 405、點擊 4、平均排名 16.7。安全褲文章曝光 76、排名 8.4（「安全褲還要穿內褲嗎」「安全褲可以當內褲穿嗎」等 4 種問法約 46 次曝光、排 8–10）；生理褲 31／11.7（「生理褲可以當內褲穿嗎」排 11）；純棉 vs 冰絲 23／8.4（「冰絲內褲缺點」排 6）。私密異味曝光 99 但排名約 40，健康類主題短期難推，暫緩。
+- 已執行（CARE Shopify 後台 `gh2xgs-zf`，Claude 經 Chrome；Shopify 連接器需重新登入所以沒用）：
+  - 安全褲（Article 635297660995）：第二段「沒有一個答案適合所有人…」改成「先說結論：看褲底有沒有底襠…」兩段；Meta 描述改為「有棉質底襠的安全褲可以直接當內褲穿，沒有底襠的要在裡面再穿內褲…」。
+  - 生理褲（Article 635292352579）：第二段改成「先說結論：防漏生理褲要搭配衛生棉…吸收型月經褲…同一件不要穿超過 12 小時…」；Meta 描述同步改寫。
+  - 純棉 vs 冰絲（Article 635297955907）：結論段加一句冰絲三個缺點（涼感短暫、成分看不出、底襠不一定是棉），未加粗；Meta 描述改寫。
+  - 文章摘要（頁面標題下方與列表用的 excerpt）與頁面標題沒有改。新句子只用文章內原有的資訊。
+- 已執行驗證：Storefront API 讀回三篇開頭 HTML 與 SEO 描述皆為新文字；正式站 HTML 的 meta description 與正文已更新。Search Console 網址檢查三篇都是「網址已在 Google 上」，已按「要求建立索引」，回覆「已加入優先檢索佇列」。
+- 未確認：排名與點擊變化，約 1–3 週後在 Search Console 比對這三篇與上述字詞。
+
+## 手機版文章目錄移到開頭並收合（2026-12-09，店主請檢視 12/8 改動與數據後說「好，開分支做」，分支 `claude/blog-article-products`）
+
+- 起因：手機版側邊欄（含「文章章節目錄」）排在整篇文章之後，〈安全褲〉要捲到約第 10 個畫面才看到目錄，讀者讀完才出現，沒有作用。同一次檢視原本也要把商品入口提前、推薦改成對題商品，但 PR #297（上一節）已先合併同樣內容，本分支只留目錄。
+- 程式碼（`src/pages/blog/page.tsx`）：手機版在免責說明之後、正文之前放收合的「本文章節（N）」（`<details>`，只列 h2，點章節後收起並平滑捲到該段）；側邊目錄加 `hidden lg:block`，只在桌機顯示。桌機版不變。
+- 已執行驗證：typecheck、vitest（99 檔 979 項）、build 通過。本機開發伺服器（線上 Shopify 資料）手機 390×700〈安全褲〉：收合目錄在第 1.7 個畫面，PR #297 的開頭商品卡在第 2.2 個畫面；展開後點「疊在外面的安全褲，多久洗一次」會收起並捲到該段（標題距頂 112px，在固定頁首下方）；側邊目錄在手機不顯示。桌機 1280×800 不顯示收合目錄，側邊仍有目錄、推薦商品、更多專欄。
+- 已上線：PR #298 於 2026-12-09 合併（`a52a568`，店主說「好，合併」），合併前 CI（Validate repository、Vercel）通過，Codex 審查無意見（審的是縮小範圍前的 `668af96`）。正式部署 `dpl_9qpvdM93JFMpBhJbYyBRUkcNMPsP`；lucissicare.com 文章頁載入的 `/assets/page-CDLuEzER.js` 已含「本文章節」。
+- 未確認：正式站手機實際畫面與點章節捲動（只確認正式程式含修改；畫面與互動是在本機 390×700 測的）。
+- 同次檢視的數據發現：12/8 手機選單修正（PR #293）正式主程式已含（`Footer-je2-8ZZP.js` 有新的底部留白），上線後沒有顧客打開選單；店主手機（iOS 18.7、402 寬）12/8 22:28、12/9 01:55 仍被 PostHog 記錄（訪客結帳未登入，PR #285 的登入排除不生效），需在手機開一次 `?ga_internal=1`。
+
+## 文章內依主題放商品卡（2026-12-09，店主同意「做商品卡」，分支 `claude/article-product-cards`）
+
+- 原因（PostHog 11/19–12/9，排除內部裝置）：從 Google 進文章的真人訪客多半只看一頁、停留 0–95 秒，手機捲動最多約 25%，沒有人點商品頁。原本推薦商品只在側欄：手機版排在整篇文章之後，而且固定是前三個有貨商品，和文章主題無關。
+- 程式碼：`src/domain/articleProducts.ts` 依文章網址列出 CARE 商品（14 篇，商品編號由正式站 sitemap 與商品頁標題核對）；`src/components/feature/ArticleProductCard.tsx`；`src/pages/blog/page.tsx` 把正文依最上層區塊切段，開頭段落後放一張精簡卡（只放第一個商品），中間那個 H2 之前放完整卡；側欄改用同一組商品，沒有對應時照舊。談症狀與就醫的 4 篇（分泌物、反覆不適、搔癢看哪科、異味）不放開頭卡，只在中段放純棉內褲與清潔慕斯。缺貨或讀不到的商品不顯示。
+- 點擊事件：GA4 與 PostHog 都送 `select_item`，`item_list_id` 為 `article_early`／`article_mid`／`article_sidebar`，`article_handle` 為文章網址（`src/lib/funnelEvents.ts`）。
+- 已執行驗證：typecheck、vitest（99 檔 979 項）通過；本機 dev server 375 寬看安全褲文章，開頭卡在第一個 H2 前、中段卡三個商品、圖片與價格正常；搔癢看哪科文章只有中段卡；1280 寬側欄改為對題商品；點開頭卡進到對應商品頁。這個 worktree 原本連到主資料夾的 node_modules 少了 framer-motion，改在 worktree 內 `npm ci`。
+- 正式站實測（2026-12-09，PR #297 合併後 Vercel 正式部署 READY）：用已設內部流量旗標的 Chrome 開 lucissicare.com，安全褲（開頭卡＋中段 3 項）、生理褲（開頭卡＋中段 2 項）、搔癢看哪科（只有中段卡）商品卡與圖片都正常。
+- 未確認：之後在 PostHog 看 `select_item` 次數與後續加購。
+
+## 12/7–12/8 數據復盤與母站訂單確認信加 CARE 連結（2026-12-09，店主說「請復盤一下這兩天的數據」→「母站加連結」→「改訂單確認信」）
+
+- 數據（台北時間 12/7–12/8）：Supabase 訂單 0（最後 11/9）、結帳連結 0、新會員 0（最後 12/3）、會員登入 0、評論／提問／收藏 0；Vercel 48 小時伺服器錯誤 0。GA4 兩天 6 個工作階段（直接 4、自然搜尋 1、推薦 1），唯一的關鍵事件是 12/7 那次加入購物車（上次復盤判斷為店主手機）；12/8 為 3 位使用者、4 次瀏覽、平均參與 0 秒、無加入購物車。真顧客兩天約 1–2 位。PostHog（Browser 1、3 都已登出）與 CARE Shopify（連線要重新登入）這次未查。
+- 排除我們帳號（PR #285）仍未實測：12/3 之後沒有任何會員登入。
+- 母站導流：lucissi.com 每天約 25–40 位訪客（Vercel `lucissi-website`），但 11/9–12/8 從 lucissi.com 連到本站只有 2 位；母站既有入口（選單「前往 LUCISSI CARE 選購」、首頁分類格 → `/category/care`、機能內褲分類頁與商品頁的「更多日常內搭」）中 `/category/care` 30 天 0 次瀏覽。母站結帳與感謝頁都是 Shopify 的（母站規則：不自建結帳，`/order-success` 轉回 `/cart`），所以店主選擇改訂單確認信。
+- 已執行（母站 Shopify 後台 `j97kr5-7b`，Claude 經 Chrome，店主看過樣本後同意）：「訂單確認」通知深色頁尾「退貨政策・配送說明・常見問題」下方加一行金色小字「姊妹品牌 LUCISSI CARE｜私密清潔與保養 →」（`{% unless is_hk %}`，香港訂單不顯示），連到 `https://lucissicare.com/?utm_source=lucissi.com&utm_medium=email&utm_campaign=order_confirmation`。只加一行、其餘不變（121 → 122 行），舊版留在範本的版本紀錄。先做過一版在 LINE 區塊下方另開白底整塊（SISTER BRAND／標題／說明／按鈕），店主嫌信變很長，同晚改成這一行。不寫優惠承諾：本站會員首單免運由 `VITE_PUBLIC_LUCISSI_MEMBER_PERK_ENABLED` 控制，正式站是否開啟未確認。
+- 已執行驗證：後台重新載入範本只含這一行、整塊版已移除；Shopify 預覽顯示在頁尾連結列下方；測試信（#9999，12/9 00:48）已寄到店主 Gmail，純文字版可見該行與上述網址。母站本機 `docs/00_DECISION_LOG.md`（只留本機）同步記錄。
+- 未確認：真實訂單寄出後的點擊；之後在本站 Vercel／GA4 以 `utm_campaign=order_confirmation` 查成效。
+- PostHog 逐工作階段復盤（2026-12-09，PostHog 官方連接器，專案 774518）：11/29–12/8 判斷為外部真人的每天 0–2 位（多數從 Google 進文章：安全褲、無痕內褲、私密處保養；從 lucissi.com 來的只有 12/7 一位），真人都沒有加入購物車；其餘是店主手機（判斷）、Claude 的模擬手機、店內桌機、測試訂單回訪與爬蟲。店主確認兩台 Mac 桌機（Chrome、Edge，1920 寬）是我們自己的，之後復盤一律排除。
+- 排除做法：網站設定 `person_profiles: 'identified_only'`，匿名訪客沒有人員資料（專案人員數 0），PostHog 的「Internal / Test users」動態名單（人員屬性 `$internal_or_test_user`）對它們無效，設定人員屬性回 404；過去資料改在查詢時依人員 ID 排除。之後的資料：已在這台 Mac 的三個 Chrome 設定檔開過 `?ga_internal=1`，回讀 `lucissi_ga_internal=1`、PostHog 未載入。Mac Edge 店主已於 2026-12-09 自行開過該連結（店主回報，未由 Claude 回讀）。
+
 ## 全站 UX 第 1 波止血修復（2026-12-09，店主指示「整批第 1 波」，分支 `fix/wave1-ux-polish`）
 
 - 程式碼設定：

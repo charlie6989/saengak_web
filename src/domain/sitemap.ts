@@ -4,6 +4,7 @@
  */
 
 import { hasTestProductMarker } from './testProducts.js';
+import { articleModifiedAt } from './articleDates.js';
 import { hasPublicArticleTag } from './storefrontCopy.js';
 import { publicArticleSet } from '../content/curatedArticles.js';
 import { editorialImage, editorialShareImage } from '../content/editorialImages.js';
@@ -43,7 +44,9 @@ export interface SitemapProduct {
 export interface SitemapArticle {
   handle: string;
   publishedAt?: string;
-  /** 以下給 llms.txt 用（src/domain/llmsTxt.ts），sitemap 本身只用 handle 與 publishedAt */
+  /** 實際更新時間（建置時由 Admin API 讀，見 api/_lib/article-updates.ts）；lastmod 取發布與更新中較晚者 */
+  updatedAt?: string;
+  /** 以下給 llms.txt 用（src/domain/llmsTxt.ts），sitemap 本身只用 handle、publishedAt 與 updatedAt */
   title?: string;
   excerpt?: string;
   seoTitle?: string;
@@ -76,13 +79,20 @@ const ARTICLE_HANDLE = /^[a-z0-9][a-z0-9-]{0,99}$/;
 const lastmodTag = (value?: string) =>
   value && !Number.isNaN(Date.parse(value)) ? `<lastmod>${escapeXml(value)}</lastmod>` : '';
 
-/** 文章網址：與網站相同，有公開的 Shopify 文章時只列它們，否則（含讀取失敗）列站內精選文章。 */
-export function sitemapArticles(shopifyArticles: SitemapArticle[] | null = null): SitemapArticle[] {
+/**
+ * 文章網址：與網站相同，有公開的 Shopify 文章時只列它們，否則（含讀取失敗）列站內精選文章。
+ * `updatedAt`：handle → 實際更新時間（Admin API）；沒有的文章 lastmod 用發布時間。
+ */
+export function sitemapArticles(
+  shopifyArticles: SitemapArticle[] | null = null,
+  updatedAt: ReadonlyMap<string, string> = new Map(),
+): SitemapArticle[] {
   const seen = new Set<string>();
   return publicArticleSet(shopifyArticles).flatMap((article) => {
     if (!ARTICLE_HANDLE.test(article.handle) || seen.has(article.handle)) return [];
     seen.add(article.handle);
-    return [{ handle: article.handle, publishedAt: article.publishedAt }];
+    const updated = updatedAt.get(article.handle);
+    return [{ handle: article.handle, publishedAt: article.publishedAt, ...(updated ? { updatedAt: updated } : {}) }];
   });
 }
 
@@ -102,7 +112,7 @@ export function renderSitemap(products: SitemapProduct[], articles: SitemapArtic
     return [`  <url><loc>${SITE_URL}/product/${id}</loc>${lastmodTag(product.updatedAt)}</url>`];
   });
   const articleUrls = articles.map((article) =>
-    `  <url><loc>${SITE_URL}/blog/${escapeXml(article.handle)}</loc>${lastmodTag(article.publishedAt)}${articleImageTags(article.handle)}</url>`);
+    `  <url><loc>${SITE_URL}/blog/${escapeXml(article.handle)}</loc>${lastmodTag(articleModifiedAt(article.publishedAt, article.updatedAt))}${articleImageTags(article.handle)}</url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${[...staticUrls, ...articleUrls, ...productUrls].join('\n')}

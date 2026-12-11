@@ -1,5 +1,6 @@
 import { next, rewrite } from '@vercel/functions';
-import { SHOPIFY_API_VERSION, SHOPIFY_STOREFRONT_PUBLIC_TOKEN, SHOPIFY_STORE_DOMAIN } from './api/_lib/shopify-config.js';
+import { SHOPIFY_ADMIN_API_VERSION, SHOPIFY_API_VERSION, SHOPIFY_STOREFRONT_PUBLIC_TOKEN, SHOPIFY_STORE_DOMAIN } from './api/_lib/shopify-config.js';
+import { adminArticleSourceFromEnv, createArticleUpdatedAtCache } from './api/_lib/article-updates.js';
 import {
   fetchListingProducts,
   fetchProductSeo,
@@ -15,7 +16,9 @@ import {
 } from './api/_lib/document-head.js';
 import { htmlToFallbackBlocks, type FallbackBlock } from './api/_lib/crawler-content.js';
 import { staticPageBlocks } from './api/_lib/static-page-content.js';
-import { formatTwd } from './src/domain/algorithms.js';
+import { formatTwd, sortAvailableFirst } from './src/domain/algorithms.js';
+import { hasFeaturedTag, selectFeaturedProducts } from './src/domain/featuredProducts.js';
+import { cardDescription } from './src/domain/productCardText.js';
 import { normalizeLegacyStorefrontCopy } from './src/domain/storefrontCopy.js';
 import { resolveShippingMethods } from './src/domain/shippingMethods.js';
 import { buildFaqItems } from './src/content/faq.js';
@@ -39,6 +42,7 @@ import {
   breadcrumbJsonLd,
   buildArticleJsonLd,
   buildProductJsonLd,
+  collectionPageJsonLd,
   faqPageJsonLd,
   productBreadcrumbs,
   productCategoryCrumb,
@@ -194,18 +198,21 @@ function relatedProductLinks(product: ProductSeoRecord, listing: ListingProduct[
   ];
 }
 
+/** 文章實際更新時間（Admin API，見 api/_lib/article-updates.ts）；同一個執行個體內快取 10 分鐘。 */
+const articleUpdatedAt = createArticleUpdatedAtCache();
+
 async function articleHead(base: RenderedHead, route: RouteSeo, options: StorefrontOptions): Promise<RenderedHead> {
   const handle = route.articleHandle ?? '';
-  let shopifyArticles: ArticleSeoRecord[] | null = null;
-  try {
-    shopifyArticles = await fetchPublicArticles(options, { withContent: true });
-  } catch {
-    shopifyArticles = null;
-  }
+  const adminSource = adminArticleSourceFromEnv(SHOPIFY_STORE_DOMAIN, SHOPIFY_ADMIN_API_VERSION);
+  const [shopifyArticles, updates] = await Promise.all([
+    fetchPublicArticles(options, { withContent: true }).catch((): ArticleSeoRecord[] | null => null),
+    articleUpdatedAt(adminSource && { ...adminSource, fetchImpl: options.fetchImpl, timeoutMs: STOREFRONT_TIMEOUT_MS }),
+  ]);
   // 與文章頁相同：有公開的 Shopify 文章時只用它們，否則（含讀取失敗）用站內精選文章
-  const article: ArticleSeoSource | undefined = publicArticleSet(shopifyArticles).find((item) => item.handle === handle);
+  const found: ArticleSeoSource | undefined = publicArticleSet(shopifyArticles).find((item) => item.handle === handle);
   // Shopify 沒有回應時不能斷定文章不存在
-  if (!article) return shopifyArticles ? notFoundHead(base, '找不到文章') : base;
+  if (!found) return shopifyArticles ? notFoundHead(base, '找不到文章') : base;
+  const article: ArticleSeoSource = { ...found, updatedAt: updates.get(handle) };
 
   const meta = articleMeta(article);
   const breadcrumbs = articleBreadcrumbs(article);
@@ -313,7 +320,11 @@ export async function documentHeadFor(url: URL, fetchImpl: typeof fetch = fetch)
     case 'products': {
       const links = listingLinks(route, options);
       const [productLinks, content] = await Promise.all([links, pillarArticleBlocks(route, options, links)]);
-      return { ...base, fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, content, links: productLinks } };
+      return {
+        ...base,
+        jsonLd: listingJsonLd(route, base, pageCrumbs, productLinks),
+        fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, content, links: productLinks },
+      };
     }
     case 'articles':
       return { ...base, fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, links: await articleListLinks(options) } };
@@ -323,6 +334,7 @@ export async function documentHeadFor(url: URL, fetchImpl: typeof fetch = fetch)
       return articleHead(base, route, options);
     case 'static':
       if (route.canonicalPath === '/faq') return faqHead(base, route, pageCrumbs);
+      if (route.canonicalPath === '/best-rated') return bestRatedHead(base, route, pageCrumbs, options);
       return {
         ...base,
         fallback: {
@@ -336,6 +348,47 @@ export async function documentHeadFor(url: URL, fetchImpl: typeof fetch = fetch)
     default:
       return base;
   }
+}
+
+/** 商品列表頁的 CollectionPage 與導覽標記；讀不到商品時不放（頁面也沒有商品可列）。 */
+function listingJsonLd(route: RouteSeo, base: RenderedHead, crumbs: Crumb[], products: PageLink[]) {
+  if (!products.length) return undefined;
+  return [
+    collectionPageJsonLd({ name: route.heading, description: base.description, url: base.canonicalUrl ?? '/products' }, products),
+    breadcrumbJsonLd(crumbs),
+  ];
+}
+
+/**
+ * 精選商品（2026-12-10 加入）：與頁面相同的挑選規則（src/domain/featuredProducts.ts，暢銷排序、有貨優先），
+ * 每項附價格與商品卡上的一句說明。健檢時伺服器 HTML 只有標題與一句說明（約 150 字），Search Console 一直「已發現－尚未建立索引」。
+ */
+async function bestRatedHead(base: RenderedHead, route: RouteSeo, crumbs: Crumb[], options: StorefrontOptions): Promise<RenderedHead> {
+  const listing = await fetchListingProducts(options, 50, { details: true }).catch(() => []);
+  const featured = sortAvailableFirst(selectFeaturedProducts(
+    listing.map((product) => ({ ...product, id: product.numericId })),
+    (product) => hasFeaturedTag(product.tags),
+  ));
+  const content: FallbackBlock[] = featured.flatMap((product): FallbackBlock[] => {
+    // 價格與說明都和商品卡顯示的相同（cardDescription 只取第一句）
+    const detail = [product.price ? formatTwd(product.price) : '', cardDescription(product.description)].filter(Boolean).join('｜');
+    return [
+      { kind: 'h2', inlines: [{ text: product.name, href: `/product/${product.numericId}` }] },
+      ...(detail ? [{ kind: 'p' as const, inlines: [{ text: detail }] }] : []),
+    ];
+  });
+  const links = featured.map(productLink);
+  return {
+    ...base,
+    jsonLd: listingJsonLd(route, base, crumbs, links),
+    fallback: {
+      heading: route.heading,
+      summary: route.description,
+      breadcrumbs: crumbs,
+      content: content.length ? content : undefined,
+      links: [{ name: '全部商品', url: '/products' }, ...serviceLinks(route.canonicalPath)],
+    },
+  };
 }
 
 /**

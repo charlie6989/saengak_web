@@ -1,7 +1,8 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
-import { SHOPIFY_API_VERSION, SHOPIFY_STOREFRONT_PUBLIC_TOKEN, SHOPIFY_STORE_DOMAIN } from './api/_lib/shopify-config'
+import { SHOPIFY_ADMIN_API_VERSION, SHOPIFY_API_VERSION, SHOPIFY_STOREFRONT_PUBLIC_TOKEN, SHOPIFY_STORE_DOMAIN } from './api/_lib/shopify-config'
+import { adminArticleSourceFromEnv, fetchArticleUpdatedAt } from './api/_lib/article-updates'
 import { fetchSitemapArticles, fetchSitemapProducts, renderSitemap, sitemapArticles } from './src/domain/sitemap'
 import { llmsArticles, renderLlmsTxt } from './src/domain/llmsTxt'
 
@@ -16,7 +17,9 @@ function sitemapPlugin(): Plugin {
         apiVersion: SHOPIFY_API_VERSION,
         token: SHOPIFY_STOREFRONT_PUBLIC_TOKEN,
       };
-      const [products, shopifyArticles] = await Promise.all([
+      // 文章 lastmod 用實際更新時間；建置環境沒有 Admin 金鑰（本機、預覽）時是空的，退回發布時間
+      const adminSource = adminArticleSourceFromEnv(SHOPIFY_STORE_DOMAIN, SHOPIFY_ADMIN_API_VERSION);
+      const [products, shopifyArticles, articleUpdates] = await Promise.all([
         fetchSitemapProducts(storefront).catch((error: unknown) => {
           this.warn(`sitemap.xml 只列固定頁面，讀取商品失敗：${error instanceof Error ? error.message : 'unknown error'}`);
           return [];
@@ -25,8 +28,10 @@ function sitemapPlugin(): Plugin {
           this.warn(`sitemap.xml 只列站內精選文章，讀取文章失敗：${error instanceof Error ? error.message : 'unknown error'}`);
           return null;
         }),
+        adminSource ? fetchArticleUpdatedAt(adminSource) : Promise.resolve(new Map<string, string>()),
       ]);
-      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: renderSitemap(products, sitemapArticles(shopifyArticles)) });
+      if (adminSource && articleUpdates.size === 0) this.warn('sitemap.xml 文章 lastmod 用發布時間：讀不到 Admin API 的文章更新時間');
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: renderSitemap(products, sitemapArticles(shopifyArticles, articleUpdates)) });
       // AI 搜尋用的網站導覽，與 sitemap 同一份商品與文章資料（src/domain/llmsTxt.ts）
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: renderLlmsTxt(products, llmsArticles(shopifyArticles)) });
     },

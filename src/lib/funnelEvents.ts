@@ -82,6 +82,19 @@ export function trackViewItem(item: FunnelItem): void {
   ecommerce('view_item', [{ ...item, quantity: 1 }]);
 }
 
+/**
+ * 點文章內商品卡（2026-12-09 加入，src/domain/articleProducts.ts）。GA4 建議事件 select_item；
+ * item_list_id 標出位置（article_inline 正文中的商品卡、article_sidebar 側欄；12/9–12/10 曾有 article_early 開頭精簡卡、article_mid 中段完整卡），
+ * article_handle 標出文章。
+ */
+export function trackSelectArticleItem(item: FunnelItem, placement: 'inline' | 'sidebar', articleHandle: string): void {
+  ecommerce('select_item', [{ ...item, quantity: 1 }], {
+    item_list_id: `article_${placement}`,
+    item_list_name: articleHandle,
+    article_handle: articleHandle,
+  });
+}
+
 export function trackAddToCart(item: FunnelItem): void {
   ecommerce('add_to_cart', [item]);
 }
