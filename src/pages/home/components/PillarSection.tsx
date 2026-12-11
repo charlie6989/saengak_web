@@ -8,7 +8,7 @@ export default function PillarSection() {
       <div className="mx-auto max-w-7xl px-6">
         <p className="mb-3 text-xs font-medium tracking-[0.18em] text-brand">LUCISSI CARE · CLOSE-TO-BODY CARE</p>
         <h2 id="care-pillars-title" className="mb-3 text-3xl font-semibold text-brand md:text-4xl" style={{ textWrap: 'balance' }}>
-          貼近身體的，<br className="md:hidden" />日常照護
+          依日常情境挑選
         </h2>
         <p className="mb-10 max-w-2xl text-base leading-relaxed text-gray-500 md:text-lg">
           私密保養、舒適內搭，與生理期的每一天，依照自己的需要開始。

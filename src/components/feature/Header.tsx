@@ -2,13 +2,12 @@ import BrandLogo from '../base/BrandLogo';
 import { CARE_PILLARS, ENDORSEMENT, resolveCategoryName } from '../../content/carePillars';
 import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD } from '../../domain/shipping';
 import { formatTwd } from '../../domain/shippingMethods';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useContext } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useCart } from '../../contexts/CartContext';
-import { mockUsers, mockAuthState } from '../../mocks/userData';
+import { AuthContext } from '../../contexts/AuthContext';
 import AuthModal from './AuthModal';
 import SearchOverlay from './SearchOverlay';
-import { supabase } from '../../lib/supabase';
 
 interface HeaderProps {
   /** 商品頁在手機版改用固定購買列，隱藏底部懸浮導覽避免遮住價格與購買按鈕 */
@@ -21,66 +20,17 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
-  const [user, setUser] = useState<any>(null);
-  const [useMockData, setUseMockData] = useState(false);
+  const auth = useContext(AuthContext);
+  const user = auth?.user ?? null;
   const userMenuRef = useRef<HTMLDivElement>(null);
   const { getTotalItems, setIsCartOpen } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const userDisplayName = (user?.name || user?.user_metadata?.name || user?.user_metadata?.full_name || '').trim();
+  const userDisplayName = String(
+    user?.user_metadata?.name || user?.user_metadata?.full_name || '',
+  ).trim();
   const hasDistinctName = Boolean(userDisplayName && userDisplayName !== user?.email);
-
-  // 檢查用戶登入狀態
-  useEffect(() => {
-    const getUser = async () => {
-      // 檢查是否使用假數據模式
-      const mockMode = import.meta.env.DEV && localStorage.getItem('useMockAuth') === 'true';
-      setUseMockData(mockMode);
-
-      if (mockMode) {
-        // 使用假數據
-        const mockUser = localStorage.getItem('mockCurrentUser');
-        if (mockUser) {
-          const userData = JSON.parse(mockUser);
-          setUser(userData);
-          mockAuthState.isLoggedIn = true;
-          mockAuthState.currentUser = userData;
-        }
-      } else {
-        // 使用真實 Supabase - 添加錯誤處理
-        try {
-          const { data, error } = await supabase.auth.getUser();
-          if (error) {
-            // 如果是會話錯誤，不要拋出錯誤，只是設置用戶為 null
-            if (error.message.includes('Auth session missing') || error.message.includes('session')) {
-              setUser(null);
-            } else {
-              console.error('Supabase getUser error:', error);
-              setUser(null);
-            }
-          } else {
-            setUser(data.user);
-          }
-        } catch (err) {
-          console.error('Unexpected error while fetching user:', err);
-          setUser(null);
-        }
-      }
-    };
-
-    getUser();
-
-    // 若為真實模式則監聽認證狀態變化
-    if (!useMockData) {
-      const { data: { subscription } } = supabase.auth.onAuthStateChange(
-        (_event, session) => {
-          setUser(session?.user || null);
-        }
-      );
-      return () => subscription?.unsubscribe();
-    }
-  }, [useMockData]);
 
   // 點擊外部與換頁自動關閉用戶選單
   useEffect(() => {
@@ -115,11 +65,6 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
     };
   }, [isMobileMenuOpen]);
 
-  const handleAuthClick = (mode: 'login' | 'register') => {
-    setAuthMode(mode);
-    setIsAuthModalOpen(true);
-  };
-
   const handleUserIconClick = () => {
     if (user) {
       setIsUserMenuOpen(!isUserMenuOpen);
@@ -129,19 +74,10 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
   };
 
   const handleLogout = async () => {
-    if (useMockData) {
-      // 假數據登出
-      localStorage.removeItem('mockCurrentUser');
-      setUser(null);
-      mockAuthState.isLoggedIn = false;
-      mockAuthState.currentUser = null;
-    } else {
-      // 真實登出
-      try {
-        await supabase.auth.signOut();
-      } catch (err) {
-        console.error('Error during sign out:', err);
-      }
+    try {
+      await auth?.signOut();
+    } catch (err) {
+      console.error('Error during sign out:', err);
     }
     setIsUserMenuOpen(false);
     navigate('/');
@@ -153,21 +89,6 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
 
   const handleSearchIconClick = () => {
     setIsSearchOverlayOpen(true);
-  };
-
-  const handleLogoClick = () => {
-    navigate('/');
-  };
-
-  // 切換假數據模式（開發用）
-  const toggleMockMode = () => {
-    const newMode = !useMockData;
-    localStorage.setItem('useMockAuth', newMode.toString());
-    if (!newMode) {
-      localStorage.removeItem('mockCurrentUser');
-      setUser(null);
-    }
-    window.location.reload();
   };
 
   // 照護入口；舊分類網址（私密護理、貼身穿著、身體保養、輕盈運動…）也會標示對應入口為目前頁面

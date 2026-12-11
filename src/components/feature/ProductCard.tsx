@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { resolveDisplayVendor } from '../../lib/brandOwnership';
 import { isProductSoldOut } from '../../domain/algorithms';
-import { compareAtPriceLabel } from '../../domain/solutionSection';
+import { compareAtPriceLabel, isBundleProduct } from '../../domain/solutionSection';
 import { shopifyImageUrl } from '../../lib/shopifyImage';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { cardDescription } from '../../domain/productCardText';
@@ -21,6 +21,9 @@ interface Product {
   isNew?: boolean;
   productType?: string;
   vendor?: string;
+  subtitle?: string;
+  promotionBadge?: string;
+  tags?: string[];
   availableForSale?: boolean;
   variants?: Array<{
     id?: string;
@@ -74,10 +77,8 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
     if (hasHoverImage && !hoverRequested) setHoverRequested(true);
   };
   const isSoldOut = isProductSoldOut(product);
+  const isBundle = isBundleProduct(product);
   const compareAt = compareAtPriceLabel(product);
-  const discountPercentage = product.originalPrice
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
 
   const displayTitle = sanitizeProductTitle(product.name);
   const singleSentenceDesc = extractSingleSentenceDescription(product);
@@ -141,21 +142,23 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
 
         {/* Product Labels */}
         <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
-          {product.isBest && (
-            <span className="bg-brand text-white text-xs px-2 py-1 font-medium" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>BEST</span>
+          {isBundle && (
+            <span className="bg-brand text-white text-[11px] px-2 py-0.5 font-semibold rounded-xs tracking-wider">
+              組合特惠
+            </span>
           )}
-          {product.isNew && (
-            <span className="bg-brand text-white text-xs px-2 py-1 font-medium" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>NEW</span>
+          {product.isBest && (
+            <span className="bg-brand text-white text-xs px-2 py-1 font-medium">BEST</span>
+          )}
+          {product.isNew && !isBundle && (
+            <span className="bg-brand text-white text-xs px-2 py-1 font-medium">NEW</span>
           )}
         </div>
 
         {/* 已售完 圖層 (第 1 層) */}
         {isSoldOut && (
           <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] flex items-center justify-center z-20 pointer-events-none">
-            <span
-              className="bg-black/80 text-white text-xs md:text-sm px-3.5 py-1.5 rounded-full font-medium tracking-wider shadow-md border border-white/20"
-              style={{ fontFamily: "Noto Sans TC, sans-serif" }}
-            >
+            <span className="bg-black/80 text-white text-xs md:text-sm px-3.5 py-1.5 rounded-full font-medium tracking-wider shadow-md border border-white/20">
               已售完
             </span>
           </div>
@@ -163,17 +166,17 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
       </div>
 
       {/* 產品資訊 - 使用 flex-1 讓內容區域自動填充 */}
-      <div className="p-4 flex flex-col flex-1">
-        {/* Content Block with Wishlist - 減少上下留白 0.15cm */}
-        <div className="flex justify-between items-start gap-2 flex-1" style={{ paddingTop: 'calc(0.5cm - 0.15cm)', paddingBottom: 'calc(0.5cm - 0.15cm)' }}>
-          <div className="flex-1 space-y-1.5">
-            {/* Product Category - 比產品尺寸小 10% */}
-            <p className="text-sm text-gray-500" style={{ fontFamily: "Noto Sans TC, sans-serif", fontSize: "0.81rem" }}>
+      <div className="p-3 sm:p-4 flex flex-col flex-1">
+        {/* Content Block with Wishlist */}
+        <div className="flex justify-between items-start gap-2 flex-1 pb-3">
+          <div className="flex-1 min-w-0 space-y-1.5">
+            {/* Product Category */}
+            <p className="text-xs text-gray-500">
               {product.productType || '精選商品'}
             </p>
 
             {/* Product Title - 完整展示 Saengak 品牌與品名，不以省略號截斷 */}
-            <h3 className="text-sm md:text-base md:leading-6 font-semibold leading-snug line-clamp-2 min-h-10" title={displayTitle} style={{ fontFamily: "Noto Sans TC, sans-serif", color: "#5B3D48" }}>
+            <h3 className="text-sm md:text-base md:leading-6 font-semibold leading-snug text-brand line-clamp-2 min-h-10" title={displayTitle}>
               {displayTitle}
             </h3>
 
@@ -186,81 +189,71 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
               );
               if (!displayVendor) return null;
               return (
-                <p className="text-xs sm:text-sm mb-1 text-brand/80 font-medium" style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
+                <p className="text-xs sm:text-sm text-brand/80 font-medium">
                   {displayVendor}
                 </p>
               );
             })()}
 
+            {product.promotionBadge && (
+              <div>
+                <span className="inline-block text-[11px] font-semibold text-brand bg-rose-tint px-2 py-0.5 rounded-xs border border-brand/20">
+                  {product.promotionBadge}
+                </span>
+              </div>
+            )}
+
+            {product.subtitle && (
+              <p className="text-xs text-gray-500 line-clamp-1 font-medium">
+                {product.subtitle}
+              </p>
+            )}
 
             {/* Description - 搜尋頁／列表頁須為一句話 */}
             {singleSentenceDesc && (
-              <p className="text-xs sm:text-sm sm:leading-5 line-clamp-1 leading-relaxed text-gray-500" title={singleSentenceDesc} style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
+              <p className="text-xs sm:text-sm sm:leading-5 line-clamp-1 leading-relaxed text-gray-500" title={singleSentenceDesc}>
                 {singleSentenceDesc}
               </p>
             )}
 
-            {/* Price Block - 移到內容區塊內，享受留白效果 */}
-            <div className="space-y-1 pt-2">
-              <div className="flex items-center justify-between">
-                {/* Left side - Old price */}
-                <div className="flex flex-col gap-1">
-                  {product.originalPrice && product.originalPrice > product.price ? (
-                    <span className={`text-sm text-gray-500 ${compareAt.struck ? 'line-through' : ''}`} style={{ fontFamily: "Noto Sans TC, sans-serif" }}>
-                      {compareAt.prefix}{formatTWDPrice(product.originalPrice)}
-                    </span>
-                  ) : (
-                    <div className="h-5"></div>
-                  )}
-                  {/* 折扣比率移到折扣後價格前面，字體大小和顏色與折扣後價格一致，顏色改為 #5B3D48 */}
-                  <div className="flex items-center gap-2">
-                    {discountPercentage > 0 ? (
-                      <span className="text-base sm:text-lg font-medium" style={{ fontFamily: "Noto Sans TC, sans-serif", color: "#5B3D48" }}>-{discountPercentage}%</span>
-                    ) : null}
-                    <span className="text-base sm:text-lg font-medium" style={{ fontFamily: "Noto Sans TC, sans-serif", color: "#5B3D48" }}>
-                      {formatTWDPrice(product.price)}
-                    </span>
-                  </div>
-                </div>
+            {/* Price Block */}
+            <div className="pt-2">
+              <div className="flex flex-col gap-0.5">
+                {product.originalPrice && product.originalPrice > product.price ? (
+                  <span className={`text-xs sm:text-sm text-gray-500 ${compareAt.struck ? 'line-through' : ''}`}>
+                    {compareAt.prefix}{formatTWDPrice(product.originalPrice)}
+                  </span>
+                ) : (
+                  <div className="h-4 sm:h-5"></div>
+                )}
+                <span className="text-base sm:text-lg font-semibold text-brand">
+                  {formatTWDPrice(product.price)}
+                </span>
               </div>
             </div>
-
           </div>
 
-          {/* Wishlist Icon - Moved to right side of content */}
+          {/* Wishlist Icon */}
           <button
             type="button"
             onClick={handleWishlistClick}
             aria-pressed={isWishlisted}
             aria-label={isWishlisted ? `從收藏移除 ${product.name}` : `收藏 ${product.name}`}
-            className="w-6 h-6 flex items-center justify-center hover:bg-gray-100 rounded-sm transition-colors cursor-pointer shrink-0"
+            className="w-8 h-8 flex items-center justify-center hover:bg-ivory rounded-xs transition-colors cursor-pointer shrink-0"
           >
-            <i className={`${isWishlisted ? 'ri-heart-fill text-brand' : 'ri-heart-line text-gray-500'} text-sm`}></i>
+            <i className={`${isWishlisted ? 'ri-heart-fill text-brand' : 'ri-heart-line text-gray-500'} text-base`}></i>
           </button>
         </div>
 
         {/* 查看商品（外觀為按鈕，整張卡片已是連結）- 固定在底部 */}
         <span
-          className="add-to-cart-btn mt-auto flex items-center justify-center"
-          style={{
-            backgroundColor: isSoldOut ? '#F7F6F3' : '#FFFFFF',
-            color: isSoldOut ? '#5C5552' : '#5B3D48',
-            border: `1px solid ${isSoldOut ? '#D6D0C8' : '#8A827D'}`,
-            fontWeight: 600,
-            fontFamily: "Noto Sans TC, sans-serif"
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = isSoldOut ? '#D6D0C8' : '#5B3D48';
-            e.currentTarget.style.color = isSoldOut ? '#5C5552' : '#FFFFFF';
-            e.currentTarget.style.borderColor = isSoldOut ? '#D6D0C8' : '#5B3D48';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = isSoldOut ? '#F7F6F3' : '#FFFFFF';
-            e.currentTarget.style.color = isSoldOut ? '#5C5552' : '#5B3D48';
-            e.currentTarget.style.borderColor = isSoldOut ? '#D6D0C8' : '#8A827D';
-          }}
+          className={`add-to-cart-btn mt-auto flex items-center justify-center font-semibold transition-colors ${
+            isSoldOut
+              ? 'border border-[#D6D0C8] bg-[#F7F6F3] text-[#5C5552] group-hover:bg-[#E5E0D9]'
+              : 'border border-[#8A827D] bg-white text-brand group-hover:border-brand group-hover:bg-brand group-hover:text-white'
+          }`}
         >
-          {isSoldOut ? '已售完・查看詳情' : '查看商品'}
+          {isSoldOut ? '已售完・查看詳情' : isBundle ? '查看特惠組合' : '查看商品'}
         </span>
       </div>
     </Link>

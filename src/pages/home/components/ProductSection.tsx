@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import ProductCard from '../../../components/feature/ProductCard';
 import {
   getShopifyProductsByIds,
@@ -75,6 +76,9 @@ export default function ProductSection({ title, subtitle, shopifyProductIds }: P
           originalPrice: p.originalPrice,
           description: p.description,
           model: p.handle,
+          productType: p.productType,
+          vendor: p.vendor,
+          tags: p.tags,
           isNew: deriveCatalogSignals({ tags: p.tags }).isNew,
           availableForSale: p.availableForSale,
           variants: p.variants,
@@ -137,13 +141,24 @@ export default function ProductSection({ title, subtitle, shopifyProductIds }: P
           </div>
         )}
 
-        {/* 產品網格 - 確保能顯示所有產品 */}
+        {/* 產品網格 - 手機 2 欄、桌機 4 欄 */}
         {!loading && !error && allProducts.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" data-product-shop>
-            {allProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6" data-product-shop>
+              {allProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+            <div className="mt-10 text-center">
+              <Link
+                to="/products"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xs border border-brand px-7 py-2.5 text-sm font-semibold tracking-[0.06em] text-brand transition-colors hover:bg-brand hover:text-white"
+              >
+                查看全部商品
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </>
         )}
 
         {/* 如果沒有產品顯示提示 */}

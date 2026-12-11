@@ -3,7 +3,6 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { claimGuestOrders } from '../../lib/guestOrders';
-import { mockUsers, mockOrders, mockFavorites, mockAuthState, simulateApiDelay } from '../../mocks/userData';
 import Header from '../../components/feature/Header';
 import Footer from '../../components/feature/Footer';
 import { safePublicHttpsUrl } from '../../lib/publicUrl';
@@ -276,7 +275,9 @@ export default function ProfilePage() {
   }, [searchParams]);
 
   const loadMockData = async (userId: string) => {
+    if (!import.meta.env.DEV) return;
     try {
+      const { mockUsers, mockOrders, mockFavorites, simulateApiDelay } = await import('../../mocks/userData');
       await simulateApiDelay(500);
 
       // 載入假用戶資料
@@ -599,8 +600,9 @@ export default function ProfilePage() {
     };
 
     try {
-      if (useMockData) {
+      if (useMockData && import.meta.env.DEV) {
         // 假數據模式
+        const { simulateApiDelay } = await import('../../mocks/userData');
         await simulateApiDelay(1000);
 
         // 更新 localStorage 中的用戶資料
@@ -675,8 +677,9 @@ export default function ProfilePage() {
   };
 
   const handleLogout = async () => {
-    if (useMockData) {
+    if (useMockData && import.meta.env.DEV) {
       // 假數據登出
+      const { mockAuthState } = await import('../../mocks/userData');
       localStorage.removeItem('mockCurrentUser');
       mockAuthState.isLoggedIn = false;
       mockAuthState.currentUser = null;

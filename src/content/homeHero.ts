@@ -23,7 +23,9 @@ export interface HomeHero {
   eyebrow: string;
   title: string;
   line: string;
-  /** 色塊上的白色按鈕（桌機三欄、手機兩欄） */
+  /** 首屏唯一主要行動按鈕 */
+  primaryCta: HeroLink;
+  /** 三大照護面向次要入口 */
   links: HeroLink[];
 }
 
@@ -35,12 +37,8 @@ export const homeHero: HomeHero = {
   eyebrow: 'Everyday Close-to-Body Care',
   title: '貼近身體的日常照護',
   line: 'LUCISSI 的日常照護系列：私密保養、舒適內搭，與生理期的每一天。',
-  links: [
-    ...CARE_PILLARS.map((pillar) => ({ label: pillar.name, href: `/products?category=${pillar.name}` })),
-    { label: '全部商品', href: '/products' },
-    { label: '精選商品', href: '/best-rated' },
-    { label: '優惠活動', href: '/promotion' },
-  ],
+  primaryCta: { label: '立即選購全部商品', href: '/products' },
+  links: CARE_PILLARS.map((pillar) => ({ label: pillar.name, href: `/products?category=${pillar.name}` })),
 };
 
 export function heroImageSrc(image: string): string {

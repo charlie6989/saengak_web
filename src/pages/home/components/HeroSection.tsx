@@ -32,13 +32,20 @@ export default function HeroSection() {
               <span key={phrase} className="inline-block">{phrase}</span>
             ))}
           </p>
-          <nav aria-label="主視覺分類" className="mt-7 w-full max-w-[560px] md:mt-9">
-            <ul className="grid grid-cols-2 gap-2 md:gap-2.5 lg:grid-cols-3">
+          <nav aria-label="主視覺分類" className="mt-7 w-full max-w-[440px] space-y-2.5 md:mt-9">
+            <Link
+              to={homeHero.primaryCta.href}
+              className="flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xs bg-brand px-6 text-sm font-semibold tracking-[0.08em] text-white transition-colors hover:bg-brand-hover md:text-[15px]"
+            >
+              <span>{homeHero.primaryCta.label}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+            <ul className="grid grid-cols-3 gap-2 md:gap-2.5">
               {homeHero.links.map((link) => (
                 <li key={link.href}>
                   <Link
                     to={link.href}
-                    className="flex min-h-12 items-center justify-center whitespace-nowrap rounded-xs border border-border bg-white px-3 text-sm tracking-[0.06em] text-charcoal transition-colors hover:border-brand hover:text-brand md:text-[15px]"
+                    className="flex min-h-11 items-center justify-center whitespace-nowrap rounded-xs border border-border bg-white px-2 text-xs tracking-[0.04em] text-charcoal transition-colors hover:border-brand hover:text-brand sm:px-3 sm:text-sm md:text-[15px]"
                   >
                     {link.label}
                   </Link>

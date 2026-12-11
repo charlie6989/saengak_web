@@ -162,13 +162,13 @@ describe('Wave 1 UX 止血修復回歸測試', () => {
       expect(readGuestFavoriteIds(memoryStorage)).toEqual(['101', '202']);
     });
 
-    it('ProductCard 與 SolutionSection 皆使用 useFavorites，BlogArticle 不含假書籤 state', () => {
+    it('ProductCard 使用 useFavorites，SolutionSection 共用 ProductCard，BlogArticle 不含假書籤 state', () => {
       const productCardCode = fs.readFileSync(path.resolve(process.cwd(), 'src/components/feature/ProductCard.tsx'), 'utf8');
       const solutionCode = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/home/components/SolutionSection.tsx'), 'utf8');
       const blogCode = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/blog/page.tsx'), 'utf8');
 
       expect(productCardCode).toContain('useFavorites');
-      expect(solutionCode).toContain('useFavorites');
+      expect(solutionCode).toContain('ProductCard');
       expect(blogCode).not.toContain('isBookmarked');
     });
   });

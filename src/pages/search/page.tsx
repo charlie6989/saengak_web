@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AnimatePresence, motion } from "framer-motion";
 import Header from '../../components/feature/Header';
 import EditorialHero from '../../components/feature/EditorialHero';
 import Footer from '../../components/feature/Footer';
@@ -8,12 +7,27 @@ import ProductCard from '../../components/feature/ProductCard';
 import { useShopifyCollectionProducts } from '../../hooks/useShopifyCollections';
 import { useShopifyProductsByTag } from '../../hooks/useShopifyTags';
 import type { Product } from '../../mocks/products';
-import { calculateSearchScore, deriveCatalogSignals, matchesVariantOption, paginateItems, sortAvailableFirst } from '../../domain/algorithms';
+import { calculateSearchScore, deriveCatalogSignals, isProductSoldOut, matchesVariantOption, paginateItems, sortAvailableFirst } from '../../domain/algorithms';
 import { loadProductList, takeProductListPrefetch } from '../../lib/productListPrefetch';
 import { formatPageTitle, productListingTitle } from '../../lib/pageTitle';
 import { captureExceptionSafe } from '../../lib/sentry';
 import PillarArticles from '../../components/feature/PillarArticles';
 import { CARE_PILLARS, PRODUCT_TYPE_SUBCATEGORIES, SUBCATEGORY_DESCRIPTIONS, belongsToCarePillar, classifyCarePillar, findCarePillarByName, matchesCareSubcategory, resolveCategoryLink } from '../../content/carePillars';
+
+const MAX_PRICE_FILTER = 3000;
+
+interface PricePreset {
+  id: string;
+  label: string;
+  range: [number, number];
+}
+
+const PRICE_PRESETS: PricePreset[] = [
+  { id: 'all', label: '全部價格', range: [0, MAX_PRICE_FILTER] },
+  { id: 'under-500', label: 'NT$500 以下', range: [0, 500] },
+  { id: '500-1000', label: 'NT$500 – NT$1,000', range: [500, 1000] },
+  { id: 'over-1000', label: 'NT$1,000 以上', range: [1000, MAX_PRICE_FILTER] },
+];
 
 export default function Search() {
   const [searchParams] = useSearchParams();
@@ -24,20 +38,20 @@ export default function Search() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState('最受歡迎');
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 200000]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, MAX_PRICE_FILTER]);
+  const [inStockOnly, setInStockOnly] = useState(false);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [loadingMethod, setLoadingMethod] = useState<'default' | 'collection' | 'tag'>('default');
 
-  // 新增篩選狀態 - 改為多選
-  const [selectedUsages, setSelectedUsages] = useState<string[]>([]);
+  // 篩選狀態 - 多選尺寸與顏色
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({
     category: true,
-    usage: true,
+    price: true,
     size: false,
     color: false
   });
@@ -70,16 +84,6 @@ export default function Search() {
   const [activeSubcategory, setActiveSubcategory] = useState('');
 
 
-  // 新增篩選選項
-  const usageOptions = [
-    '日常護理',
-    '生理期護理',
-    '運動時穿著',
-    '睡眠時穿著',
-    '特殊場合',
-    '敏感肌適用'
-  ];
-
   const sizeOptions = [
     'XS',
     'S',
@@ -103,7 +107,6 @@ export default function Search() {
   const sortOptions = [
     '相關性',
     '最受歡迎',
-    '回饋數',
     '最新上架',
     '價格低到高',
     '價格高到低'
@@ -114,7 +117,6 @@ export default function Search() {
     const loadProducts = async () => {
       try {
         // 統一載入 Shopify Storefront 所有真實商品
-        console.log('Loading products from Shopify (default all)...');
         setLoadingMethod('default');
 
         // 進站就是列表頁時，main.tsx 已先發出同一個請求，這裡直接接手。
@@ -138,12 +140,10 @@ export default function Search() {
           }));
 
           setProducts(transformedProducts);
-          console.log('Products set:', transformedProducts.length);
         } else {
           setProducts([]);
         }
       } catch (error) {
-        console.error('Error loading products:', error);
         captureExceptionSafe(error, { source: 'SearchPage' });
         setProducts([]);
         setLoadFailed(true);
@@ -206,18 +206,16 @@ export default function Search() {
 
   // 監聽 URL 參數變化並更新狀態
   useEffect(() => {
-    console.log('URL 參數變化 - category:', category, 'q:', q, 'collection:', collectionHandle, 'tag:', tag);
-
     // 重置所有篩選
     setSelectedCategories(category ? [category] : []);
     setActiveSubcategory(legacySubcategory);
-    setSelectedUsages([]);
     setSelectedSizes([]);
     setSelectedColors([]);
     setSelectedBrands([]);
-    setPriceRange([0, 200000]);
+    setPriceRange([0, MAX_PRICE_FILTER]);
+    setInStockOnly(false);
     setSearchQuery(q || '');
-    setSortBy('最受歡迎');
+    setSortBy(q ? '相關性' : '最受歡迎');
   }, [category, legacySubcategory, q, collectionHandle, tag]);
 
   // 🆕 Filter 開啟時鎖 body 捲動
@@ -240,14 +238,6 @@ export default function Search() {
       prev.includes(category)
         ? prev.filter(c => c !== category)
         : [...prev, category]
-    );
-  };
-
-  const handleUsageToggle = (usage: string) => {
-    setSelectedUsages(prev =>
-      prev.includes(usage)
-        ? prev.filter(u => u !== usage)
-        : [...prev, usage]
     );
   };
 
@@ -278,10 +268,10 @@ export default function Search() {
   const clearAllFilters = () => {
     setSelectedCategories([]);
     setActiveSubcategory('');
-    setSelectedUsages([]);
     setSelectedSizes([]);
     setSelectedColors([]);
-    setPriceRange([0, 200000]);
+    setPriceRange([0, MAX_PRICE_FILTER]);
+    setInStockOnly(false);
     setSelectedBrands([]);
     setSortBy('最受歡迎');
     setSearchQuery('');
@@ -370,15 +360,13 @@ export default function Search() {
         }
       });
 
-    const matchesUsage = selectedUsages.length === 0 ||
-      selectedUsages.some(usage =>
-        product.name.includes(usage) || product.description.includes(usage)
-      );
+    const matchesStock = !inStockOnly || !isProductSoldOut(product);
     const matchesSize = selectedSizes.length === 0 ||
       selectedSizes.some(size => matchesVariantOption(product.variants, 'size', size));
     const matchesColor = selectedColors.length === 0 ||
       selectedColors.some(color => matchesVariantOption(product.variants, 'color', color));
-    const matchesPrice = product.price >= priceRange[0] && product.price <= priceRange[1];
+    const isMaxPriceUnbounded = priceRange[1] >= MAX_PRICE_FILTER;
+    const matchesPrice = product.price >= priceRange[0] && (isMaxPriceUnbounded || product.price <= priceRange[1]);
     const matchesBrand = selectedBrands.length === 0 || selectedBrands.some(brand =>
       product.name.includes(brand) || product.description.includes(brand)
     );
@@ -387,7 +375,7 @@ export default function Search() {
       ? (product.productType || '').trim() === activeSubcategory
       : matchesCareSubcategory(product, activeSubcategory));
 
-    return matchesSearch && matchesCategory && matchesSubcategory && matchesUsage && matchesSize && matchesColor && matchesPrice && matchesBrand;
+    return matchesSearch && matchesCategory && matchesSubcategory && matchesStock && matchesSize && matchesColor && matchesPrice && matchesBrand;
   });
 
   // 售完商品一律排在有貨商品之後，再套用顧客選擇的排序
@@ -399,7 +387,6 @@ export default function Search() {
         return b.price - a.price;
       case '最新上架':
         return Number(Boolean(b.isNew)) - Number(Boolean(a.isNew));
-      case '回饋數':
       case '最受歡迎':
         return (b.reviews || 0) - (a.reviews || 0);
       case '相關性':
@@ -416,12 +403,13 @@ export default function Search() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, selectedCategories, activeSubcategory, selectedUsages, selectedSizes, selectedColors, selectedBrands, priceRange, sortBy]);
+  }, [searchQuery, selectedCategories, activeSubcategory, inStockOnly, selectedSizes, selectedColors, selectedBrands, priceRange, sortBy]);
 
   // 檢查是否有任何篩選條件
-  const hasActiveFilters = selectedCategories.length > 0 || selectedUsages.length > 0 ||
+  const hasPriceFilter = priceRange[0] > 0 || priceRange[1] < MAX_PRICE_FILTER;
+  const hasActiveFilters = selectedCategories.length > 0 || inStockOnly ||
     selectedSizes.length > 0 || selectedColors.length > 0 ||
-    selectedBrands.length > 0 || priceRange[0] > 0 || priceRange[1] < 200000;
+    selectedBrands.length > 0 || hasPriceFilter;
 
   // 分類與全部商品用路由表的 SEO 標題（與伺服器一致），商品集合用集合名稱
   const documentTitle = collection ? formatPageTitle(collection.title) : productListingTitle({ category, tag, query: q });
@@ -621,17 +609,20 @@ export default function Search() {
 
               {/* Sort and Filter Controls - 手機版優化 */}
               <div className="flex items-center gap-2 sm:gap-3">
-                {/* Sort By - 手機版簡化 */}
+                {/* Sort By - 手機與桌機皆顯示目前排序名稱 */}
                 <div className="relative">
                   <button
-                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-white border border-gray-200 hover:border-brand transition-colors cursor-pointer rounded-lg"
+                    type="button"
+                    aria-expanded={isSortOpen}
+                    aria-label={`排序方式：${sortBy}`}
+                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-white border border-gray-200 hover:border-brand transition-colors cursor-pointer rounded-lg"
                     onClick={() => {
                       setIsSortOpen(!isSortOpen);
                       setIsFilterOpen(false);
                     }}
                   >
-                    <i className="ri-arrow-up-down-line text-gray-600 text-base sm:text-lg"></i>
-                    <span className="hidden sm:inline text-sm text-gray-700">{sortBy}</span>
+                    <i className="ri-arrow-up-down-line text-gray-600 text-base sm:text-lg" aria-hidden="true"></i>
+                    <span className="text-xs sm:text-sm text-gray-700 whitespace-nowrap">{sortBy}</span>
                   </button>
 
                   {isSortOpen && (
@@ -681,32 +672,27 @@ export default function Search() {
             </div>
           </div>
 
-          {/* === Filter Sidebar - 手機版全屏優化 === */}
-          <AnimatePresence>
-            {isFilterOpen && (
-              <>
-                {/* Backdrop */}
-                <motion.div
-                  className="fixed inset-0 bg-black/50 z-40"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={() => setIsFilterOpen(false)}
-                />
-                {/* Panel - 手機版全屏 */}
-                <motion.aside
-                  className="fixed top-0 right-0 h-full w-full sm:w-96 bg-white shadow-xl z-50 overflow-y-auto"
-                  initial={{ x: '100%' }}
-                  animate={{ x: 0 }}
-                  exit={{ x: '100%' }}
-                  transition={{ type: "tween", duration: 0.3 }}
-                >
+          {/* === Filter Sidebar - 手機版全屏優化（純 CSS 過場） === */}
+          {isFilterOpen && (
+            <>
+              {/* Backdrop */}
+              <div
+                className="fixed inset-0 bg-black/50 z-40 transition-opacity duration-200"
+                onClick={() => setIsFilterOpen(false)}
+              />
+              {/* Panel - 手機版全屏 */}
+              <aside
+                aria-label="商品篩選條件"
+                className="fixed top-0 right-0 h-full w-full sm:w-96 bg-white shadow-xl z-50 overflow-y-auto transition-transform duration-200"
+              >
                   <div className="flex flex-col h-full">
                     {/* Header - 固定在頂部 */}
                     <div className="sticky top-0 bg-white border-b border-gray-200 z-10">
                       <div className="flex items-center justify-between p-4 sm:p-6">
                         <h3 className="text-lg font-semibold text-gray-900">篩選條件</h3>
                         <button
+                          type="button"
+                          aria-label="關閉篩選面板"
                           onClick={() => setIsFilterOpen(false)}
                           className="w-9 h-9 flex items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer rounded-lg"
                         >
@@ -722,6 +708,8 @@ export default function Search() {
                               <span key={category} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blush text-brand text-xs sm:text-sm rounded-full">
                                 {category}
                                 <button
+                                  type="button"
+                                  aria-label={`移除分類 ${category}`}
                                   onClick={() => handleCategoryToggle(category)}
                                   className="hover:text-brand cursor-pointer"
                                 >
@@ -730,22 +718,26 @@ export default function Search() {
                               </span>
                             ))}
 
-                            {selectedUsages.map((usage) => (
-                              <span key={usage} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blush text-brand text-xs sm:text-sm rounded-full">
-                                {usage}
+                            {inStockOnly && (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blush text-brand text-xs sm:text-sm rounded-full">
+                                僅顯示有貨
                                 <button
-                                  onClick={() => handleUsageToggle(usage)}
+                                  type="button"
+                                  aria-label="移除僅顯示有貨篩選"
+                                  onClick={() => setInStockOnly(false)}
                                   className="hover:text-brand cursor-pointer"
                                 >
                                   <i className="ri-close-line text-sm"></i>
                                 </button>
                               </span>
-                            ))}
+                            )}
 
                             {selectedSizes.map((size) => (
                               <span key={size} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blush text-brand text-xs sm:text-sm rounded-full">
                                 {size}
                                 <button
+                                  type="button"
+                                  aria-label={`移除尺寸 ${size}`}
                                   onClick={() => handleSizeToggle(size)}
                                   className="hover:text-brand cursor-pointer"
                                 >
@@ -758,6 +750,8 @@ export default function Search() {
                               <span key={color} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blush text-brand text-xs sm:text-sm rounded-full">
                                 {color}
                                 <button
+                                  type="button"
+                                  aria-label={`移除顏色 ${color}`}
                                   onClick={() => handleColorToggle(color)}
                                   className="hover:text-brand cursor-pointer"
                                 >
@@ -770,6 +764,8 @@ export default function Search() {
                               <span key={brand} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blush text-brand text-xs sm:text-sm rounded-full">
                                 {brand}
                                 <button
+                                  type="button"
+                                  aria-label={`移除品牌 ${brand}`}
                                   onClick={() => handleBrandToggle(brand)}
                                   className="hover:text-brand cursor-pointer"
                                 >
@@ -778,11 +774,15 @@ export default function Search() {
                               </span>
                             ))}
 
-                            {(priceRange[0] > 0 || priceRange[1] < 200000) && (
+                            {hasPriceFilter && (
                               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blush text-brand text-xs sm:text-sm rounded-full">
-                                ${priceRange[0].toLocaleString()} - ${priceRange[1].toLocaleString()}
+                                {priceRange[1] >= MAX_PRICE_FILTER
+                                  ? `NT$${priceRange[0].toLocaleString()} 以上`
+                                  : `NT$${priceRange[0].toLocaleString()} - NT$${priceRange[1].toLocaleString()}`}
                                 <button
-                                  onClick={() => setPriceRange([0, 200000])}
+                                  type="button"
+                                  aria-label="移除價格篩選"
+                                  onClick={() => setPriceRange([0, MAX_PRICE_FILTER])}
                                   className="hover:text-brand cursor-pointer"
                                 >
                                   <i className="ri-close-line text-sm"></i>
@@ -796,9 +796,23 @@ export default function Search() {
 
                     {/* Filter Content - 可滾動區域 */}
                     <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+                      {/* 僅顯示有貨開關 */}
+                      <div className="mb-6 pb-4 border-b border-gray-200">
+                        <label className="flex items-center justify-between cursor-pointer">
+                          <span className="text-sm font-semibold text-gray-900">僅顯示有貨商品</span>
+                          <input
+                            type="checkbox"
+                            checked={inStockOnly}
+                            onChange={(e) => setInStockOnly(e.target.checked)}
+                            className="h-4 w-4 accent-brand cursor-pointer"
+                          />
+                        </label>
+                      </div>
+
                       {/* Category Filter */}
                       <div className="mb-6">
                         <button
+                          type="button"
                           onClick={() => toggleSection('category')}
                           className="w-full flex items-center justify-between py-3 text-left border-b border-gray-200"
                         >
@@ -837,43 +851,35 @@ export default function Search() {
                         </div>
                       </div>
 
-                      {/* Usage Filter */}
+                      {/* Price Filter */}
                       <div className="mb-6">
                         <button
-                          onClick={() => toggleSection('usage')}
+                          type="button"
+                          onClick={() => toggleSection('price')}
                           className="w-full flex items-center justify-between py-3 text-left border-b border-gray-200"
                         >
-                          <span className="text-sm font-semibold text-gray-900">用途</span>
-                          <i className={`ri-${expandedSections.usage ? 'subtract' : 'add'}-line text-gray-500 text-lg transition-transform duration-200`}></i>
+                          <span className="text-sm font-semibold text-gray-900">價格區間</span>
+                          <i className={`ri-${expandedSections.price ? 'subtract' : 'add'}-line text-gray-500 text-lg transition-transform duration-200`}></i>
                         </button>
-                        <div className={`overflow-hidden transition-all duration-300 ease-in-out ${expandedSections.usage ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
-                          <div className="pt-4 space-y-3">
-                            {usageOptions.map((usage) => (
-                              <label key={usage} className="flex items-center cursor-pointer group">
-                                <div className="relative">
-                                  <input
-                                    type="checkbox"
-                                    checked={selectedUsages.includes(usage)}
-                                    onChange={() => handleUsageToggle(usage)}
-                                    className="sr-only"
-                                  />
-                                  <div className={`w-5 h-5 border-2 rounded transition-all duration-200 ${selectedUsages.includes(usage)
-                                    ? 'border-brand bg-brand'
-                                    : 'border-gray-300 bg-white group-hover:border-mauve'
-                                    }`}>
-                                    {selectedUsages.includes(usage) && (
-                                      <div className="w-full h-full flex items-center justify-center">
-                                        <i className="ri-check-line text-white text-xs"></i>
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                                <span className={`ml-3 text-sm transition-colors duration-200 ${selectedUsages.includes(usage) ? 'text-gray-900 font-medium' : 'text-gray-700'
-                                  }`}>
-                                  {usage}
-                                </span>
-                              </label>
-                            ))}
+                        <div className={`overflow-hidden transition-all duration-300 ease-in-out ${expandedSections.price ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+                          <div className="pt-4 grid grid-cols-2 gap-2">
+                            {PRICE_PRESETS.map((preset) => {
+                              const isSelected = priceRange[0] === preset.range[0] && priceRange[1] === preset.range[1];
+                              return (
+                                <button
+                                  key={preset.id}
+                                  type="button"
+                                  onClick={() => setPriceRange(preset.range)}
+                                  className={`px-3 py-2 text-xs sm:text-sm font-medium border rounded-xs transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? 'border-brand bg-blush text-brand'
+                                      : 'border-gray-200 bg-white text-gray-700 hover:border-mauve'
+                                  }`}
+                                >
+                                  {preset.label}
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
                       </div>
@@ -881,6 +887,7 @@ export default function Search() {
                       {/* Size Filter */}
                       <div className="mb-6">
                         <button
+                          type="button"
                           onClick={() => toggleSection('size')}
                           className="w-full flex items-center justify-between py-3 text-left border-b border-gray-200"
                         >
@@ -892,8 +899,9 @@ export default function Search() {
                             {sizeOptions.map((size) => (
                               <button
                                 key={size}
+                                type="button"
                                 onClick={() => handleSizeToggle(size)}
-                                className={`py-2.5 text-sm font-medium border-2 rounded-lg transition-all duration-200 ${selectedSizes.includes(size)
+                                className={`py-2.5 text-sm font-medium border-2 rounded-lg transition-all duration-200 cursor-pointer ${selectedSizes.includes(size)
                                   ? 'border-brand bg-blush text-brand'
                                   : 'border-gray-200 bg-white text-gray-700 hover:border-mauve'
                                   }`}
@@ -908,6 +916,7 @@ export default function Search() {
                       {/* Color Filter */}
                       <div className="mb-6">
                         <button
+                          type="button"
                           onClick={() => toggleSection('color')}
                           className="w-full flex items-center justify-between py-3 text-left border-b border-gray-200"
                         >
@@ -950,12 +959,14 @@ export default function Search() {
                     {/* Footer Buttons - 固定在底部 */}
                     <div className="sticky bottom-0 bg-white border-t border-gray-200 p-4 sm:p-6 space-y-3">
                       <button
+                        type="button"
                         onClick={() => setIsFilterOpen(false)}
-                        className="w-full py-3.5 bg-brand text-white font-medium hover:bg-brand transition-colors cursor-pointer whitespace-nowrap rounded-lg"
+                        className="w-full py-3.5 bg-brand text-white font-medium hover:bg-brand-hover transition-colors cursor-pointer whitespace-nowrap rounded-lg"
                       >
                         查看 {sortedProducts.length} 項結果
                       </button>
                       <button
+                        type="button"
                         onClick={() => {
                           clearAllFilters();
                         }}
@@ -965,10 +976,9 @@ export default function Search() {
                       </button>
                     </div>
                   </div>
-                </motion.aside>
-              </>
-            )}
-          </AnimatePresence>
+              </aside>
+            </>
+          )}
 
           {/* 載入中先佔滿一個畫面高，避免頁尾先出現、商品載入後又被往下推（CLS） */}
           {loading && (
@@ -980,33 +990,19 @@ export default function Search() {
 
           {/* 產品 Grid - 手機版優化 */}
           {!loading && sortedProducts.length > 0 && (
-            <motion.div
-              className="pb-8 sm:pb-12"
-              initial="hidden"
-              animate="show"
-              variants={{
-                hidden: { opacity: 1 },
-                show: { opacity: 1, transition: { staggerChildren: 0.05 } },
-              }}
-            >
+            <div className="pb-8 sm:pb-12">
               <div
                 className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6"
                 data-product-shop
               >
                 {paginatedProducts.items.map((product, index) => (
-                  <motion.div
-                    key={product.id}
-                    variants={{
-                      hidden: { opacity: 0, y: 16 },
-                      show: { opacity: 1, y: 0, transition: { duration: 0.2 } },
-                    }}
-                  >
+                  <div key={product.id}>
                     {/* 桌機一排 4 張；前 4 張是首屏圖片 */}
                     <ProductCard product={product} priority={index < 4} />
-                  </motion.div>
+                  </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
           )}
 
           {!loading && sortedProducts.length === 0 && !showPillarPlaceholderOnly && (

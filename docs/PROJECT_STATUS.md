@@ -1,5 +1,22 @@
 # 項目狀態
 
+## 全站 UX 第 3 波首頁重整、商品卡片統一、篩選優化與效能瘦身（2026-12-09，店主選擇「方案 B」；2026-12-11 店主同意移到最新 main，分支 `claude/wave3-home-search`）
+
+- 來源：原本在主資料夾 `feat/wave3-home-perf-filters` 分支上未提交的 20 個檔案（該分支建在已關閉的 PR #296 上）。12/11 匯出這些改動、套到最新 main，只有 `docs/PROJECT_STATUS.md` 衝突；`ProductCard.tsx` 自動合併後保留了 PR #302 的共用 `cardDescription` 與 PR #295 的收藏功能。主資料夾的未提交改動沒有動。
+
+- 程式碼設定：
+  - 首頁 Hero 方案 B 與 6 區結構重整（`src/content/homeHero.ts`、`src/pages/home/components/HeroSection.tsx`、`src/pages/home/page.tsx`、`src/pages/home/components/ProductSection.tsx`、`src/pages/home/components/PillarSection.tsx`）：Hero 收斂為 1 個深梅紫主 CTA（`立即選購全部商品` → `/products`）與 3 個照護分類按鈕（私密保養、舒適內搭、生理期照護）；首頁改為 6 區節奏並將 `ProductSection`（本季精選）前置至 Hero 下方第 2 區（手機改 2 欄並附「查看全部商品 →」按鈕、補齊 `productType`/`vendor`/`tags` 映射）；移除與上下重複的 `BrandSection`；`PillarSection` 標題改為「依日常情境挑選」避免重複 Hero H1；精簡 `LUCISSI Talk` 區塊為 Calm Care 3 欄專欄卡並將 `<a href="/community">` 改為 SPA `<Link>`。
+  - 商品卡片統一與 `/best-rated`（`src/components/feature/ProductCard.tsx`、`src/pages/home/components/SolutionSection.tsx`、`src/pages/best-rated/page.tsx`）：`ProductCard` 支援 `組合特惠` 標章、`promotionBadge`、`subtitle`、`單買合計` 劃線價規則，移除重複 `-XX%` 折扣百分比、`calc(0.5cm - 0.15cm)` 與 inline `onMouseEnter` 樣式覆寫；`SolutionSection` 直接共用 `ProductCard` 並將 `<a href="/community">` 改為 `<Link>`；`/best-rated` 查詢改用 `fields: 'list'` 並改為響應式 2 欄（手機）／4 欄（桌機）網格。
+  - 搜尋彈窗與 `/products` 篩選優化（`src/components/feature/SearchOverlay.tsx`、`src/pages/search/page.tsx`）：`SearchOverlay` 移除 `framer-motion` 改用純 CSS 過場、修正文案為「搜尋商品名稱、材質或品項…」／「商品搜尋」、熱門詞換成實際在架有貨詞彙（潔淨慕斯、益生菌、濕巾、無痕內褲、安全褲、生理褲）；`/products` 移除 `framer-motion`、零命中 `usageOptions`、無效「回饋數」排序與 `$200,000` 價格上限，改為「僅顯示有貨商品」開關與 `NT$` 價格區間預設，且手機版排序按鈕同步顯示目前排序名稱。
+  - 效能瘦身與清理（`package.json`、`package-lock.json`、`src/pages/community/page.tsx`、`src/components/feature/Header.tsx`、`src/pages/login/page.tsx`、`src/pages/register/page.tsx`、`src/pages/profile/page.tsx`）：完全卸載 `framer-motion`（移除 4 個套件）；`Header` 改讀 `AuthContext` 不再重複訂閱 `supabase.auth` 或靜態引入 `mocks/userData`（保留兩處 `ph-no-capture` 遮罩）；`login`/`register`/`profile` 的 `mocks/userData` 改為 `import.meta.env.DEV` 動態載入，正式建置不再打入假資料。
+  - 回歸測試：更新 `tests/home-free-shipping-banner.test.tsx`（對齊方案 B Hero）、`tests/wave1-ux-polish.test.tsx`（對齊 `SolutionSection` 共用 `ProductCard`），並新增 `tests/wave3-home-perf-filters.test.tsx`（10 項）。
+- 已執行驗證（本機）：
+  - `npm run typecheck`、`npm run build`（2.60s，共用 chunk `Footer-*.js` 由 `171.2 kB / gzip 56.9 kB` 降至 `20.79 kB / gzip 5.81 kB`，減幅 87.9%）、`npm run verify:content`（216 檔）、`npm run verify:supabase`、`npm audit --omit=dev --audit-level=moderate`（0 漏洞）全數通過。
+  - Vitest 排除需對外連線的 `tests/shopify-client.test.ts` 後 100/100 檔、974/974 項全數通過；`tsc -p tsconfig.app.json --noEmit` 在本次修改處零新增診斷錯誤。
+- 12/11 移到最新 main 後再驗證（本機）：`npm ci`、`npm run typecheck`、Vitest 103 檔 1,019 項、`npm run build`（`Footer-*.js` 20.79 kB / gzip 5.81 kB）、`npm run verify:content`（218 檔）、`npm audit --omit=dev`（0 漏洞）通過；`react-hooks/rules-of-hooks` 檢查改動的頁面 0 錯誤；正式建置不含 `framer-motion` 與 `mocks/userData`。
+- 12/11 本機畫面實測：手機首頁 Hero 1 個主按鈕「立即選購全部商品」與 3 個分類按鈕、「本季精選」在 Hero 下方 2 欄（桌機 4 欄）、組合商品顯示「組合特惠」；`/products` 篩選面板有「僅顯示有貨商品」（27→26 項）與 NT$ 價格區間，無「回饋數」排序；搜尋彈窗提示文字與 6 個熱門詞，搜尋「安全褲」導到 `/products?q=安全褲`；`/best-rated` 手機 2 欄 4 件，卡片說明與伺服器備援內容同一句。
+- 尚未確認：GitHub CI、PR 合併與正式站部署、正式站實機 4G LCP 與畫面驗收。
+
 ## 第 2 波只取購物車與商品頁（2026-12-11，店主說「開新 PR」，分支 `claude/wave2-cart-product`，取代 PR #296）
 
 - 背景：PR #295（第 1 波）已於 12/11 更新到最新 main、解衝突後合併（`a21375c`），正式站實測商品卡收藏按鈕、移除假書籤正常。PR #296（第 2 波）疊在 #295 上且與 main 衝突；其中「文章對題導購」（`articleRecommendations.ts`）與已上線的每篇指定商品卡（`src/domain/articleProducts.ts`）重複，「手機文首可折疊目錄」也已由 PR #298 上線，所以這兩部分不取。
