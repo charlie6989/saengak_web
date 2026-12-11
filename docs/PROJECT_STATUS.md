@@ -15,7 +15,10 @@
   - Vitest 排除需對外連線的 `tests/shopify-client.test.ts` 後 100/100 檔、974/974 項全數通過；`tsc -p tsconfig.app.json --noEmit` 在本次修改處零新增診斷錯誤。
 - 12/11 移到最新 main 後再驗證（本機）：`npm ci`、`npm run typecheck`、Vitest 103 檔 1,019 項、`npm run build`（`Footer-*.js` 20.79 kB / gzip 5.81 kB）、`npm run verify:content`（218 檔）、`npm audit --omit=dev`（0 漏洞）通過；`react-hooks/rules-of-hooks` 檢查改動的頁面 0 錯誤；正式建置不含 `framer-motion` 與 `mocks/userData`。
 - 12/11 本機畫面實測：手機首頁 Hero 1 個主按鈕「立即選購全部商品」與 3 個分類按鈕、「本季精選」在 Hero 下方 2 欄（桌機 4 欄）、組合商品顯示「組合特惠」；`/products` 篩選面板有「僅顯示有貨商品」（27→26 項）與 NT$ 價格區間，無「回饋數」排序；搜尋彈窗提示文字與 6 個熱門詞，搜尋「安全褲」導到 `/products?q=安全褲`；`/best-rated` 手機 2 欄 4 件，卡片說明與伺服器備援內容同一句。
-- 尚未確認：GitHub CI、PR 合併與正式站部署、正式站實機 4G LCP 與畫面驗收。
+- 合併與部署：PR #311 於 2026-12-11 合併（`e1889c6`），Codex 審查無意見，Vercel 部署成功。
+- 正式站實測（2026-12-11，Chrome 電腦寬度 1392）：首頁 H1「貼近身體的日常照護」、主按鈕「立即選購全部商品」→ `/products`、3 個分類按鈕；第一個 H2 為「本季精選」，4 件 4 欄，頁面有 3 個「組合特惠」標章；`/best-rated` 4 件 4 欄，Googlebot 取得的備援內容仍是「價格｜卡片說明」4 筆；搜尋「安全褲」導到 `/products?q=安全褲` 找到 2 件；首頁初始載入的程式不含 `framer-motion`。
+- 尚未確認：正式站手機寬度畫面（Chrome 分頁無法縮到手機寬，手機版只在本機看過）；正式站手機 4G LCP。
+- 主資料夾 `feat/wave3-home-perf-filters` 上原本的 20 個未提交改動已全部進 main，由店主決定是否丟棄；本次沒有動。
 
 ## 第 2 波只取購物車與商品頁（2026-12-11，店主說「開新 PR」，分支 `claude/wave2-cart-product`，取代 PR #296）
 
