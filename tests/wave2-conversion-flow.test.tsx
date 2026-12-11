@@ -6,6 +6,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import {
   isMemberPerkFreeShippingCode,
+  isMemberPerkSpent,
+  isMemberPerkUsable,
   selectCartUpsellProducts,
   type UpsellProductCandidate,
 } from '../src/domain/cartUpsell';
@@ -85,6 +87,25 @@ describe('Wave 2 轉換流程優化回歸測試（購物車與商品頁；文章
       expect(picked.every((p) => p.id !== 'gid://shopify/Product/6' && p.name !== '已售完商品')).toBe(true);
     });
 
+    it('有多個尺寸／顏色的商品不放進一鍵加入推薦（避免替顧客選錯尺寸）', () => {
+      const withSizes: UpsellProductCandidate[] = [
+        {
+          id: 'gid://shopify/Product/8',
+          name: '多尺寸內褲',
+          price: 650,
+          image: '/briefs.jpg',
+          availableForSale: true,
+          variants: [
+            { id: 'v8m', title: 'M', price: 650, availableForSale: true },
+            { id: 'v8xl', title: 'XL', price: 650, availableForSale: true },
+          ],
+        },
+        ...upsellCatalog,
+      ];
+      const picked = selectCartUpsellProducts([{ id: '6' }], withSizes, 659, 2);
+      expect(picked.map((p) => p.name)).not.toContain('多尺寸內褲');
+    });
+
     it('已達免運（剩餘差額 <= 0）時不回傳推薦', () => {
       expect(selectCartUpsellProducts([], upsellCatalog, 0, 2)).toEqual([]);
     });
@@ -94,6 +115,27 @@ describe('Wave 2 轉換流程優化回歸測試（購物車與商品頁；文章
       expect(isMemberPerkFreeShippingCode('LC8X9K2M', { coupon_code: 'LC8X9K2M', status: 'used' })).toBe(false);
       expect(isMemberPerkFreeShippingCode('LC8X9K2M', { coupon_code: 'LC8X9K2M', status: 'expired' })).toBe(false);
       expect(isMemberPerkFreeShippingCode('WELCOME100', { coupon_code: 'LC8X9K2M', status: 'issued' })).toBe(false);
+    });
+
+    it('狀態仍是 issued 但已過 expires_at 的首單免運碼不算有效（資料庫只在訂單結算時改成 expired）', () => {
+      const now = Date.parse('2026-12-11T00:00:00Z');
+      const expired = { coupon_code: 'LC8X9K2M', status: 'issued' as const, expires_at: '2026-12-10T00:00:00Z' };
+      const valid = { coupon_code: 'LC8X9K2M', status: 'issued' as const, expires_at: '2027-01-10T00:00:00Z' };
+      expect(isMemberPerkFreeShippingCode('LC8X9K2M', expired, now)).toBe(false);
+      expect(isMemberPerkUsable(expired, now)).toBe(false);
+      expect(isMemberPerkSpent(expired, now)).toBe(true);
+      expect(isMemberPerkFreeShippingCode('LC8X9K2M', valid, now)).toBe(true);
+      expect(isMemberPerkSpent(valid, now)).toBe(false);
+      expect(isMemberPerkUsable({ coupon_code: 'LC8X9K2M', status: 'issued', expires_at: null }, now)).toBe(true);
+    });
+
+    it('為領取優惠而開的登入窗，登入後不會直接建立結帳', () => {
+      const code = fs.readFileSync(path.resolve(process.cwd(), 'src/components/feature/CartSidebar.tsx'), 'utf8');
+      expect(code).toContain("openAuthModal('claim')");
+      expect(code).toContain("if (intent !== 'checkout') {");
+      expect(code.indexOf("if (intent !== 'checkout') {")).toBeLessThan(code.indexOf('void submitCheckout();'));
+      // 除了 openAuthModal 本身，不再有直接打開登入窗的地方（每個入口都要標明用途）
+      expect(code.match(/setIsAuthModalOpen\(true\)/g)).toHaveLength(1);
     });
   });
 

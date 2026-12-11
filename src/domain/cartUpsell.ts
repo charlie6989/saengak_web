@@ -41,12 +41,38 @@ function normalizeId(raw: string): string {
   return trimmed;
 }
 
+/**
+ * 首單免運碼是否仍可使用：狀態為 issued 且未過 expires_at。
+ * 資料庫的 expired 狀態只在付款完成的訂單結算時寫入，單純超過期限的碼仍會是 issued，所以要另外比對期限。
+ */
+export function isMemberPerkUsable(
+  memberPerk: MemberPerk | null | undefined,
+  now: number = Date.now(),
+): memberPerk is MemberPerk {
+  if (!memberPerk || memberPerk.status !== 'issued') return false;
+  if (memberPerk.expires_at) {
+    const expiresAt = Date.parse(memberPerk.expires_at);
+    if (Number.isFinite(expiresAt) && expiresAt <= now) return false;
+  }
+  return true;
+}
+
+/** 首單免運碼已用過或已過期（不再顯示領取卡）。 */
+export function isMemberPerkSpent(
+  memberPerk: MemberPerk | null | undefined,
+  now: number = Date.now(),
+): boolean {
+  if (!memberPerk) return false;
+  return memberPerk.status === 'used' || memberPerk.status === 'expired' || !isMemberPerkUsable(memberPerk, now);
+}
+
 /** 判斷目前選用的折扣碼是否為會員本人的可用首單免運碼（partner_member_perks）。 */
 export function isMemberPerkFreeShippingCode(
   selectedCouponCode: string,
   memberPerk: MemberPerk | null | undefined,
+  now: number = Date.now(),
 ): boolean {
-  if (!memberPerk || memberPerk.status !== 'issued') return false;
+  if (!isMemberPerkUsable(memberPerk, now)) return false;
   const code = selectedCouponCode.trim().toUpperCase();
   const perkCode = (memberPerk.coupon_code || '').trim().toUpperCase();
   return Boolean(code && perkCode && code === perkCode);
@@ -73,6 +99,8 @@ export function selectCartUpsellProducts(
   catalog.forEach((product, index) => {
     const id = normalizeId(product.id);
     if (!id || inCart.has(id) || isProductSoldOut(product)) return;
+    // 一鍵加入不會讓顧客選尺寸或顏色，所以只推薦單一規格的商品，避免替顧客決定錯的尺寸
+    if (product.variants && product.variants.length > 1) return;
 
     const initialVariant = product.variants && product.variants.length > 0
       ? pickInitialVariant(product.variants)

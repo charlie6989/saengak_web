@@ -63,7 +63,13 @@ import {
   visibleMemberPerk,
   type MemberPerk,
 } from '../../lib/memberPerk';
-import { isMemberPerkFreeShippingCode, selectCartUpsellProducts, type UpsellProductCandidate } from '../../domain/cartUpsell';
+import {
+  isMemberPerkFreeShippingCode,
+  isMemberPerkSpent,
+  isMemberPerkUsable,
+  selectCartUpsellProducts,
+  type UpsellProductCandidate,
+} from '../../domain/cartUpsell';
 import { getShopifyProducts } from '../../lib/shopify';
 import { shopifyImageUrl } from '../../lib/shopifyImage';
 
@@ -72,6 +78,12 @@ export default function CartSidebar() {
   const [checkoutMessage, setCheckoutMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  // 登入窗是為了結帳還是為了領取／查看優惠而開：只有結帳才在登入後繼續建立結帳
+  const authIntentRef = useRef<'checkout' | 'claim' | 'browse'>('browse');
+  const openAuthModal = (intent: 'checkout' | 'claim' | 'browse') => {
+    authIntentRef.current = intent;
+    setIsAuthModalOpen(true);
+  };
   const [isPhoneModalOpen, setIsPhoneModalOpen] = useState(false);
   const [phoneNumberInput, setPhoneNumberInput] = useState('');
   const [phoneError, setPhoneError] = useState('');
@@ -442,7 +454,7 @@ export default function CartSidebar() {
       }
       const needsLogin = code ? LOGIN_REQUIRED_ERROR_CODES.has(code) : /登入|會員登入狀態/.test(msg);
       if (needsLogin) {
-        setIsAuthModalOpen(true);
+        openAuthModal('checkout');
       } else if (shouldReportCheckoutError(code)) {
         captureExceptionSafe(err, { source: guest ? 'CartSidebarGuestCheckout' : 'CartSidebarCheckout' });
       }
@@ -477,7 +489,7 @@ export default function CartSidebar() {
 
     if (!user) {
       setCheckoutMessage('結帳前請先登入或註冊會員；購物車內容會保留。');
-      setIsAuthModalOpen(true);
+      openAuthModal('checkout');
       return;
     }
 
@@ -535,10 +547,10 @@ export default function CartSidebar() {
 
   const handleClaimAndApplyMemberPerk = async () => {
     if (!user?.id) {
-      setIsAuthModalOpen(true);
+      openAuthModal('claim');
       return;
     }
-    if (activeMemberPerk?.status === 'issued') {
+    if (isMemberPerkUsable(activeMemberPerk)) {
       setSelectedCouponCode(activeMemberPerk.coupon_code);
       setPerkMessage(`已套用首單免運代碼 ${activeMemberPerk.coupon_code}`);
       return;
@@ -551,7 +563,7 @@ export default function CartSidebar() {
     setIsClaimingPerk(false);
     if (result.success && result.perk) {
       setMemberPerkState({ ownerId: claimingFor, perk: result.perk });
-      if (result.perk.status === 'issued') {
+      if (isMemberPerkUsable(result.perk)) {
         setSelectedCouponCode(result.perk.coupon_code);
         setPerkMessage(`已領取並套用首單免運代碼 ${result.perk.coupon_code}`);
       }
@@ -562,10 +574,12 @@ export default function CartSidebar() {
 
   const handleAuthenticated = async () => {
     setIsAuthModalOpen(false);
+    const intent = authIntentRef.current;
+    authIntentRef.current = 'browse';
     // 登入後先檢查會員是否已有首單免運代碼，並停留在購物車讓顧客確認優惠與金額，避免還沒領碼／套碼就被硬跳結帳頁
     if (LUCISSI_MEMBER_PERK_ENABLED && !selectedCouponCode) {
       const existingPerk = await fetchMyMemberPerk().catch(() => null);
-      if (existingPerk && existingPerk.status === 'issued') {
+      if (isMemberPerkUsable(existingPerk)) {
         const { data: sessionData } = await supabase.auth.getSession();
         const uid = sessionData.session?.user?.id;
         if (uid) setMemberPerkState({ ownerId: uid, perk: existingPerk });
@@ -577,6 +591,11 @@ export default function CartSidebar() {
         setCheckoutMessage('登入成功！若為首次購物，可先點擊上方「一鍵領取並套用」首單免運，或直接點擊「前往結帳」。');
         return;
       }
+    }
+    // 為了領取優惠或查看折價券而登入：不論優惠狀態都留在購物車，不直接建立結帳（也避免跳過發票、門市等檢查）
+    if (intent !== 'checkout') {
+      setCheckoutMessage('登入成功！確認購物車內容後請點擊「前往結帳」。');
+      return;
     }
     setCheckoutMessage('登入成功，正在確認會員資料...');
     const hasPhone = await checkUserPhone();
@@ -844,7 +863,7 @@ export default function CartSidebar() {
             {/* 新會員首單免運快速領取／套用區塊（訪客模式或已滿額免運、已使用時不打擾） */}
             {LUCISSI_MEMBER_PERK_ENABLED &&
               !isGuestMode &&
-              !(activeMemberPerk && (activeMemberPerk.status === 'used' || activeMemberPerk.status === 'expired')) &&
+              !isMemberPerkSpent(activeMemberPerk) &&
               (!freeShippingDone || hasMemberPerkFreeShipping) && (
                 <div
                   data-testid="cart-member-perk-banner"
@@ -859,7 +878,7 @@ export default function CartSidebar() {
                     {!user ? (
                       <button
                         type="button"
-                        onClick={() => setIsAuthModalOpen(true)}
+                        onClick={() => openAuthModal('claim')}
                         className="shrink-0 bg-eucalyptus px-2.5 py-1 text-white font-semibold hover:opacity-90 cursor-pointer"
                       >
                         登入領取
@@ -884,7 +903,7 @@ export default function CartSidebar() {
                       >
                         {isClaimingPerk
                           ? '處理中…'
-                          : activeMemberPerk?.status === 'issued'
+                          : isMemberPerkUsable(activeMemberPerk)
                             ? '一鍵套用'
                             : '一鍵領取並套用'}
                       </button>
@@ -1123,7 +1142,7 @@ export default function CartSidebar() {
                       <p className="text-gray-500 text-[11px]">登入會員可自動載入已領取的專屬折價券</p>
                       <button
                         type="button"
-                        onClick={() => setIsAuthModalOpen(true)}
+                        onClick={() => openAuthModal('browse')}
                         className="inline-block mt-1 text-brand font-bold hover:underline text-[11px] cursor-pointer"
                       >
                         立即登入 →
