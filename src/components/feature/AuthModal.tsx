@@ -238,24 +238,8 @@ export default function AuthModal({
     resetForm();
   };
 
-  // 導航到獨立頁面的函數
-  const navigateToLogin = () => {
-    onClose();
-    navigate('/login');
-  };
-
-  const navigateToRegister = () => {
-    onClose();
-    navigate('/register');
-  };
-
-  const navigateToForgotPassword = () => {
-    onClose();
-    navigate('/forgot-password');
-  };
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-60" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-60" onClick={onClose}>
       <div className="bg-white rounded-lg p-8 max-w-md w-full mx-4 max-h-[calc(100vh-2rem)] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -277,39 +261,6 @@ export default function AuthModal({
             <p className="mt-1 text-sm text-brand">訂單會綁定到您的會員 ID；登入或註冊過程不會清除購物車。</p>
           </div>
         )}
-
-        {/* 導航到獨立頁面的提示 */}
-        {purpose === 'default' && <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-md">
-          <div className="flex items-start">
-            <i className="ri-information-line text-blue-600 mr-2 mt-0.5"></i>
-            <div className="text-sm text-blue-800">
-              <p className="font-medium mb-2">使用獨立頁面獲得更好的體驗</p>
-              <div className="space-y-2">
-                <button
-                  onClick={navigateToLogin}
-                  className="block w-full text-left px-3 py-2 bg-white border border-blue-200 rounded-sm text-blue-700 hover:bg-blue-50 cursor-pointer whitespace-nowrap"
-                >
-                  <i className="ri-login-box-line mr-2"></i>
-                  前往登入頁面
-                </button>
-                <button
-                  onClick={navigateToRegister}
-                  className="block w-full text-left px-3 py-2 bg-white border border-blue-200 rounded-sm text-blue-700 hover:bg-blue-50 cursor-pointer whitespace-nowrap"
-                >
-                  <i className="ri-user-add-line mr-2"></i>
-                  前往註冊頁面
-                </button>
-                <button
-                  onClick={navigateToForgotPassword}
-                  className="block w-full text-left px-3 py-2 bg-white border border-blue-200 rounded-sm text-blue-700 hover:bg-blue-50 cursor-pointer whitespace-nowrap"
-                >
-                  <i className="ri-lock-unlock-line mr-2"></i>
-                  忘記密碼
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>}
 
         {/* 第三方快速登入 (Google & Facebook) */}
         <div className="mb-6 space-y-3">

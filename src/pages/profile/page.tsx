@@ -25,6 +25,7 @@ import {
 } from '../../lib/taiwanDistricts';
 import LucissiMemberPerkCard from '../../components/feature/LucissiMemberPerkCard';
 import { isFacebookLoginEnabled } from '../../lib/facebookAuth';
+import { useFavorites } from '../../contexts/FavoritesContext';
 
 interface UserProfile {
   id: string;
@@ -99,6 +100,7 @@ interface Favorite {
 export default function ProfilePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { markRemoved } = useFavorites();
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -686,9 +688,11 @@ export default function ProfilePage() {
   };
 
   const handleRemoveFavorite = async (favoriteId: string) => {
+    const target = favorites.find((fav) => fav.id === favoriteId);
     if (useMockData) {
       // 假數據模式 - 從列表中移除
       setFavorites(favorites.filter(fav => fav.id !== favoriteId));
+      if (target?.product_id) markRemoved(target.product_id);
     } else {
       // 真實 Supabase 操作
       try {
@@ -699,6 +703,7 @@ export default function ProfilePage() {
 
         if (!error) {
           setFavorites((current) => current.filter(fav => fav.id !== favoriteId));
+          if (target?.product_id) markRemoved(target.product_id);
         }
       } catch (error) {
         console.error('移除收藏失敗:', error);
@@ -778,7 +783,7 @@ export default function ProfilePage() {
                     <i className="ri-user-line text-2xl text-gray-400"></i>
                   )}
                   {isEditing && (
-                    <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
                       <i className="ri-camera-line text-white text-lg"></i>
                     </div>
                   )}
