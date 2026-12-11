@@ -81,8 +81,7 @@ function FooterLineCard() {
 export default function Footer() {
   return (
     <footer className="border-t border-gray-200" style={{ backgroundColor: '#F7F6F3' }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-32 md:pt-16 lg:pb-16">
-        {/* pb-32：手機版底部導覽列固定在畫面下方，要留空間才點得到最後的法律連結 */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pt-16 lg:pb-16">
         {/* 母品牌背書 */}
         <div className="mb-10 flex flex-col gap-4 border-b border-gray-200 pb-10 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
