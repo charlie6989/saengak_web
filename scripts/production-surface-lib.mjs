@@ -21,7 +21,6 @@ export const REQUIRED_CSP_DIRECTIVES = [
   'https://gh2xgs-zf.myshopify.com',
   'https://*.ingest.sentry.io',
   'https://*.ingest.us.sentry.io',
-  'https://cdn.jsdelivr.net',
   'https://js.tappaysdk.com',
   'https://sand-pay.tappaysdk.com',
   'https://pay.tappaysdk.com',
