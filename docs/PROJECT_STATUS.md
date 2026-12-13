@@ -10,7 +10,10 @@
   - `src/lib/funnelEvents.ts`：新增 `nav_click` 事件（GA4 與 PostHog），只帶 `nav_target`（menu／search／cart／account）、`nav_device`（mobile／desktop）與 `page_path`；手機三個按鈕與桌機搜尋、會員、購物車按鈕都會送。
   - 測試：新增 `tests/mobile-header-nav.test.tsx`（7 項）。
 - 已執行驗證（本機）：typecheck、104 個測試檔 1,026 項、build、verify:content（218）通過；hooks lint 0 錯誤。手機寬度 375：首頁與 `/products` 頂部列有選單、Logo、搜尋、購物車，畫面底部沒有固定元素，頁尾最後的法律連結不被遮住；選單從頂部列下方展開、可關閉；商品頁頂部有選單與搜尋，捲過購買按鈕後底部購買列出現，搜尋可開啟。桌機 1280：手機頂部列隱藏，桌機導覽不變。
-- 尚未確認：GitHub CI、PR 合併、正式站部署與手機實機畫面；`nav_click` 在正式站的實際送出（本機不送分析）。
+- Codex 審查：指出商品頁捲過購買按鈕後打開選單，底部購買列（z-50）會蓋住選單最下面的會員操作。已修正（`c72abc0`）：選單改為 z-[55]，開搜尋或購物車前先收起選單；本機 375×600 確認最底下是選單，並加 1 項測試（共 1,027 項）。
+- 合併與部署：PR #313 於 2026-12-11 合併（`e52f489`），GitHub 檢查（Validate repository、Vercel）通過，Vercel 正式部署成功。
+- 正式站確認（2026-12-11，Chrome 電腦寬度 1392）：正式站載入的程式含 `mobile-header`、`mobile-menu-button`、`z-[55]`、`nav_click`，舊的底部漸層列與 `slideUp` 動畫已不在程式中；電腦寬度下手機頂部列隱藏，桌機導覽照常。
+- 尚未確認：正式站手機寬度實際畫面（Chrome 視窗無法縮到手機寬，手機版只在本機看過，建議店主用手機看首頁與商品頁）；`nav_click` 在正式站的實際送出（沒有在正式站點按，避免內部點擊進數據，留到 12/16 前後數據復盤時看）。
 
 ## 全站 UX 第 3 波首頁重整、商品卡片統一、篩選優化與效能瘦身（2026-12-09，店主選擇「方案 B」；2026-12-11 店主同意移到最新 main，分支 `claude/wave3-home-search`）
 
@@ -27,7 +30,10 @@
   - Vitest 排除需對外連線的 `tests/shopify-client.test.ts` 後 100/100 檔、974/974 項全數通過；`tsc -p tsconfig.app.json --noEmit` 在本次修改處零新增診斷錯誤。
 - 12/11 移到最新 main 後再驗證（本機）：`npm ci`、`npm run typecheck`、Vitest 103 檔 1,019 項、`npm run build`（`Footer-*.js` 20.79 kB / gzip 5.81 kB）、`npm run verify:content`（218 檔）、`npm audit --omit=dev`（0 漏洞）通過；`react-hooks/rules-of-hooks` 檢查改動的頁面 0 錯誤；正式建置不含 `framer-motion` 與 `mocks/userData`。
 - 12/11 本機畫面實測：手機首頁 Hero 1 個主按鈕「立即選購全部商品」與 3 個分類按鈕、「本季精選」在 Hero 下方 2 欄（桌機 4 欄）、組合商品顯示「組合特惠」；`/products` 篩選面板有「僅顯示有貨商品」（27→26 項）與 NT$ 價格區間，無「回饋數」排序；搜尋彈窗提示文字與 6 個熱門詞，搜尋「安全褲」導到 `/products?q=安全褲`；`/best-rated` 手機 2 欄 4 件，卡片說明與伺服器備援內容同一句。
-- 尚未確認：GitHub CI、PR 合併與正式站部署、正式站實機 4G LCP 與畫面驗收。
+- 合併與部署：PR #311 於 2026-12-11 合併（`e1889c6`），Codex 審查無意見，Vercel 部署成功。
+- 正式站實測（2026-12-11，Chrome 電腦寬度 1392）：首頁 H1「貼近身體的日常照護」、主按鈕「立即選購全部商品」→ `/products`、3 個分類按鈕；第一個 H2 為「本季精選」，4 件 4 欄，頁面有 3 個「組合特惠」標章；`/best-rated` 4 件 4 欄，Googlebot 取得的備援內容仍是「價格｜卡片說明」4 筆；搜尋「安全褲」導到 `/products?q=安全褲` 找到 2 件；首頁初始載入的程式不含 `framer-motion`。
+- 尚未確認：正式站手機寬度畫面（Chrome 分頁無法縮到手機寬，手機版只在本機看過）；正式站手機 4G LCP。
+- 主資料夾 `feat/wave3-home-perf-filters` 上原本的 20 個未提交改動已全部進 main，由店主決定是否丟棄；本次沒有動。
 
 ## 第 2 波只取購物車與商品頁（2026-12-11，店主說「開新 PR」，分支 `claude/wave2-cart-product`，取代 PR #296）
 
