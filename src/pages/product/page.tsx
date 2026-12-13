@@ -1080,7 +1080,7 @@ export default function ProductPage() {
 
   return (
     <div className="min-h-screen pb-24 lg:pb-0" style={{ backgroundColor: '#F7F6F3' }}>
-      <Header hideMobileBottomNav />
+      <Header />
 
       <main className="mx-auto max-w-[1280px] px-4 pb-16 pt-[108px] sm:pt-[116px] md:pt-[124px] lg:pt-[132px]">
         {/* 麵包屑導覽（與頁面 BreadcrumbList JSON-LD 一致，方便搜尋直達訪客回到對應分類） */}
@@ -2097,7 +2097,7 @@ export default function ProductPage() {
 
       <Footer />
 
-      {/* 手機版固定購買列：取代底部導覽，捲動到任何位置都能看到價格並加入購物車 */}
+      {/* 手機版固定購買列：捲動到任何位置都能看到價格並加入購物車（選單、搜尋與購物車在頂部列） */}
       <div
         className={`lg:hidden fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white/95 backdrop-blur-sm px-4 pt-3 transition-transform duration-200 ${inlineCtaVisible ? 'translate-y-full' : 'translate-y-0'}`}
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}

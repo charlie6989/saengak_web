@@ -1,5 +1,17 @@
 # 項目狀態
 
+## 手機導覽從底部浮動列移到頂部列（2026-12-11，店主說「好，移到頂部」，分支 `claude/mobile-header-nav`）
+
+- 背景：手機版原本把「選單／搜尋／購物車」放在底部浮動列，連同漸層底色約 112px，會蓋住商品卡的價格與按鈕；商品頁為了放固定購買列把整條隱藏，手機顧客在商品頁沒有選單與搜尋。店主問有沒有數據支持：近 30 天 Vercel 全站 74 位訪客（手機 31 位，含內部測試）；PostHog 在 lucissicare.com 手機只有 25 個工作階段，用過底部列的 3 個（選單 1、購物車 2、搜尋 0），沒有煩躁連點。流量太小，數據無法證明改或不改，這次依設計原則調整並加上點擊事件，之後用數據確認。
+- 程式碼設定：
+  - `src/components/feature/Header.tsx`：手機頂部列改為左邊選單、中間 Logo、右邊搜尋與購物車（含數量，44px 點擊區），所有頁面一致；移除底部浮動列、漸層與 `hideMobileBottomNav`；手機選單改從頂部列下方展開，不再為底部列預留留白。
+  - `src/pages/product/page.tsx`：商品頁改用一般 `<Header />`，手機固定購買列保留。
+  - `src/components/feature/Footer.tsx`：手機頁尾底部留白從 `pb-32` 改為 3.5rem 加 iPhone 底部安全區。
+  - `src/lib/funnelEvents.ts`：新增 `nav_click` 事件（GA4 與 PostHog），只帶 `nav_target`（menu／search／cart／account）、`nav_device`（mobile／desktop）與 `page_path`；手機三個按鈕與桌機搜尋、會員、購物車按鈕都會送。
+  - 測試：新增 `tests/mobile-header-nav.test.tsx`（7 項）。
+- 已執行驗證（本機）：typecheck、104 個測試檔 1,026 項、build、verify:content（218）通過；hooks lint 0 錯誤。手機寬度 375：首頁與 `/products` 頂部列有選單、Logo、搜尋、購物車，畫面底部沒有固定元素，頁尾最後的法律連結不被遮住；選單從頂部列下方展開、可關閉；商品頁頂部有選單與搜尋，捲過購買按鈕後底部購買列出現，搜尋可開啟。桌機 1280：手機頂部列隱藏，桌機導覽不變。
+- 尚未確認：GitHub CI、PR 合併、正式站部署與手機實機畫面；`nav_click` 在正式站的實際送出（本機不送分析）。
+
 ## 全站 UX 第 3 波首頁重整、商品卡片統一、篩選優化與效能瘦身（2026-12-09，店主選擇「方案 B」；2026-12-11 店主同意移到最新 main，分支 `claude/wave3-home-search`）
 
 - 來源：原本在主資料夾 `feat/wave3-home-perf-filters` 分支上未提交的 20 個檔案（該分支建在已關閉的 PR #296 上）。12/11 匯出這些改動、套到最新 main，只有 `docs/PROJECT_STATUS.md` 衝突；`ProductCard.tsx` 自動合併後保留了 PR #302 的共用 `cardDescription` 與 PR #295 的收藏功能。主資料夾的未提交改動沒有動。

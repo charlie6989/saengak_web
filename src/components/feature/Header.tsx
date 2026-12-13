@@ -8,13 +8,9 @@ import { useCart } from '../../contexts/CartContext';
 import { AuthContext } from '../../contexts/AuthContext';
 import AuthModal from './AuthModal';
 import SearchOverlay from './SearchOverlay';
+import { trackNavClick, type NavClickTarget } from '../../lib/funnelEvents';
 
-interface HeaderProps {
-  /** 商品頁在手機版改用固定購買列，隱藏底部懸浮導覽避免遮住價格與購買按鈕 */
-  hideMobileBottomNav?: boolean;
-}
-
-export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}) {
+export default function Header() {
   const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -83,12 +79,27 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
     navigate('/');
   };
 
-  const handleCartClick = () => {
+  // 導覽按鈕點擊記錄裝置與所在頁面，之後流量足夠時用來比較手機頂部列的使用情形
+  const trackNav = (target: NavClickTarget, device: 'mobile' | 'desktop') => {
+    trackNavClick(target, device, location.pathname);
+  };
+
+  const handleCartClick = (device: 'mobile' | 'desktop') => {
+    trackNav('cart', device);
+    // 選單層級高於購物車抽屜（z-50），開購物車前先收起選單
+    setIsMobileMenuOpen(false);
     setIsCartOpen(true);
   };
 
-  const handleSearchIconClick = () => {
+  const handleSearchIconClick = (device: 'mobile' | 'desktop') => {
+    trackNav('search', device);
+    setIsMobileMenuOpen(false);
     setIsSearchOverlayOpen(true);
+  };
+
+  const handleMobileMenuToggle = () => {
+    if (!isMobileMenuOpen) trackNav('menu', 'mobile');
+    setIsMobileMenuOpen(!isMobileMenuOpen);
   };
 
   // 照護入口；舊分類網址（私密護理、貼身穿著、身體保養、輕盈運動…）也會標示對應入口為目前頁面
@@ -207,7 +218,7 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
               <div className="flex items-center ml-auto gap-1.5 xl:gap-2">
                 {/* 搜尋按鈕 */}
                 <button
-                  onClick={handleSearchIconClick}
+                  onClick={() => handleSearchIconClick('desktop')}
                   aria-label="開啟商品搜尋"
                   className="flex h-11 w-11 items-center justify-center cursor-pointer transition-colors duration-200 text-[#2A2725] hover:text-brand outline-hidden focus:outline-hidden border-none bg-transparent"
                 >
@@ -217,7 +228,10 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
                 {/* 用戶選單 - 桌面版 */}
                 <div className="hidden lg:block relative" ref={userMenuRef}>
                   <button
-                    onClick={handleUserIconClick}
+                    onClick={() => {
+                      trackNav('account', 'desktop');
+                      handleUserIconClick();
+                    }}
                     aria-label={user ? '開啟會員選單' : '前往會員登入'}
                     className="flex h-11 w-11 items-center justify-center cursor-pointer transition-colors duration-200 text-[#2A2725] hover:text-brand outline-hidden focus:outline-hidden border-none bg-transparent"
                   >
@@ -293,7 +307,7 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
 
                 {/* 購物車按鈕 - 桌面版（0 件時隱藏徽章，與手機版一致） */}
                 <button
-                  onClick={handleCartClick}
+                  onClick={() => handleCartClick('desktop')}
                   aria-label="開啟購物車"
                   data-testid="desktop-cart-button"
                   className="flex h-11 w-11 items-center justify-center cursor-pointer relative transition-colors duration-200 text-[#2A2725] hover:text-brand outline-hidden focus:outline-hidden border-none bg-transparent"
@@ -314,105 +328,81 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
         </div>
       </header>
 
-      {/* 手機版 - 頂部簡化 Logo 欄 */}
+      {/* 手機版頂部列：左邊選單，中間 Logo，右邊搜尋與購物車；所有頁面一致（2026-12-11 取代底部懸浮導覽列） */}
       <header
         className="lg:hidden fixed top-0 left-0 w-full z-50 bg-blush"
         style={{ marginTop: 'var(--marquee-height)', height: '64px' }}
+        data-testid="mobile-header"
       >
-        <div className="flex items-center justify-center h-16 px-4">
-          <Link to="/" className="flex items-center cursor-pointer">
-            <BrandLogo className="w-[138px]" />
+        <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center px-2">
+          <div className="flex items-center">
+            <button
+              type="button"
+              onClick={handleMobileMenuToggle}
+              aria-label={isMobileMenuOpen ? '關閉主選單' : '開啟主選單'}
+              aria-expanded={isMobileMenuOpen}
+              data-testid="mobile-menu-button"
+              className="flex h-11 w-11 items-center justify-center text-[#2A2725] cursor-pointer border-none bg-transparent outline-hidden focus-visible:outline-2 focus-visible:outline-brand"
+            >
+              <i className={`${isMobileMenuOpen ? 'ri-close-line' : 'ri-menu-line'} text-2xl leading-none`} aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <Link to="/" className="flex items-center cursor-pointer" aria-label="LUCISSI CARE 首頁">
+            <BrandLogo className="w-[124px]" />
           </Link>
+
+          <div className="flex items-center justify-end">
+            <button
+              type="button"
+              onClick={() => handleSearchIconClick('mobile')}
+              aria-label="開啟商品搜尋"
+              data-testid="mobile-search-button"
+              className="flex h-11 w-11 items-center justify-center text-[#2A2725] cursor-pointer border-none bg-transparent outline-hidden focus-visible:outline-2 focus-visible:outline-brand"
+            >
+              <i className="ri-search-line text-[22px] leading-none" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCartClick('mobile')}
+              aria-label={getTotalItems() > 0 ? `開啟購物車，目前 ${getTotalItems()} 件` : '開啟購物車'}
+              data-testid="mobile-cart-button"
+              className="relative flex h-11 w-11 items-center justify-center text-[#2A2725] cursor-pointer border-none bg-transparent outline-hidden focus-visible:outline-2 focus-visible:outline-brand"
+            >
+              <i className="ri-shopping-bag-line text-[22px] leading-none" aria-hidden="true"></i>
+              {getTotalItems() > 0 && (
+                <span
+                  data-testid="mobile-cart-badge"
+                  className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 bg-brand text-white flex items-center justify-center text-[11px] font-semibold leading-none"
+                >
+                  {getTotalItems()}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* 手機版 - 底部膠囊式懸浮導航；底下加漸層底色，按鈕之間不會露出頁面文字 */}
-      {!hideMobileBottomNav && (
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 pt-8 pb-6 px-4 pointer-events-none bg-linear-to-t from-[#F7F6F3] from-55% via-[#F7F6F3]/80 to-transparent">
-        <div className="flex items-center justify-between gap-3 pointer-events-auto">
-          {/* 左側膠囊 - 選單按鈕 */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label={isMobileMenuOpen ? '關閉主選單' : '開啟主選單'}
-            className="flex items-center gap-2 px-5 py-3 bg-white rounded-full shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer border-none outline-hidden focus:outline-hidden"
-            style={{
-              fontFamily: "Noto Sans TC, sans-serif"
-            }}
-          >
-            <i
-              className={isMobileMenuOpen ? "ri-close-line" : "ri-menu-line"}
-              style={{
-                fontSize: '24px',
-                color: '#2A2725'
-              }}
-            ></i>
-            <span className="text-sm font-semibold text-gray-900">選單</span>
-          </button>
-
-          {/* 中間膠囊 - 搜尋按鈕 */}
-          <button
-            onClick={handleSearchIconClick}
-            aria-label="開啟商品搜尋"
-            className="flex items-center justify-center w-14 h-14 bg-brand rounded-full shadow-lg hover:shadow-xl hover:bg-brand transition-all duration-200 cursor-pointer border-none outline-hidden focus:outline-hidden"
-          >
-            <i
-              className="ri-search-line"
-              style={{
-                fontSize: '24px',
-                color: '#FFFFFF'
-              }}
-            ></i>
-          </button>
-
-          {/* 右側膠囊 - 購物車按鈕 */}
-          <button
-            onClick={handleCartClick}
-            aria-label="開啟購物車"
-            data-testid="mobile-cart-button"
-            className="flex items-center gap-2 px-5 py-3 bg-white rounded-full shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer relative border-none outline-hidden focus:outline-hidden"
-            style={{
-              fontFamily: "Noto Sans TC, sans-serif"
-            }}
-          >
-            <i
-              className="ri-shopping-bag-line"
-              style={{
-                fontSize: '24px',
-                color: '#2A2725'
-              }}
-            ></i>
-            <span className="text-sm font-semibold text-gray-900">購物車</span>
-            {getTotalItems() > 0 && (
-              <span
-                className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 bg-brand text-white flex items-center justify-center text-xs font-semibold leading-none"
-              >
-                {getTotalItems()}
-              </span>
-            )}
-          </button>
-        </div>
-      </div>
-      )}
-
       {/* 手機版全屏選單 */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden" style={{ marginTop: '96px' }}>
+        <div
+          // z-[55]：要蓋過商品頁手機購買列（z-50），選單底部的會員操作才不會被擋住；頂部列不在這個範圍內
+          className="fixed inset-x-0 bottom-0 z-[55] lg:hidden"
+          style={{ top: 'calc(var(--marquee-height) + 64px)' }}
+          data-testid="mobile-menu"
+        >
           {/* 背景遮罩 */}
           <div 
             className="absolute inset-0 bg-black/50 backdrop-blur-xs"
             onClick={() => setIsMobileMenuOpen(false)}
           ></div>
           
-          {/* 選單內容 - 從底部滑入 */}
-          <div 
-            className="absolute inset-x-0 bottom-0 bg-white shadow-2xl overflow-y-auto rounded-t-3xl"
-            style={{ 
-              maxHeight: 'calc(100vh - 96px - 100px)',
-              animation: 'slideUp 0.3s ease-out'
-            }}
+          {/* 選單內容 - 從頂部列下方展開 */}
+          <div
+            className="absolute inset-x-0 top-0 max-h-full bg-white shadow-2xl overflow-y-auto"
+            style={{ animation: 'slideDown 0.2s ease-out' }}
           >
-            {/* 底部留白：選單貼齊畫面底部，最後幾列會被底部浮動按鈕列（約 104px）蓋住，要能捲到按鈕上方 */}
-            <nav className="pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))]">
+            <nav className="pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
               {/* 未登入：登入入口放在最上方，打開選單就看得到 */}
               {!user && (
                 <Link
@@ -558,11 +548,13 @@ export default function Header({ hideMobileBottomNav = false }: HeaderProps = {}
       />
 
       <style>{`
-        @keyframes slideUp {
+        @keyframes slideDown {
           from {
-            transform: translateY(100%);
+            opacity: 0;
+            transform: translateY(-8px);
           }
           to {
+            opacity: 1;
             transform: translateY(0);
           }
         }

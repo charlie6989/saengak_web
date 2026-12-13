@@ -95,6 +95,17 @@ export function trackSelectArticleItem(item: FunnelItem, placement: 'inline' | '
   });
 }
 
+export type NavClickTarget = 'menu' | 'search' | 'cart' | 'account';
+
+/**
+ * 頂部導覽按鈕點擊（2026-12-11 手機底部懸浮列移到頂部時加入）。
+ * 只送按的是哪個按鈕、手機或桌機與所在路徑，用來比較導覽的使用情形。
+ */
+export function trackNavClick(target: NavClickTarget, device: 'mobile' | 'desktop', pagePath: string): void {
+  const props = { nav_target: target, nav_device: device, page_path: pagePath };
+  send('nav_click', props, props);
+}
+
 export function trackAddToCart(item: FunnelItem): void {
   ecommerce('add_to_cart', [item]);
 }
