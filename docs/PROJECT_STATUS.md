@@ -5,7 +5,8 @@
 - 背景：PR #317 把 Remix Icon 改為自架子集後，網站原始碼（`src`、`api`、`index.html`）已沒有任何從 jsdelivr 載入的資源，CSP 的 `font-src`、`style-src` 仍允許它。
 - 程式碼設定：`vercel.json` 的 CSP 從 `font-src` 與 `style-src` 移除 `https://cdn.jsdelivr.net`；`scripts/production-surface-lib.mjs` 的必要 CSP 清單與其測試資料同步移除；`tests/icon-font.test.ts` 新增檢查，CSP 不得再允許 jsdelivr。`cdnjs.cloudflare.com` 不在這次範圍。
 - 已執行驗證（本機）：typecheck、105 個測試檔 1,035 項、`scripts/production-surface-lib.test.mjs` 7 項、build、verify:content 通過。
-- 尚未確認：預覽部署的回應標頭；合併後正式站頁面是否出現 CSP 違規訊息。
+- 合併與部署：PR #319 於 2026-12-13 合併（merge commit `0cdfb51`），Vercel 正式部署成功。正式站 `/`、`/products`、商品頁、`/checkout` 的 CSP 回應標頭都已沒有 jsdelivr；`font-src` 剩 `'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com`，`style-src` 剩 `'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com`。
+- 正式站實測（2026-12-13，店主 Chrome，只開頁面不點按鈕）：首頁、`/products`、商品頁、`/login`、`/faq` 主控台都沒有 CSP 違規訊息（先以自行寫入的 console.error 確認主控台確實有記錄）；remixicon 字型狀態 loaded，沒有向 jsdelivr 發出請求。結帳頁 TapPay 網域未變動，未另外實測付款流程。
 
 ## Remix Icon 圖示字型改自架子集（2026-12-13，店主說「好，開分支做字型自架」，分支 `claude/self-host-remixicon`）
 
