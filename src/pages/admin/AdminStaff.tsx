@@ -69,9 +69,9 @@ export const AdminStaff: React.FC = () => {
         throw tableError;
       }
 
-      const KNOWN_ADMINS = ['worktester2019@gmail.com', 'charlie.liu6989@gmail.com', 'charlie.liu0809@gmail.com'];
+      // 直查 profiles 拿不到 app_metadata.role，只能列出目前登入的管理員本人。
       const filtered = (tableData || [])
-        .filter((p: any) => p.id === user?.id || p.email === user?.email || p.role === 'admin' || KNOWN_ADMINS.includes(p.email?.toLowerCase()))
+        .filter((p: any) => p.id === user?.id || p.email === user?.email || p.role === 'admin')
         .map((p: any) => ({
           ...p,
           role: 'admin',

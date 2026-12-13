@@ -1,5 +1,26 @@
 # 項目狀態
 
+## 後台移除寫死的管理員 email（2026-12-14，店主說「好，開分支做」，分支 `claude/remove-hardcoded-admin-emails`）
+
+- 背景：檢查公開 repo 內部文件時發現：
+  - `src/pages/admin/AdminMembers.tsx`、`AdminStaff.tsx` 各有一份 `KNOWN_ADMINS` 個人信箱清單；
+  - `api/admin-users.ts` 用一個寫死的信箱當作角色備援；
+  - 這些信箱會進公開 repo，也會打包進正式站的後台 JS。
+  權限本身沒有漏洞：後台 API 與 `get_admin_profiles` RPC 都只認伺服器端 `app_metadata.role`。
+- 程式碼設定：
+  - `api/admin-users.ts` 的名冊角色只看 `app_metadata.role`：`admin` 才是管理員，沒有或其他值一律是會員。
+  - 兩個後台頁的第三層備援（API 與 RPC 都失敗時直查 `profiles`）不再比對寫死信箱。這時只能認出目前登入的管理員本人，其他管理員可能暫時列在會員清單。
+  - 新增 `tests/no-hardcoded-personal-emails.test.ts`：`api/`、`src/` 不得有未遮蔽的個人信箱，後台不得再有 `KNOWN_ADMINS`。
+  - `tests/admin-users-api.test.ts` 新增一項：沒有 admin 角色的帳號一律列為會員。
+- 已執行驗證（本機）：
+  - 新測試在修改前的原始碼上 3 項都失敗，修改後通過。
+  - typecheck 通過；107 個測試檔共 1,041 項通過。
+  - build、verify:content（219 個檔案）通過。
+  - 打包後的 JS 已沒有個人信箱。
+- 未確認：
+  - 原本寫死的信箱帳號在 Supabase 是否都已設 `app_metadata.role = admin`。若沒有，合併後它在後台名冊會從管理員改列為會員；它本來就不能使用後台 API，所以權限不會改變。
+  - 後台畫面需要管理員登入，未在瀏覽器實測。
+
 ## GitHub 範本與 CODEOWNERS 失效引用修正（2026-12-14，店主說「先修失效連結」，分支 `claude/fix-github-dead-links`）
 
 - 背景：比對 8/22 備份分支時發現，`.github` 仍引用 2026-08-23（commit `a9f2ebd`）刻意移出公開 repo 的內部文件，以及不存在的 `SECURITY.md`。這些文件不從備份補回。
