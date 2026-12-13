@@ -17,9 +17,11 @@
   - typecheck 通過；107 個測試檔共 1,041 項通過。
   - build、verify:content（219 個檔案）通過。
   - 打包後的 JS 已沒有個人信箱。
-- 未確認：
-  - 原本寫死的信箱帳號在 Supabase 是否都已設 `app_metadata.role = admin`。若沒有，合併後它在後台名冊會從管理員改列為會員；它本來就不能使用後台 API，所以權限不會改變。
-  - 後台畫面需要管理員登入，未在瀏覽器實測。
+- Supabase 讀回（2026-12-14，SAENGAK Production，唯讀；查詢用 email 雜湊比對，不帶原文）：
+  - 原本寫死的 3 個信箱都已設 `app_metadata.role = admin`。
+  - 全站 `role = admin` 的帳號共 3 個，正好是這 3 個。
+  - 結論：合併後後台名冊分類不變。
+- 未確認：後台畫面需要管理員登入，未在瀏覽器實測。
 
 ## GitHub 範本與 CODEOWNERS 失效引用修正（2026-12-14，店主說「先修失效連結」，分支 `claude/fix-github-dead-links`）
 
