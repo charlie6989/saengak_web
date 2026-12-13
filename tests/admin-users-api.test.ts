@@ -263,6 +263,32 @@ describe('LUCISSI CARE 後台管理員名冊查詢與角色指派 API 測試 (ap
       expect(data.members).toHaveLength(1);
       expect(data.members[0].id).toBe('member-1');
     });
+
+    it('角色只看 app_metadata.role：沒有 admin 角色的帳號一律列為會員，不靠 email 判斷', async () => {
+      const adminMock = createSupabaseAdminMock({
+        requestingUser: { id: 'admin-1', email: 'admin@example.com', app_metadata: { role: 'admin' } },
+        listUsersResult: {
+          data: {
+            users: [
+              { id: 'admin-1', email: 'admin@example.com', app_metadata: { role: 'admin' }, created_at: '2026-01-01T00:00:00Z' },
+              { id: 'no-role', email: 'owner-lookalike@example.com', app_metadata: {}, created_at: '2026-02-01T00:00:00Z' },
+              { id: 'odd-role', email: 'odd@example.com', app_metadata: { role: 'superadmin' }, created_at: '2026-03-01T00:00:00Z' },
+            ],
+          },
+          error: null,
+        },
+        profilesResult: { data: [], error: null },
+        socialAccountsResult: { data: [], error: null },
+      });
+      mocks.createClient.mockReturnValue(adminMock);
+
+      const response = await GET(buildRequest({ origin: ADMIN_ORIGIN, authorization: 'Bearer admin-token' }));
+      const data = (await response.json()) as any;
+
+      expect(data.admins.map((u: any) => u.id)).toEqual(['admin-1']);
+      expect(data.members.map((u: any) => u.id).sort()).toEqual(['no-role', 'odd-role']);
+      expect(data.members.every((u: any) => u.role === 'member')).toBe(true);
+    });
   });
 
   describe('6. 錯誤回應不洩漏內部細節', () => {

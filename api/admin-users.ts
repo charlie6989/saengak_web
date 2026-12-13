@@ -213,7 +213,8 @@ export async function handler(req: any, res: any): Promise<Response> {
         created_at: id.created_at || u.created_at,
       }));
 
-      const role = u.app_metadata?.role || (u.email === 'worktester2019@gmail.com' ? 'admin' : 'member');
+      // 角色只認伺服器端 app_metadata.role，不再用寫死的 email 判斷。
+      const role = u.app_metadata?.role === 'admin' ? 'admin' : 'member';
       const name = p.name || u.user_metadata?.full_name || u.user_metadata?.name || (role === 'admin' ? '系統管理員' : '一般會員');
 
       return {

@@ -149,10 +149,10 @@ export const AdminMembers: React.FC = () => {
         socialMap.set(s.user_id, list);
       });
 
-      const KNOWN_ADMINS = ['worktester2019@gmail.com', 'charlie.liu6989@gmail.com', 'charlie.liu0809@gmail.com'];
+      // 直查 profiles 拿不到 app_metadata.role，只能排除目前登入的管理員本人。
       const membersOnly = (tableData || []).map((p: any) => ({
         ...p,
-        role: (p.id === user?.id || p.email === user?.email || KNOWN_ADMINS.includes(p.email?.toLowerCase())) ? 'admin' : (p.role || 'member'),
+        role: (p.id === user?.id || p.email === user?.email) ? 'admin' : (p.role || 'member'),
         social_accounts: socialMap.get(p.id) || [],
       })).filter((p: any) => p.role !== 'admin');
 
