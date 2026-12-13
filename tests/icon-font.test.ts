@@ -39,4 +39,16 @@ describe('self-hosted Remix Icon subset', () => {
     expect(shell).not.toMatch(/<link[^>]+cdn\.jsdelivr\.net/);
     expect(shell).not.toMatch(/<link[^>]+remixicon/);
   });
+
+  it('no longer allows cdn.jsdelivr.net in the CSP (2026-12-13: nothing loads from it after the icon subset)', () => {
+    const config = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
+      headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+    };
+    const csp = config.headers
+      .flatMap((entry) => entry.headers)
+      .filter((header) => header.key.toLowerCase() === 'content-security-policy')
+      .map((header) => header.value);
+    expect(csp.length).toBeGreaterThan(0);
+    for (const value of csp) expect(value).not.toContain('jsdelivr');
+  });
 });
