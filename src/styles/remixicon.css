@@ -1,0 +1,124 @@
+/*
+* Remix Icon v4.3.0 子集（https://remixicon.com，Apache License 2.0）
+* 由 scripts/build-icon-font.mjs 產生，請勿手動修改；新增圖示後執行 npm run build:icons。
+* 共 106 個圖示。
+*/
+@font-face {
+  font-family: "remixicon";
+  src: url("../assets/fonts/remixicon-subset.woff2") format("woff2");
+  font-display: block;
+}
+
+[class^="ri-"], [class*=" ri-"] {
+  font-family: 'remixicon' !important;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ri-add-line:before { content: "\ea13"; }
+.ri-apps-line:before { content: "\ea44"; }
+.ri-arrow-down-s-line:before { content: "\ea4e"; }
+.ri-arrow-go-back-line:before { content: "\ea58"; }
+.ri-arrow-left-line:before { content: "\ea60"; }
+.ri-arrow-left-s-line:before { content: "\ea64"; }
+.ri-arrow-right-line:before { content: "\ea6c"; }
+.ri-arrow-right-s-fill:before { content: "\ea6d"; }
+.ri-arrow-right-s-line:before { content: "\ea6e"; }
+.ri-arrow-up-down-line:before { content: "\ea74"; }
+.ri-arrow-up-s-line:before { content: "\ea78"; }
+.ri-article-line:before { content: "\ea7e"; }
+.ri-bank-card-line:before { content: "\ea92"; }
+.ri-book-open-line:before { content: "\eadb"; }
+.ri-building-line:before { content: "\eb0f"; }
+.ri-camera-line:before { content: "\eb31"; }
+.ri-chat-smile-2-line:before { content: "\eb6f"; }
+.ri-check-double-line:before { content: "\eb79"; }
+.ri-check-line:before { content: "\eb7b"; }
+.ri-checkbox-blank-circle-line:before { content: "\eb7d"; }
+.ri-checkbox-circle-fill:before { content: "\eb80"; }
+.ri-checkbox-circle-line:before { content: "\eb81"; }
+.ri-close-circle-line:before { content: "\eb97"; }
+.ri-close-line:before { content: "\eb99"; }
+.ri-coupon-3-line:before { content: "\ebe8"; }
+.ri-coupon-line:before { content: "\ebee"; }
+.ri-customer-service-2-line:before { content: "\ec0c"; }
+.ri-customer-service-line:before { content: "\ec0e"; }
+.ri-dashboard-line:before { content: "\ec14"; }
+.ri-download-cloud-line:before { content: "\ec58"; }
+.ri-drop-line:before { content: "\ec6a"; }
+.ri-edit-line:before { content: "\ec86"; }
+.ri-equalizer-line:before { content: "\ec9d"; }
+.ri-error-warning-fill:before { content: "\eca0"; }
+.ri-error-warning-line:before { content: "\eca1"; }
+.ri-external-link-line:before { content: "\ecaf"; }
+.ri-facebook-circle-fill:before { content: "\ecba"; }
+.ri-facebook-fill:before { content: "\ecbc"; }
+.ri-file-copy-line:before { content: "\ecd5"; }
+.ri-file-search-line:before { content: "\ed05"; }
+.ri-file-text-line:before { content: "\ed0f"; }
+.ri-file-warning-line:before { content: "\ed19"; }
+.ri-fire-line:before { content: "\ed33"; }
+.ri-flashlight-fill:before { content: "\ed3c"; }
+.ri-forbid-line:before { content: "\ed95"; }
+.ri-gift-line:before { content: "\edbb"; }
+.ri-google-fill:before { content: "\edd4"; }
+.ri-hand-sanitizer-line:before { content: "\edf5"; }
+.ri-heart-3-line:before { content: "\ee0b"; }
+.ri-heart-fill:before { content: "\ee0e"; }
+.ri-heart-line:before { content: "\ee0f"; }
+.ri-home-line:before { content: "\ee2b"; }
+.ri-image-line:before { content: "\ee4b"; }
+.ri-information-fill:before { content: "\ee58"; }
+.ri-information-line:before { content: "\ee59"; }
+.ri-leaf-line:before { content: "\eea3"; }
+.ri-line-fill:before { content: "\eeac"; }
+.ri-links-line:before { content: "\eeb8"; }
+.ri-list-check:before { content: "\eeba"; }
+.ri-logout-box-line:before { content: "\eed8"; }
+.ri-loop-right-line:before { content: "\f33f"; }
+.ri-mail-line:before { content: "\eef6"; }
+.ri-map-2-line:before { content: "\ef06"; }
+.ri-map-pin-2-fill:before { content: "\ef09"; }
+.ri-map-pin-line:before { content: "\ef14"; }
+.ri-menu-line:before { content: "\ef3e"; }
+.ri-money-dollar-circle-line:before { content: "\ef65"; }
+.ri-percent-line:before { content: "\efe6"; }
+.ri-product-hunt-line:before { content: "\f02b"; }
+.ri-prohibited-line:before { content: "\f3a1"; }
+.ri-question-answer-line:before { content: "\f043"; }
+.ri-question-line:before { content: "\f045"; }
+.ri-refresh-line:before { content: "\f064"; }
+.ri-ruler-line:before { content: "\f0a3"; }
+.ri-search-line:before { content: "\f0d1"; }
+.ri-share-forward-line:before { content: "\f0fd"; }
+.ri-shield-check-line:before { content: "\f100"; }
+.ri-shield-cross-line:before { content: "\f102"; }
+.ri-shield-user-line:before { content: "\f10c"; }
+.ri-shopping-bag-3-line:before { content: "\f116"; }
+.ri-shopping-bag-line:before { content: "\f118"; }
+.ri-shopping-cart-line:before { content: "\f120"; }
+.ri-smartphone-line:before { content: "\f15a"; }
+.ri-star-fill:before { content: "\f186"; }
+.ri-star-half-fill:before { content: "\f187"; }
+.ri-star-line:before { content: "\f18b"; }
+.ri-store-line:before { content: "\f1a9"; }
+.ri-subtract-line:before { content: "\f1af"; }
+.ri-sun-line:before { content: "\f1bf"; }
+.ri-t-shirt-air-line:before { content: "\f1d7"; }
+.ri-thumb-up-fill:before { content: "\f206"; }
+.ri-thumb-up-line:before { content: "\f207"; }
+.ri-ticket-2-line:before { content: "\f20b"; }
+.ri-ticket-line:before { content: "\f20d"; }
+.ri-time-line:before { content: "\f20f"; }
+.ri-truck-line:before { content: "\f231"; }
+.ri-twitter-x-line:before { content: "\f3e7"; }
+.ri-user-follow-line:before { content: "\f261"; }
+.ri-user-heart-line:before { content: "\f263"; }
+.ri-user-line:before { content: "\f264"; }
+.ri-user-settings-line:before { content: "\f26e"; }
+.ri-user-star-line:before { content: "\f276"; }
+.ri-vip-crown-fill:before { content: "\f28d"; }
+.ri-vip-crown-line:before { content: "\f28e"; }
+.ri-wifi-off-line:before { content: "\f2c2"; }
+.ri-zoom-in-line:before { content: "\f2db"; }

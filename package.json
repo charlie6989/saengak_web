@@ -24,6 +24,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
     "postcss": "8.5.34",
+    "remixicon": "4.3.0",
     "sharp": "^0.35.6",
     "source-map": "^0.8.0",
     "tailwindcss": "^4.3.5",
@@ -50,6 +51,7 @@
   "private": true,
   "scripts": {
     "build": "vite build",
+    "build:icons": "node scripts/build-icon-font.mjs",
     "dev": "vite",
     "dev:vercel": "npx --yes vercel@64 dev",
     "preview": "vite preview",
