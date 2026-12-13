@@ -1,5 +1,21 @@
 # 項目狀態
 
+## GitHub 範本與 CODEOWNERS 失效引用修正（2026-12-14，店主說「先修失效連結」，分支 `claude/fix-github-dead-links`）
+
+- 背景：比對 8/22 備份分支時發現，`.github` 仍引用 2026-08-23（commit `a9f2ebd`）刻意移出公開 repo 的內部文件，以及不存在的 `SECURITY.md`。這些文件不從備份補回。
+- 程式碼設定：
+  - `.github/ISSUE_TEMPLATE/config.yml`：「Handoff and launch status」連結原指向 `docs/DEVELOPMENT_LAUNCH_HANDOFF.md`，改為「Project status」，指向 `docs/PROJECT_STATUS.md`。私下回報漏洞的連結不變（repo 已開啟 private vulnerability reporting）。
+  - `.github/pull_request_template.md`：維護開關檢查項原本指向 `docs/00_DECISION_LOG.md`，改指實作位置：`api/create-shopify-cart.ts` 與 `src/pages/admin/SiteSettings.tsx`。
+  - `.github/CODEOWNERS`：移除不存在的 `/SECURITY.md`。
+  - 新增 `tests/github-references.test.ts`，檢查三件事：
+    - 範本引用的 repo 內檔案都存在；
+    - CODEOWNERS 列的路徑都存在；
+    - 檢查器確實抓得到引用。
+- 已執行驗證（本機）：
+  - 新測試在修正前的版本上會報出 3 個失效引用，修正後通過。
+  - typecheck 通過；106 個測試檔共 1,038 項通過。
+- 未處理：公開的 8/22 備份分支 `codex/pre-force-main-backup-20260822` 和 main 在 `a9f2ebd` 之前的歷史仍含這些內部文件。是否處理由店主決定。
+
 ## CSP 移除不再使用的 cdn.jsdelivr.net（2026-12-13，店主說「好，開分支做」，分支 `claude/csp-drop-jsdelivr`）
 
 - 背景：PR #317 把 Remix Icon 改為自架子集後，網站原始碼（`src`、`api`、`index.html`）已沒有任何從 jsdelivr 載入的資源，CSP 的 `font-src`、`style-src` 仍允許它。
