@@ -48,8 +48,19 @@ export interface DocumentHead {
   image?: HeadImage;
   jsonLd?: JsonLd[];
   fallback?: PageFallback;
-  /** 本站圖片路徑（/images/...），預先載入；用於頁面的 LCP 圖，不等主程式載完才開始下載。 */
-  preloadImages?: string[];
+  /**
+   * 頁面的 LCP 圖，預先載入，不等主程式載完才開始下載。字串是單一網址（首頁 /images/...）；
+   * 有 srcset 的圖（商品頁主圖）要給同一組 srcset 與 sizes，瀏覽器才會用預載的那張。
+   */
+  preloadImages?: PreloadImage[];
+}
+
+export type PreloadImage = string | { href: string; srcset?: string; sizes?: string };
+
+function preloadImageTag(image: PreloadImage): string {
+  const { href, srcset, sizes } = typeof image === 'string' ? { href: image } : image;
+  const responsive = srcset ? ` imagesrcset="${escapeHtml(srcset)}"${sizes ? ` imagesizes="${escapeHtml(sizes)}"` : ''}` : '';
+  return `<link rel="preload" as="image" href="${escapeHtml(href)}"${responsive} data-route-preload />`;
 }
 
 const MANAGED_HEAD_TAGS = [
@@ -102,7 +113,7 @@ export function renderHeadTags(head: DocumentHead): string {
     meta('name', 'twitter:image', head.image?.url),
     // 不加 fetchpriority="high"：Vercel 走 HTTP/2 單一連線，高優先的圖會與主程式分頻寬，
     // 正式部署實測反而讓 LCP 變慢（圖要等程式渲染才顯示）。預設優先度仍會提早開始下載（2026-12-01）。
-    ...(head.preloadImages ?? []).map((src) => `<link rel="preload" as="image" href="${escapeHtml(src)}" data-route-preload />`),
+    ...(head.preloadImages ?? []).map(preloadImageTag),
     ...(head.jsonLd ?? []).map((item) => `<script type="application/ld+json" data-seo-jsonld>${scriptSafeJson(item)}</script>`),
   ].filter(Boolean).join('\n    ');
 }
@@ -492,8 +503,10 @@ export interface ListingProduct {
   name: string;
   productType?: string;
   tags: string[];
-  /** 以下只有 `details` 時才有（精選商品頁備援內容用） */
+  /** 以下只有 `details` 時才有（精選商品頁備援內容用）；availableForSale 在 `firstImage` 時也有 */
   availableForSale?: boolean;
+  /** 第一張商品圖（`firstImage` 時才有，與商品卡相同：列表頁預先載入第一張卡片圖用） */
+  image?: string;
   price?: number;
   description?: string;
 }
@@ -505,9 +518,13 @@ export interface ListingProduct {
 export async function fetchListingProducts(
   options: StorefrontOptions,
   first = 60,
-  { details = false }: { details?: boolean } = {},
+  { details = false, firstImage = false }: { details?: boolean; firstImage?: boolean } = {},
 ): Promise<ListingProduct[]> {
-  const extra = details ? ' availableForSale priceRange { minVariantPrice { amount } } description' : '';
+  const extra = [
+    details || firstImage ? ' availableForSale' : '',
+    details ? ' priceRange { minVariantPrice { amount } } description' : '',
+    firstImage ? ' images(first: 1) { nodes { url } }' : '',
+  ].join('');
   const data = await storefrontQuery(
     options,
     `query SeoListing($first: Int!) { products(first: $first, sortKey: BEST_SELLING) { nodes { id title handle vendor productType tags${extra} } } }`,
@@ -519,7 +536,17 @@ export async function fetchListingProducts(
     const name = text(node.title).trim();
     const tags = strings(node.tags);
     if (!numericId || !name || hasTestProductMarker([name, text(node.handle), text(node.vendor), ...tags])) return [];
-    if (!details) return [{ numericId, name, productType: text(node.productType), tags }];
+    const image = firstImage ? text(nodes(node.images)[0]?.url) : '';
+    const imageField = image.startsWith('https://') ? { image } : {};
+    if (!details) {
+      return [{
+        numericId,
+        name,
+        productType: text(node.productType),
+        tags,
+        ...(firstImage ? { availableForSale: node.availableForSale !== false, ...imageField } : {}),
+      }];
+    }
     const amount = Number(text(record(record(node.priceRange).minVariantPrice).amount));
     return [{
       numericId,
@@ -529,6 +556,7 @@ export async function fetchListingProducts(
       availableForSale: node.availableForSale !== false,
       ...(Number.isFinite(amount) && amount > 0 ? { price: amount } : {}),
       description: text(node.description).replace(/\s+/g, ' ').trim(),
+      ...imageField,
     }];
   });
 }

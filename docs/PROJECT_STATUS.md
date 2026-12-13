@@ -1,5 +1,16 @@
 # 項目狀態
 
+## 商品頁與全部商品頁先載入 LCP 圖（2026-12-13，店主說「好，開分支做」，分支 `claude/lcp-preload-product-images`）
+
+- 背景：同日 PageSpeed 手機實測（PR #314，已合併）首頁 LCP 2.6 秒，`/products` 9.0 秒、商品頁 10.1 秒；後兩頁的 LCP 是 Shopify 商品圖，網址要等主程式載完、再向 Shopify 查到商品後才知道。
+- 程式碼設定：
+  - `middleware.ts`：商品頁在第一份 HTML 加主圖的 `<link rel="preload" as="image">`，帶與頁面相同的 `imagesrcset`／`imagesizes`（相簿第一張，600／900／1200 寬）；沒有篩選的 `/products`（只帶 utm、fbclid 等廣告參數也算）預先載入第一排兩張商品卡圖（Shopify 暢銷排序、排除內部驗收商品、有貨在前，與頁面相同；手機一排兩張一樣大，PageSpeed 量到的 LCP 是第二張）。有分類、搜尋、標籤等參數時不預載。沿用首頁做法，不加 `fetchpriority="high"`。
+  - `api/_lib/document-head.ts`：`preloadImages` 支援 srcset 與 sizes；列表查詢可另取可售狀態與第一張圖（`/products` 只查一次 Shopify，沒有多一次請求）。
+  - `src/lib/shopifyImage.ts`：商品頁主圖的 srcset／sizes 與商品卡圖寬度改為共用常數，`src/pages/product/page.tsx` 與 `src/components/feature/ProductCard.tsx` 改用，避免預載與實際圖片不同而重下。
+  - 測試：`tests/middleware.test.ts` 新增 4 項。
+- 已執行驗證（本機）：typecheck、104 個測試檔 1,031 項、build、verify:content（218）通過；hooks lint 0 錯誤。用正式 Shopify 資料執行 `documentHeadFor`：商品頁預載 `unit-24.jpg` 三種寬度，與本機頁面主圖的 srcset、sizes 完全相同（手機寬 375 實際下載 900 寬）；`/products` 預載的第一排兩張與本機手機列表前兩張卡片相同；`/products?category=私密保養` 不預載；首頁照舊。
+- 尚未確認：本機 Vite 不跑 middleware，預覽／正式部署的 HTML 尚未確認；合併後需用 PageSpeed 重量 `/products` 與商品頁 LCP。
+
 ## 正式站手機載入速度實測（2026-12-13，店主說「好，去量」）
 
 - 方法：PageSpeed Insights 網頁版、手機模式（模擬慢速 4G），正式站 `fa283db`，每頁量 1 次。PageSpeed 免費 API 當天額度已用完，改用網頁版。實驗室分數，非真實使用者數據（流量太小，沒有 Chrome 使用者數據）。

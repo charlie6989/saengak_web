@@ -5,12 +5,15 @@ import middleware, {
   canonicalRedirectPath,
   config,
   documentHeadFor,
+  firstListingCardImages,
   handleRequest,
+  productMainImage,
   RELATED_PRODUCT_LINKS,
   renderDocument,
 } from '../middleware';
 import { escapeHtml, injectHeadTags, injectPageFallback, toProductSeoRecord, type DocumentHead } from '../api/_lib/document-head';
 import { seoForLocation } from '../src/lib/seo';
+import { PRODUCT_CARD_IMAGE_WIDTH, PRODUCT_MAIN_IMAGE_SIZES, productMainImageSrc, productMainImageSrcSet } from '../src/lib/shopifyImage';
 import { buildProductJsonLd } from '../src/lib/structuredData';
 import { formatShopifyProduct } from '../src/lib/shopify';
 import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../src/domain/shipping';
@@ -309,6 +312,66 @@ describe('server-rendered documents', () => {
       const { html } = await render(path);
       expect(html).not.toContain('data-route-preload');
     }
+  });
+
+  it('preloads the product main image with the same srcset and sizes the page uses (2026-12-13)', async () => {
+    const { html } = await render('/product/7819900551235', { product: productNode() });
+    const main = 'https://cdn.shopify.com/brief.jpg';
+    const srcset = productMainImageSrcSet(main);
+    expect(srcset).toBe(
+      'https://cdn.shopify.com/brief.jpg?width=600 600w, https://cdn.shopify.com/brief.jpg?width=900 900w, https://cdn.shopify.com/brief.jpg?width=1200 1200w',
+    );
+    const tag = `<link rel="preload" as="image" href="${productMainImageSrc(main)}" imagesrcset="${srcset}" imagesizes="${PRODUCT_MAIN_IMAGE_SIZES}" data-route-preload />`;
+    expect(html.split(tag)).toHaveLength(2);
+    expect(html.indexOf(tag)).toBeLessThan(html.indexOf('</head>'));
+    expect(html).not.toMatch(/data-route-preload[^>]*fetchpriority|fetchpriority[^>]*data-route-preload/);
+    // 頁面主圖用同一組 helper，預載與實際下載的網址相同
+    const page = readFileSync('src/pages/product/page.tsx', 'utf8');
+    expect(page).toContain('src={productMainImageSrc(activeImage)}');
+    expect(page).toContain('srcSet={productMainImageSrcSet(activeImage)}');
+    expect(page).toContain('sizes={PRODUCT_MAIN_IMAGE_SIZES}');
+  });
+
+  it('uses the first gallery image (the page shows images[0]) and skips the preload without images', () => {
+    expect(productMainImage({ image: 'https://cdn.shopify.com/a.jpg', featuredImage: { url: 'https://cdn.shopify.com/b.jpg' } })).toMatchObject({
+      href: 'https://cdn.shopify.com/a.jpg?width=1200',
+    });
+    expect(productMainImage({ featuredImage: { url: 'https://cdn.shopify.com/b.jpg' } })).toMatchObject({ href: 'https://cdn.shopify.com/b.jpg?width=1200' });
+    expect(productMainImage({})).toBeUndefined();
+  });
+
+  it('preloads the first row of in-stock card images on the unfiltered /products only (2026-12-13)', async () => {
+    const listing = {
+      nodes: [
+        { id: 'gid://shopify/Product/1', title: '售完商品', handle: 'sold', vendor: 'LUCISSI', productType: '', tags: [], availableForSale: false, images: { nodes: [{ url: 'https://cdn.shopify.com/sold.jpg' }] } },
+        { id: 'gid://shopify/Product/2', title: '暢銷有貨', handle: 'best', vendor: 'LUCISSI', productType: '', tags: [], availableForSale: true, images: { nodes: [{ url: 'https://cdn.shopify.com/best.jpg' }] } },
+        { id: 'gid://shopify/Product/3', title: '第二名', handle: 'second', vendor: 'LUCISSI', productType: '', tags: [], availableForSale: true, images: { nodes: [{ url: 'https://cdn.shopify.com/second.jpg' }] } },
+      ],
+    };
+    const tag = `<link rel="preload" as="image" href="https://cdn.shopify.com/best.jpg?width=${PRODUCT_CARD_IMAGE_WIDTH}" data-route-preload />`;
+    const second = `<link rel="preload" as="image" href="https://cdn.shopify.com/second.jpg?width=${PRODUCT_CARD_IMAGE_WIDTH}" data-route-preload />`;
+    const plain = await render('/products', { listing });
+    expect(plain.html.split(tag)).toHaveLength(2);
+    expect(plain.html.split(second)).toHaveLength(2);
+    // 售完商品排在後面，不預載
+    expect(plain.html).not.toContain('sold.jpg');
+    expect(plain.html.match(/data-route-preload/g)).toHaveLength(2);
+    // 列表只查一次，且查了第一張圖與可售狀態
+    const listingQueries = plain.queries.filter((query) => query.name === 'SeoListing');
+    expect(listingQueries).toHaveLength(1);
+    expect((await render('/products?utm_source=line&fbclid=x', { listing })).html).toContain(tag);
+
+    for (const path of ['/products?category=私密保養', '/products?q=安全褲', '/products?tag=new', '/search?q=x']) {
+      expect((await render(path, { listing })).html).not.toContain('data-route-preload');
+    }
+    // 讀不到商品、或第一名沒有圖片時不預載
+    expect((await render('/products')).html).not.toContain('data-route-preload');
+    expect(firstListingCardImages([{ numericId: '9', name: 'x', tags: [], availableForSale: true }])).toEqual([]);
+  });
+
+  it('keeps the card image width shared with the product card', () => {
+    const card = readFileSync('src/components/feature/ProductCard.tsx', 'utf8');
+    expect(card).toContain('useState(shopifyImageUrl(product.image, PRODUCT_CARD_IMAGE_WIDTH))');
   });
 
   it('gives every user agent the same HTML; only link-preview bots go to the share function', async () => {

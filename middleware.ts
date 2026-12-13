@@ -11,6 +11,7 @@ import {
   type DocumentHead,
   type ListingProduct,
   type PageLink,
+  type PreloadImage,
   type ProductSeoRecord,
   type StorefrontOptions,
 } from './api/_lib/document-head.js';
@@ -26,6 +27,13 @@ import { CARE_PILLARS, belongsToCarePillar, findCarePillarByName } from './src/c
 import { publicArticleSet } from './src/content/curatedArticles.js';
 import { pickPillarArticles, pillarArticlesIntro } from './src/domain/pillarArticles.js';
 import { HOME_HERO_PRELOAD_IMAGE } from './src/content/homeHero.js';
+import {
+  PRODUCT_CARD_IMAGE_WIDTH,
+  PRODUCT_MAIN_IMAGE_SIZES,
+  productMainImageSrc,
+  productMainImageSrcSet,
+  shopifyImageUrl,
+} from './src/lib/shopifyImage.js';
 import {
   DEFAULT_SHARE_IMAGE,
   NOINDEX_ROBOTS,
@@ -158,8 +166,10 @@ async function productHead(base: RenderedHead, route: RouteSeo, url: URL, option
 
   const breadcrumbs = productBreadcrumbs(product);
   const jsonLd = buildProductJsonLd(product);
+  const mainImage = productMainImage(product);
   return {
     ...base,
+    ...(mainImage ? { preloadImages: [mainImage] } : {}),
     title: productPageTitle(product),
     description: productMetaDescription(product) || base.description,
     image: product.featuredImage ?? base.image,
@@ -173,6 +183,16 @@ async function productHead(base: RenderedHead, route: RouteSeo, url: URL, option
       links: relatedProductLinks(product, await listing),
     },
   };
+}
+
+/**
+ * 商品頁主圖（頁面相簿的第一張，與 src/pages/product/page.tsx 相同的 srcset 與 sizes）。
+ * 2026-12-13 PageSpeed 手機：商品頁 LCP 10.1 秒，主圖要等主程式載完、再向 Shopify 查到商品後才開始下載。
+ */
+export function productMainImage(product: Pick<ProductSeoRecord, 'image' | 'featuredImage'>): PreloadImage | undefined {
+  const url = product.image ?? product.featuredImage?.url;
+  if (!url) return undefined;
+  return { href: productMainImageSrc(url), srcset: productMainImageSrcSet(url), sizes: PRODUCT_MAIN_IMAGE_SIZES };
 }
 
 /** 商品頁爬蟲備援內容的站內連結上限（同分類商品） */
@@ -248,10 +268,33 @@ const SERVICE_LINKS: PageLink[] = [
 ];
 const serviceLinks = (currentPath: string): PageLink[] => SERVICE_LINKS.filter((item) => item.url !== currentPath);
 
-async function listingLinks(route: RouteSeo, options: StorefrontOptions): Promise<PageLink[]> {
-  const products = await fetchListingProducts(options).catch(() => []);
+async function listingLinks(route: RouteSeo, options: StorefrontOptions, listing?: Promise<ListingProduct[]>): Promise<PageLink[]> {
+  const products = await (listing ?? fetchListingProducts(options).catch(() => []));
   const pillar = findCarePillarByName(route.category);
   return products.filter((product) => !pillar || belongsToCarePillar(product, pillar.id)).map(productLink);
+}
+
+/** 不影響列表內容的網址參數（廣告與內部流量標記）；有其他參數（分類、搜尋、標籤…）時列表第一張不一定相同。 */
+const NEUTRAL_LISTING_PARAM = /^(utm_[a-z_]+|fbclid|gclid|ttclid|ga_internal)$/i;
+
+/** 沒有篩選的 /products：頁面依暢銷排序、有貨在前，第一張卡片可以在伺服器端算出來。 */
+export function isPlainProductListing(route: RouteSeo, url: URL): boolean {
+  if (url.pathname.replace(/\/+$/, '') !== '/products' || route.category) return false;
+  return [...url.searchParams.keys()].every((key) => NEUTRAL_LISTING_PARAM.test(key));
+}
+
+/** 手機列表一排兩張卡片，兩張一樣大，哪張先畫完就是 LCP（PageSpeed 量到的是第二張），所以第一排都預載。 */
+export const LISTING_PRELOAD_CARDS = 2;
+
+/**
+ * 列表頁第一排商品卡的圖（2026-12-13 PageSpeed 手機：/products 的 LCP 是第一排的卡片圖，9.0 秒，
+ * 圖片網址要等主程式載完、再向 Shopify 查到商品後才知道）。與頁面同樣的順序：Shopify 暢銷排序、排除內部驗收商品、
+ * 有貨在前（src/pages/search/page.tsx；商品沒有評論數，「最受歡迎」排序不改變順序）。
+ */
+export function firstListingCardImages(products: ListingProduct[]): string[] {
+  return sortAvailableFirst(products)
+    .slice(0, LISTING_PRELOAD_CARDS)
+    .flatMap((product) => (product.image ? [shopifyImageUrl(product.image, PRODUCT_CARD_IMAGE_WIDTH)] : []));
 }
 
 /**
@@ -318,10 +361,14 @@ export async function documentHeadFor(url: URL, fetchImpl: typeof fetch = fetch)
         },
       };
     case 'products': {
-      const links = listingLinks(route, options);
+      const plain = isPlainProductListing(route, url);
+      const listing = fetchListingProducts(options, 60, { firstImage: plain }).catch((): ListingProduct[] => []);
+      const links = listingLinks(route, options, listing);
       const [productLinks, content] = await Promise.all([links, pillarArticleBlocks(route, options, links)]);
+      const cardImages = plain ? firstListingCardImages(await listing) : [];
       return {
         ...base,
+        ...(cardImages.length ? { preloadImages: cardImages } : {}),
         jsonLd: listingJsonLd(route, base, pageCrumbs, productLinks),
         fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, content, links: productLinks },
       };

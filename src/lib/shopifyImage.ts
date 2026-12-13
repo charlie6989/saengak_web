@@ -18,3 +18,22 @@ export function shopifyImageUrl(url: string | undefined | null, width: number): 
   parsed.searchParams.set('width', String(Math.round(width)));
   return parsed.toString();
 }
+
+/**
+ * 商品頁主圖的尺寸（src/pages/product/page.tsx）。middleware.ts 在商品頁 HTML 預先載入同一組 srcset，
+ * 兩邊必須一致，瀏覽器才會用預載的那張，不會重下一次（2026-12-13）。
+ */
+export const PRODUCT_MAIN_IMAGE_WIDTHS = [600, 900, 1200] as const;
+export const PRODUCT_MAIN_IMAGE_SIZES = '(min-width: 1024px) 50vw, 100vw';
+
+export function productMainImageSrc(url: string | undefined | null): string {
+  return shopifyImageUrl(url, 1200);
+}
+
+export function productMainImageSrcSet(url: string | undefined | null): string {
+  if (!url) return '';
+  return PRODUCT_MAIN_IMAGE_WIDTHS.map((width) => `${shopifyImageUrl(url, width)} ${width}w`).join(', ');
+}
+
+/** 商品卡圖片寬度（src/components/feature/ProductCard.tsx）；middleware.ts 預先載入列表第一張卡片圖時用同一個寬度。 */
+export const PRODUCT_CARD_IMAGE_WIDTH = 600;

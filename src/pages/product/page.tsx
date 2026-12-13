@@ -22,7 +22,12 @@ import { captureExceptionSafe } from '../../lib/sentry';
 import { formatTwd, pickInitialVariant } from '../../domain/algorithms';
 import { applyProductSeo } from '../../lib/productMeta';
 import { isNonSaengakOwnBrandProduct, resolveDisplayVendor } from '../../lib/brandOwnership';
-import { shopifyImageUrl } from '../../lib/shopifyImage';
+import {
+  PRODUCT_MAIN_IMAGE_SIZES,
+  productMainImageSrc,
+  productMainImageSrcSet,
+  shopifyImageUrl,
+} from '../../lib/shopifyImage';
 import { fetchShippingSettings } from '../../lib/promotions';
 import { fetchStorePickupSettings, type StorePickupSettings } from '../../lib/pickupPoints';
 import { computeFreeShippingGap, DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../../domain/shipping';
@@ -1254,9 +1259,9 @@ export default function ProductPage() {
                 >
                   {/* 商品主圖幾乎都是 1:1，先保留正方形空間，避免圖片載入後把下方內容往下推（CLS） */}
                   <img
-                    src={shopifyImageUrl(activeImage, 1200)}
-                    srcSet={[600, 900, 1200].map((w) => `${shopifyImageUrl(activeImage, w)} ${w}w`).join(', ')}
-                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    src={productMainImageSrc(activeImage)}
+                    srcSet={productMainImageSrcSet(activeImage)}
+                    sizes={PRODUCT_MAIN_IMAGE_SIZES}
                     width={1200}
                     height={1200}
                     fetchPriority="high"

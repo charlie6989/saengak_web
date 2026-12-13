@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { resolveDisplayVendor } from '../../lib/brandOwnership';
 import { isProductSoldOut } from '../../domain/algorithms';
 import { compareAtPriceLabel, isBundleProduct } from '../../domain/solutionSection';
-import { shopifyImageUrl } from '../../lib/shopifyImage';
+import { PRODUCT_CARD_IMAGE_WIDTH, shopifyImageUrl } from '../../lib/shopifyImage';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { cardDescription } from '../../domain/productCardText';
 
@@ -66,8 +66,8 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
   const { isFavorite, toggleFavorite } = useFavorites();
   const isWishlisted = isFavorite(product.id);
   // 圖片載入失敗時不再換成圖庫照片，改為隱藏圖片、只留底色
-  const [imageSrc, setImageSrc] = useState(shopifyImageUrl(product.image, 600));
-  const [hoverSrc, setHoverSrc] = useState(shopifyImageUrl(product.hoverImage || product.image, 600));
+  const [imageSrc, setImageSrc] = useState(shopifyImageUrl(product.image, PRODUCT_CARD_IMAGE_WIDTH));
+  const [hoverSrc, setHoverSrc] = useState(shopifyImageUrl(product.hoverImage || product.image, PRODUCT_CARD_IMAGE_WIDTH));
   // 第二張圖只在滑鼠移入或鍵盤聚焦後才載入，避免列表一次下載兩倍圖片、搶走首屏圖片的頻寬（2026-12-01）；
   // 第二張圖載好之前主圖不淡出，不會閃成空白
   const [hoverRequested, setHoverRequested] = useState(false);
