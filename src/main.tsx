@@ -5,6 +5,7 @@ import { sanitizeBreadcrumb, sanitizeEvent } from './lib/sentry'
 import { reloadForStaleChunk } from './lib/staleChunk'
 import { startProductListPrefetch } from './lib/productListPrefetch'
 import { loadWebFonts } from './lib/webFonts'
+import './styles/remixicon.css'
 import './index.css'
 
 const sentryDsn = import.meta.env.VITE_PUBLIC_SENTRY_DSN

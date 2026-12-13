@@ -1,5 +1,17 @@
 # 項目狀態
 
+## Remix Icon 圖示字型改自架子集（2026-12-13，店主說「好，開分支做字型自架」，分支 `claude/self-host-remixicon`）
+
+- 背景：PageSpeed 手機（PR #314）把 `cdn.jsdelivr.net` 的 `remixicon.css` 列為擋住畫面的資源（預估省 920 毫秒），整套字型 162 KiB；網站只用到 106 個圖示。
+- 程式碼設定：
+  - `index.html` 移除 jsdelivr 的 remixicon 樣式表與 preconnect；`src/main.tsx` 改為匯入 `src/styles/remixicon.css`，跟主樣式表打包成同一個 CSS。
+  - `src/assets/fonts/remixicon-subset.woff2`（7.5 KB，建置後檔名帶雜湊、可長期快取）只含用到的 106 個圖示；`font-display: block`，與原本相同不會先閃出方框。
+  - `scripts/build-icon-font.mjs`（`npm run build:icons`）掃描 `src` 與 `index.html` 的 `ri-` 名稱（包含 `ri-${…}-line` 這類用變數組出的名稱），從 devDependency `remixicon@4.3.0`（與原 CDN 同版本）產生子集與 CSS；需要本機 Python fontTools 與 brotli。
+  - `tests/icon-font.test.ts`：原始碼用到的圖示都要在子集裡（新增圖示忘了重跑會失敗）、子集不多放、字碼與套件一致、殼層不再連 jsdelivr。
+  - CSP 的 `cdn.jsdelivr.net` 暫時保留（`scripts/production-surface-lib.mjs` 的必要清單仍列它）；目前已沒有用途，之後可一起移除。
+- 已執行驗證（本機）：typecheck、105 個測試檔 1,034 項、build、verify:content 通過；fontTools 確認子集字型 106 個字碼與 CSS 完全對應。本機手機寬 375 檢查 `/products`、商品頁、`/faq`、`/promotion` 共 122 個圖示都有字形、remixicon 字型狀態 loaded、沒有向 jsdelivr 發出請求。
+- 尚未確認：預覽與正式部署；合併後需用 PageSpeed 重量手機 LCP。
+
 ## 商品頁與全部商品頁先載入 LCP 圖（2026-12-13，店主說「好，開分支做」，分支 `claude/lcp-preload-product-images`）
 
 - 背景：同日 PageSpeed 手機實測（PR #314，已合併）首頁 LCP 2.6 秒，`/products` 9.0 秒、商品頁 10.1 秒；後兩頁的 LCP 是 Shopify 商品圖，網址要等主程式載完、再向 Shopify 查到商品後才知道。
