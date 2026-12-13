@@ -20,7 +20,22 @@
     - 主控台沒有錯誤。
     - LCP 預覽 0.61 秒、正式站 0.94 秒（桌機未節流，只供參考）。
   - 回應時間：預覽與正式站 TTFB 都在 0.4–1.2 秒之間浮動，沒有看到明顯變慢。
-- 未確認：PageSpeed 手機的實際改善要合併後在正式站量。
+- 合併與部署：PR #323 於 2026-12-14 合併（merge commit `254601f`），Vercel 正式部署成功。
+  - 正式站 `/products`、分類頁、帶 `utm_source` 的 `/products` 都內嵌 27 項，傳輸量約 17 KB。
+  - 首頁沒有內嵌；未篩選的 `/products` 仍預載 2 張首排卡片圖。
+- 正式站重量（2026-12-14，pagespeed.web.dev 手機，2 次；API 免費額度用完）：
+
+  | 次 | 網址 | 分數 | FCP | LCP | 實際追蹤的 LCP 渲染延遲 |
+  | --- | --- | --- | --- | --- | --- |
+  | 前（PR #318） | `/products` | 76 | — | 7.3 秒 | 約 1 秒 |
+  | 1 | `/products` | 76 | 1.1 秒 | 7.1 秒 | 1,060 毫秒 |
+  | 2 | `/products?utm_source=psi2` | 77 | 1.1 秒 | 6.7 秒 | 360 毫秒 |
+
+  - 關鍵路徑上已沒有 Shopify 列表請求。LCP 改善有限，因為模擬節流的瓶頸在頻寬：
+    - 頁面載入 18 個 Google 中文字型檔，約 1,165 KiB（`src/lib/webFonts.ts`：Noto Sans TC 300–900、Noto Serif TC、Cormorant Garamond）；
+    - 兩個各約 160 KiB 的主程式分塊；
+    - 全頁共 2,278 KiB。
+  - 下一步可評估的是字型載入方式。
 
 ## 後台移除寫死的管理員 email（2026-12-14，店主說「好，開分支做」，分支 `claude/remove-hardcoded-admin-emails`）
 
@@ -44,6 +59,7 @@
   - 全站 `role = admin` 的帳號共 3 個，正好是這 3 個。
   - 結論：合併後後台名冊分類不變。
 - 未確認：後台畫面需要管理員登入，未在瀏覽器實測。
+- 合併與部署：PR #322 於 2026-12-14 合併（merge commit `e3116c2`），Vercel 正式部署成功。正式站後台分塊 `AdminMembers-BG2Jjr8y.js`、`AdminStaff-BS0HazsS.js` 已沒有個人信箱與 `KNOWN_ADMINS`。
 
 ## GitHub 範本與 CODEOWNERS 失效引用修正（2026-12-14，店主說「先修失效連結」，分支 `claude/fix-github-dead-links`）
 
@@ -59,6 +75,7 @@
 - 已執行驗證（本機）：
   - 新測試在修正前的版本上會報出 3 個失效引用，修正後通過。
   - typecheck 通過；106 個測試檔共 1,038 項通過。
+- 合併與部署：PR #321 於 2026-12-14 合併（merge commit `1e7125e`），Vercel 部署成功；GitHub 上開 issue 頁的連結已可正常開啟（HTTP 200）。
 - 未處理：公開的 8/22 備份分支 `codex/pre-force-main-backup-20260822` 和 main 在 `a9f2ebd` 之前的歷史仍含這些內部文件。是否處理由店主決定。
 
 ## CSP 移除不再使用的 cdn.jsdelivr.net（2026-12-13，店主說「好，開分支做」，分支 `claude/csp-drop-jsdelivr`）
