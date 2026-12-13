@@ -10,7 +10,10 @@
   - `src/lib/funnelEvents.ts`：新增 `nav_click` 事件（GA4 與 PostHog），只帶 `nav_target`（menu／search／cart／account）、`nav_device`（mobile／desktop）與 `page_path`；手機三個按鈕與桌機搜尋、會員、購物車按鈕都會送。
   - 測試：新增 `tests/mobile-header-nav.test.tsx`（7 項）。
 - 已執行驗證（本機）：typecheck、104 個測試檔 1,026 項、build、verify:content（218）通過；hooks lint 0 錯誤。手機寬度 375：首頁與 `/products` 頂部列有選單、Logo、搜尋、購物車，畫面底部沒有固定元素，頁尾最後的法律連結不被遮住；選單從頂部列下方展開、可關閉；商品頁頂部有選單與搜尋，捲過購買按鈕後底部購買列出現，搜尋可開啟。桌機 1280：手機頂部列隱藏，桌機導覽不變。
-- 尚未確認：GitHub CI、PR 合併、正式站部署與手機實機畫面；`nav_click` 在正式站的實際送出（本機不送分析）。
+- Codex 審查：指出商品頁捲過購買按鈕後打開選單，底部購買列（z-50）會蓋住選單最下面的會員操作。已修正（`c72abc0`）：選單改為 z-[55]，開搜尋或購物車前先收起選單；本機 375×600 確認最底下是選單，並加 1 項測試（共 1,027 項）。
+- 合併與部署：PR #313 於 2026-12-11 合併（`e52f489`），GitHub 檢查（Validate repository、Vercel）通過，Vercel 正式部署成功。
+- 正式站確認（2026-12-11，Chrome 電腦寬度 1392）：正式站載入的程式含 `mobile-header`、`mobile-menu-button`、`z-[55]`、`nav_click`，舊的底部漸層列與 `slideUp` 動畫已不在程式中；電腦寬度下手機頂部列隱藏，桌機導覽照常。
+- 尚未確認：正式站手機寬度實際畫面（Chrome 視窗無法縮到手機寬，手機版只在本機看過，建議店主用手機看首頁與商品頁）；`nav_click` 在正式站的實際送出（沒有在正式站點按，避免內部點擊進數據，留到 12/16 前後數據復盤時看）。
 
 ## 全站 UX 第 3 波首頁重整、商品卡片統一、篩選優化與效能瘦身（2026-12-09，店主選擇「方案 B」；2026-12-11 店主同意移到最新 main，分支 `claude/wave3-home-search`）
 
