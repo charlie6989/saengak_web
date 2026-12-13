@@ -10,7 +10,17 @@
   - `tests/icon-font.test.ts`：原始碼用到的圖示都要在子集裡（新增圖示忘了重跑會失敗）、子集不多放、字碼與套件一致、殼層不再連 jsdelivr。
   - CSP 的 `cdn.jsdelivr.net` 暫時保留（`scripts/production-surface-lib.mjs` 的必要清單仍列它）；目前已沒有用途，之後可一起移除。
 - 已執行驗證（本機）：typecheck、105 個測試檔 1,034 項、build、verify:content 通過；fontTools 確認子集字型 106 個字碼與 CSS 完全對應。本機手機寬 375 檢查 `/products`、商品頁、`/faq`、`/promotion` 共 122 個圖示都有字形、remixicon 字型狀態 loaded、沒有向 jsdelivr 發出請求。
-- 尚未確認：預覽與正式部署；合併後需用 PageSpeed 重量手機 LCP。
+- 合併與部署：PR #317 於 2026-12-13 合併（merge commit `f63031a`），Vercel 正式部署成功。預覽與正式站 HTML 都已沒有 jsdelivr 樣式表與 preconnect；正式站 CSS 改從 `/assets/remixicon-subset-5EMmtFVd.woff2` 載入（`font/woff2`、`max-age=31536000, immutable`）。
+- 正式站重量（2026-12-13，pagespeed.web.dev 手機，各 1 次；API 免費額度當天用完）：
+
+  | 頁面 | 分數 | FCP | LCP | 擋住畫面的資源 |
+  | --- | --- | --- | --- | --- |
+  | 首頁 | 96 → 100 | 1.7 → 0.9 秒 | 2.6 → 1.7 秒 | 只剩自家 CSS（22.6 KiB，預估 160 毫秒） |
+  | `/products` | 75 → 76 | 1.7 → 0.9 秒 | 7.5 → 7.3 秒 | 只剩自家 CSS（預估 140 毫秒） |
+  | 商品頁 7828435107907 | 74 → 75 | 1.7 → 0.9 秒 | 9.2 → 8.7 秒 | 只剩自家 CSS（預估 140 毫秒） |
+
+  （「前」為同日 PR #315 合併後的數字；首頁為 PR #314 的量測。）
+  - 判讀：三頁第一次畫面都快了約 0.8 秒；首頁 LCP 是本機圖片，跟著變快到 1.7 秒。`/products` 與商品頁的 LCP 仍卡在主程式載完、向 Shopify 查到商品後才畫出商品圖，要再降需讓 middleware 把首屏商品資料直接放進 HTML，或減少主程式在那之前要做的事。
 
 ## 商品頁與全部商品頁先載入 LCP 圖（2026-12-13，店主說「好，開分支做」，分支 `claude/lcp-preload-product-images`）
 
