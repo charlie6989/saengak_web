@@ -9,7 +9,16 @@
   - `src/lib/shopifyImage.ts`：商品頁主圖的 srcset／sizes 與商品卡圖寬度改為共用常數，`src/pages/product/page.tsx` 與 `src/components/feature/ProductCard.tsx` 改用，避免預載與實際圖片不同而重下。
   - 測試：`tests/middleware.test.ts` 新增 4 項。
 - 已執行驗證（本機）：typecheck、104 個測試檔 1,031 項、build、verify:content（218）通過；hooks lint 0 錯誤。用正式 Shopify 資料執行 `documentHeadFor`：商品頁預載 `unit-24.jpg` 三種寬度，與本機頁面主圖的 srcset、sizes 完全相同（手機寬 375 實際下載 900 寬）；`/products` 預載的第一排兩張與本機手機列表前兩張卡片相同；`/products?category=私密保養` 不預載；首頁照舊。
-- 尚未確認：本機 Vite 不跑 middleware，預覽／正式部署的 HTML 尚未確認；合併後需用 PageSpeed 重量 `/products` 與商品頁 LCP。
+- 合併與部署：PR #315 於 2026-12-13 合併（merge commit `3179182`），Vercel 正式部署成功；正式站 HTML 已有預載標籤（商品頁 `unit-24.jpg` 主圖；`/products` 為 MEDION 凝膠、Saengak 濕巾兩張卡片圖）。預覽部署 HTML 合併前也確認過相同內容。
+- 正式站重量（2026-12-13，pagespeed.web.dev 手機，各 1 次；API 免費額度當天用完）：
+
+  | 頁面 | 分數（前→後） | LCP（前→後） | FCP | TBT | CLS |
+  | --- | --- | --- | --- | --- | --- |
+  | `/products` | 74 → 75 | 9.0 → 7.5 秒 | 1.7 秒 | 30 毫秒 | 0 |
+  | 商品頁 7828435107907 | 74 → 74 | 10.1 → 9.2 秒 | 1.7 秒 | 10 毫秒 | 0 |
+
+  - LCP 細分（實際載入）：兩頁的圖片「資源載入延遲」已降到 160–200 毫秒、下載 10–20 毫秒，圖片很早就到了；剩下主要是「元素渲染延遲」約 1 秒，也就是要等主程式載完、向 Shopify 查到商品後才把 `<img>` 畫出來。模擬的慢速手機把這段放大成 7–9 秒。
+  - 判讀：預載有效但只解決「圖片晚開始下載」；要再降 LCP，下一步是縮短主程式與 Shopify 查詢前的阻擋（例如 PR #314 建議的 remixicon 圖示字型改自架、整理 preconnect），或讓 middleware 直接把首屏商品資料放進 HTML。單次量測會有起伏，應多量幾次或看 Search Console 的實際使用者資料。
 
 ## 正式站手機載入速度實測（2026-12-13，店主說「好，去量」）
 
