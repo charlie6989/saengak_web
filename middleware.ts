@@ -3,6 +3,7 @@ import { SHOPIFY_ADMIN_API_VERSION, SHOPIFY_API_VERSION, SHOPIFY_STOREFRONT_PUBL
 import { adminArticleSourceFromEnv, createArticleUpdatedAtCache } from './api/_lib/article-updates.js';
 import {
   fetchListingProducts,
+  fetchProductListEdges,
   fetchProductSeo,
   fetchPublicArticles,
   injectHeadTags,
@@ -363,12 +364,15 @@ export async function documentHeadFor(url: URL, fetchImpl: typeof fetch = fetch)
     case 'products': {
       const plain = isPlainProductListing(route, url);
       const listing = fetchListingProducts(options, 60, { firstImage: plain }).catch((): ListingProduct[] => []);
+      // 頁面不論分類、標籤或搜尋，都先載入同一份商品列表再在前端篩選，所以每個 /products 都內嵌（2026-12-14）
+      const productList = fetchProductListEdges(options).catch((): null => null);
       const links = listingLinks(route, options, listing);
-      const [productLinks, content] = await Promise.all([links, pillarArticleBlocks(route, options, links)]);
+      const [productLinks, content, productListEdges] = await Promise.all([links, pillarArticleBlocks(route, options, links), productList]);
       const cardImages = plain ? firstListingCardImages(await listing) : [];
       return {
         ...base,
         ...(cardImages.length ? { preloadImages: cardImages } : {}),
+        ...(productListEdges ? { productListEdges } : {}),
         jsonLd: listingJsonLd(route, base, pageCrumbs, productLinks),
         fallback: { heading: route.heading, summary: route.description, breadcrumbs: pageCrumbs, content, links: productLinks },
       };

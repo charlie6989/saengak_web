@@ -5,6 +5,7 @@ import type { ArticleSeoSource, Crumb, JsonLd, ProductSeoSource } from '../../sr
 import { resolveDisplayVendor } from '../../src/lib/brandOwnership.js';
 import { careInstructionsTitle, productSpecSection, type SpecProduct } from '../../src/domain/productSpecs.js';
 import { productFallbackBlocks, type FallbackBlock, type ProductDetails } from './crawler-content.js';
+import { LIST_PRODUCT_FRAGMENT, PRODUCT_LIST_DATA_ID, PRODUCT_LIST_VARIABLES, productsQuery } from '../../src/lib/productListQuery.js';
 
 /**
  * 伺服器產生的 document head（middleware.ts 使用）。單頁應用的第一份 HTML 原本每頁都一樣；
@@ -53,6 +54,11 @@ export interface DocumentHead {
    * 有 srcset 的圖（商品頁主圖）要給同一組 srcset 與 sizes，瀏覽器才會用預載的那張。
    */
   preloadImages?: PreloadImage[];
+  /**
+   * /products 的商品列表資料（Storefront products.edges 原樣，查詢與前端相同，見 src/lib/productListQuery.ts）。
+   * 前端讀到就直接顯示，不必等主程式載完再向 Shopify 抓（2026-12-14）。
+   */
+  productListEdges?: unknown[];
 }
 
 export type PreloadImage = string | { href: string; srcset?: string; sizes?: string };
@@ -70,6 +76,7 @@ const MANAGED_HEAD_TAGS = [
   /<link\s+rel="canonical"[^>]*>\s*/gi,
   /<script\s+type="application\/ld\+json"\s+data-seo-jsonld[^>]*>[\s\S]*?<\/script>\s*/gi,
   /<link\s+rel="preload"\s+as="image"[^>]*data-route-preload[^>]*>\s*/gi,
+  new RegExp(`<script\\s+type="application/json"\\s+id="${PRODUCT_LIST_DATA_ID}"[^>]*>[\\s\\S]*?</script>\\s*`, 'gi'),
 ];
 
 export function escapeHtml(value: string): string {
@@ -115,6 +122,7 @@ export function renderHeadTags(head: DocumentHead): string {
     // 正式部署實測反而讓 LCP 變慢（圖要等程式渲染才顯示）。預設優先度仍會提早開始下載（2026-12-01）。
     ...(head.preloadImages ?? []).map(preloadImageTag),
     ...(head.jsonLd ?? []).map((item) => `<script type="application/ld+json" data-seo-jsonld>${scriptSafeJson(item)}</script>`),
+    head.productListEdges ? `<script type="application/json" id="${PRODUCT_LIST_DATA_ID}">${scriptSafeJson(head.productListEdges)}</script>` : '',
   ].filter(Boolean).join('\n    ');
 }
 
@@ -515,6 +523,19 @@ export interface ListingProduct {
  * 列表頁與首頁備援內容的商品連結：一次輕量查詢（只取名稱與分類欄位），排除內部驗收商品。
  * `details`：另取可售狀態、最低價與說明（取全文，由 cardDescription 取商品卡同樣的第一句）（精選商品頁，2026-12-10 加入）。
  */
+/**
+ * /products 要內嵌的商品列表：與前端 loadProductList 同一個查詢與變數，回傳 products.edges 原樣，
+ * 由前端用同一個轉換函式處理（src/lib/productListPrefetch.ts）。格式不對時丟出錯誤，呼叫端不內嵌。
+ */
+export async function fetchProductListEdges(options: StorefrontOptions): Promise<unknown[]> {
+  const data = await storefrontQuery(options, productsQuery(LIST_PRODUCT_FRAGMENT), { ...PRODUCT_LIST_VARIABLES });
+  const edges = record(data.products).edges;
+  if (!Array.isArray(edges) || !edges.every((edge) => record(edge).node && typeof record(edge).node === 'object')) {
+    throw new Error('Storefront product list has an unexpected shape.');
+  }
+  return edges;
+}
+
 export async function fetchListingProducts(
   options: StorefrontOptions,
   first = 60,

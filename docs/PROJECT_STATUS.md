@@ -1,5 +1,27 @@
 # 項目狀態
 
+## /products 由伺服器內嵌首屏商品列表（2026-12-14，店主說「好，開分支做」，分支 `claude/products-inline-first-screen`）
+
+- 背景：PageSpeed 手機 `/products` LCP 7.3 秒（PR #318）。主程式載完後，前端還要再向 Shopify 抓一次商品列表才能畫出卡片。middleware 原本就會為 SEO 與預載首圖查一次 Shopify。
+- 程式碼設定：
+  - 列表查詢（欄位、`first: 100`、暢銷排序）拆到 `src/lib/productListQuery.ts`，前端 `getShopifyProducts` 與 middleware 共用同一份。
+  - `middleware.ts` 的 `/products`（含分類、標籤、搜尋參數，頁面都是先載入同一份列表再在前端篩選）多查一次同樣的列表，把 Storefront `products.edges` 原樣放進 `<script type="application/json" id="product-list-data">`。這次查詢與原本的查詢同時進行；失敗或格式不對就不放。
+  - `src/lib/productListPrefetch.ts`：進站時先讀內嵌資料，用與網路請求相同的 `productsFromEdges` 轉換；讀一次就移除。讀不到、JSON 壞掉或格式不對時，照舊向 Shopify 抓。站內換頁回到列表頁仍重新抓。
+  - JSON 用既有的 `scriptSafeJson` 跳脫 `<`、`>`、`&`，不會跳出 script 元素。`application/json` 不會執行，不受 CSP 影響。
+- 大小：目前 27 件商品，內嵌資料約 88 KB 未壓縮。預覽站 `/products` 傳輸量約 17 KB（壓縮後）。
+- 已執行驗證：
+  - 本機：typecheck 通過；107 個測試檔共 1,048 項通過；build、verify:content 通過。
+  - 新增的 middleware 測試：查詢與變數和前端相同、前端讀回的商品與網路請求相同、Shopify 失敗或格式不對時不內嵌、商品名稱含 `</script>` 時無法跳出。
+  - 新增的預抓測試：有內嵌資料時不發請求、壞掉時改抓、其他頁面不讀。
+  - 預覽部署（2026-12-14，店主 Chrome 桌機，未節流，各 1 次）：
+    - `/products` 與分類頁 HTML 都內嵌 27 項；首頁沒有。
+    - 預覽 `/products` 載入後完全沒有向 Shopify 抓列表；正式站同頁在約 0.4 秒時發出一次列表請求。
+    - 前 4 張卡片與正式站相同；分類頁正確篩出 9 項，唯一的 Shopify 請求是分類頁的相關文章。
+    - 主控台沒有錯誤。
+    - LCP 預覽 0.61 秒、正式站 0.94 秒（桌機未節流，只供參考）。
+  - 回應時間：預覽與正式站 TTFB 都在 0.4–1.2 秒之間浮動，沒有看到明顯變慢。
+- 未確認：PageSpeed 手機的實際改善要合併後在正式站量。
+
 ## 後台移除寫死的管理員 email（2026-12-14，店主說「好，開分支做」，分支 `claude/remove-hardcoded-admin-emails`）
 
 - 背景：檢查公開 repo 內部文件時發現：

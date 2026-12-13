@@ -15,7 +15,9 @@ import { escapeHtml, injectHeadTags, injectPageFallback, toProductSeoRecord, typ
 import { seoForLocation } from '../src/lib/seo';
 import { PRODUCT_CARD_IMAGE_WIDTH, PRODUCT_MAIN_IMAGE_SIZES, productMainImageSrc, productMainImageSrcSet } from '../src/lib/shopifyImage';
 import { buildProductJsonLd } from '../src/lib/structuredData';
-import { formatShopifyProduct } from '../src/lib/shopify';
+import { formatShopifyProduct, productsFromEdges } from '../src/lib/shopify';
+import { LIST_PRODUCT_FRAGMENT, PRODUCT_LIST_DATA_ID, PRODUCT_LIST_VARIABLES, productsQuery } from '../src/lib/productListQuery';
+import { readInlineProductList } from '../src/lib/productListPrefetch';
 import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../src/domain/shipping';
 import { structuredDataShippingRate } from '../src/domain/structuredDataShipping';
 import { HOME_HERO_PRELOAD_IMAGE, heroImageSrc, homeHero } from '../src/content/homeHero';
@@ -53,11 +55,14 @@ interface FakeShopify {
   product?: Answer;
   articles?: Answer;
   listing?: Answer;
+  /** /products 內嵌用的列表查詢（GetProducts）回答的 products；沒給時回空列表。 */
+  productList?: Answer;
 }
 
 /** 假的 fetch：/index.html 回殼層，Storefront 依查詢名稱回答；記錄 Storefront 查詢。 */
 function fakeFetch(shopify: FakeShopify = {}, shell: { status?: number; contentType?: string } = {}) {
   const queries: Array<{ name: string; variables: Record<string, unknown> }> = [];
+  const queryText = new Map<string, string>();
   const shellRequests: Headers[] = [];
   const answer = (value: Answer | undefined, key: string) => {
     if (value instanceof Error) throw value;
@@ -80,12 +85,14 @@ function fakeFetch(shopify: FakeShopify = {}, shell: { status?: number; contentT
     const body = JSON.parse(String(init?.body)) as { query: string; variables: Record<string, unknown> };
     const name = body.query.match(/query (\w+)/)?.[1] ?? '';
     queries.push({ name, variables: body.variables });
+    queryText.set(name, body.query);
     if (name.startsWith('ProductSeo')) return answer(shopify.product, 'product');
     if (name === 'SeoArticles') return answer(shopify.articles, 'articles');
     if (name === 'SeoListing') return answer(shopify.listing, 'products');
+    if (name === 'GetProducts') return answer(shopify.productList ?? { edges: [] }, 'products');
     throw new Error(`unexpected query ${name}`);
   }) as typeof fetch;
-  return { impl, queries, shellRequests };
+  return { impl, queries, queryText, shellRequests };
 }
 
 const request = (path: string, init: RequestInit & { ua?: string } = {}) =>
@@ -367,6 +374,80 @@ describe('server-rendered documents', () => {
     // 讀不到商品、或第一名沒有圖片時不預載
     expect((await render('/products')).html).not.toContain('data-route-preload');
     expect(firstListingCardImages([{ numericId: '9', name: 'x', tags: [], availableForSale: true }])).toEqual([]);
+  });
+
+  describe('/products inline product list (2026-12-14)', () => {
+    const listNode = (id: number, title: string, overrides: Record<string, unknown> = {}) => ({
+      id: `gid://shopify/Product/${id}`,
+      title,
+      description: `${title}的說明`,
+      handle: `item-${id}`,
+      availableForSale: true,
+      productType: '舒適內搭',
+      vendor: 'LUCISSI',
+      tags: [],
+      metafields: [],
+      priceRange: { minVariantPrice: { amount: '680.0', currencyCode: 'TWD' } },
+      compareAtPriceRange: { minVariantPrice: { amount: '0.0', currencyCode: 'TWD' } },
+      images: { edges: [{ node: { url: `https://cdn.shopify.com/${id}.jpg`, altText: null } }] },
+      variants: { edges: [{ node: {
+        id: `gid://shopify/ProductVariant/${id}1`, title: 'M', availableForSale: true, quantityAvailable: 5,
+        price: { amount: '680.0', currencyCode: 'TWD' }, compareAtPrice: null, selectedOptions: [{ name: '尺寸', value: 'M' }],
+      } }] },
+      ...overrides,
+    });
+    const edges = [{ node: listNode(1, '冰絲無痕中腰三角褲') }, { node: listNode(2, '益生菌私密舒緩凝膠') }];
+    const inlineScript = (html: string) =>
+      html.match(new RegExp(`<script type="application/json" id="${PRODUCT_LIST_DATA_ID}">([\\s\\S]*?)</script>`))?.[1];
+    const fakeDocument = (html: string) => {
+      const text = inlineScript(html);
+      let removed = false;
+      const element = { textContent: text ?? '', remove: () => { removed = true; } };
+      return { doc: { getElementById: (id: string) => (id === PRODUCT_LIST_DATA_ID && text !== undefined && !removed ? element : null) } as unknown as Document, wasRemoved: () => removed };
+    };
+
+    it('inlines the same Storefront query the page would send, and the page reads it back as the same products', async () => {
+      const { html, queries, queryText } = await render('/products', { productList: { edges } });
+      expect(queries.filter((query) => query.name === 'GetProducts')).toEqual([{ name: 'GetProducts', variables: { ...PRODUCT_LIST_VARIABLES } }]);
+      expect(queryText.get('GetProducts')).toBe(productsQuery(LIST_PRODUCT_FRAGMENT));
+      expect(JSON.parse(inlineScript(html) ?? 'null')).toEqual(edges);
+
+      const { doc, wasRemoved } = fakeDocument(html);
+      const products = readInlineProductList(doc);
+      expect(products).toEqual(productsFromEdges(edges));
+      expect(products?.map((product) => product.name)).toEqual(['冰絲無痕中腰三角褲', '益生菌私密舒緩凝膠']);
+      // 只用一次
+      expect(wasRemoved()).toBe(true);
+      expect(readInlineProductList(doc)).toBeNull();
+    });
+
+    it('inlines on filtered listings too (the page loads the same list and filters it), but not on other pages', async () => {
+      for (const path of ['/products?category=私密保養', '/products?q=安全褲', '/products?tag=new']) {
+        expect(inlineScript((await render(path, { productList: { edges } })).html)).toBeDefined();
+      }
+      for (const path of ['/', '/faq', '/community']) {
+        expect((await render(path, { productList: { edges } })).html).not.toContain(PRODUCT_LIST_DATA_ID);
+      }
+    });
+
+    it('leaves the data out when Shopify fails or answers in an unexpected shape; the page then fetches as before', async () => {
+      for (const productList of [new Error('timeout'), { edges: 'oops' }, { edges: [{ nope: true }] }, {}]) {
+        const { response, html } = await render('/products', { productList });
+        expect(response.status).toBe(200);
+        expect(html).not.toContain(PRODUCT_LIST_DATA_ID);
+      }
+      // 前端讀到壞掉的內嵌資料時回傳 null，改向 Shopify 抓
+      const broken = { getElementById: () => ({ textContent: '{not json', remove: () => undefined }) } as unknown as Document;
+      expect(readInlineProductList(broken)).toBeNull();
+    });
+
+    it('cannot break out of the script element', async () => {
+      const hostile = [{ node: listNode(3, '</script><script>alert(1)</script><!--', { description: '\u2028 & <b>' }) }];
+      const { html } = await render('/products', { productList: { edges: hostile } });
+      expect(html).not.toContain('<script>alert(1)');
+      expect(html).not.toContain('<!--"');
+      expect(JSON.parse(inlineScript(html) ?? 'null')).toEqual(hostile);
+    });
   });
 
   it('keeps the card image width shared with the product card', () => {
