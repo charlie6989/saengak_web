@@ -413,8 +413,15 @@ describe('server-rendered documents', () => {
       expect(JSON.parse(inlineScript(html) ?? 'null')).toEqual(edges);
 
       const { doc, wasRemoved } = fakeDocument(html);
-      const products = readInlineProductList(doc);
-      expect(products).toEqual(productsFromEdges(edges));
+      // 列表查詢不取 createdAt，轉換時會補上「現在時間」；固定時間才能逐欄比對。
+      vi.useFakeTimers({ now: new Date('2026-12-14T00:00:00Z'), toFake: ['Date'] });
+      let products: ReturnType<typeof readInlineProductList>;
+      try {
+        products = readInlineProductList(doc);
+        expect(products).toEqual(productsFromEdges(edges));
+      } finally {
+        vi.useRealTimers();
+      }
       expect(products?.map((product) => product.name)).toEqual(['冰絲無痕中腰三角褲', '益生菌私密舒緩凝膠']);
       // 只用一次
       expect(wasRemoved()).toBe(true);
