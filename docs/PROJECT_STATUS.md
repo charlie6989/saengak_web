@@ -2,7 +2,7 @@
 
 ## 商品頁與全部商品頁先載入 LCP 圖（2026-12-13，店主說「好，開分支做」，分支 `claude/lcp-preload-product-images`）
 
-- 背景：同日 PageSpeed 手機實測（見 PR #314）首頁 LCP 2.6 秒，`/products` 9.0 秒、商品頁 10.1 秒；後兩頁的 LCP 是 Shopify 商品圖，網址要等主程式載完、再向 Shopify 查到商品後才知道。
+- 背景：同日 PageSpeed 手機實測（PR #314，已合併）首頁 LCP 2.6 秒，`/products` 9.0 秒、商品頁 10.1 秒；後兩頁的 LCP 是 Shopify 商品圖，網址要等主程式載完、再向 Shopify 查到商品後才知道。
 - 程式碼設定：
   - `middleware.ts`：商品頁在第一份 HTML 加主圖的 `<link rel="preload" as="image">`，帶與頁面相同的 `imagesrcset`／`imagesizes`（相簿第一張，600／900／1200 寬）；沒有篩選的 `/products`（只帶 utm、fbclid 等廣告參數也算）預先載入第一排兩張商品卡圖（Shopify 暢銷排序、排除內部驗收商品、有貨在前，與頁面相同；手機一排兩張一樣大，PageSpeed 量到的 LCP 是第二張）。有分類、搜尋、標籤等參數時不預載。沿用首頁做法，不加 `fetchpriority="high"`。
   - `api/_lib/document-head.ts`：`preloadImages` 支援 srcset 與 sizes；列表查詢可另取可售狀態與第一張圖（`/products` 只查一次 Shopify，沒有多一次請求）。
@@ -10,6 +10,31 @@
   - 測試：`tests/middleware.test.ts` 新增 4 項。
 - 已執行驗證（本機）：typecheck、104 個測試檔 1,031 項、build、verify:content（218）通過；hooks lint 0 錯誤。用正式 Shopify 資料執行 `documentHeadFor`：商品頁預載 `unit-24.jpg` 三種寬度，與本機頁面主圖的 srcset、sizes 完全相同（手機寬 375 實際下載 900 寬）；`/products` 預載的第一排兩張與本機手機列表前兩張卡片相同；`/products?category=私密保養` 不預載；首頁照舊。
 - 尚未確認：本機 Vite 不跑 middleware，預覽／正式部署的 HTML 尚未確認；合併後需用 PageSpeed 重量 `/products` 與商品頁 LCP。
+
+## 正式站手機載入速度實測（2026-12-13，店主說「好，去量」）
+
+- 方法：PageSpeed Insights 網頁版、手機模式（模擬慢速 4G），正式站 `fa283db`，每頁量 1 次。PageSpeed 免費 API 當天額度已用完，改用網頁版。實驗室分數，非真實使用者數據（流量太小，沒有 Chrome 使用者數據）。
+- 結果：
+
+  | 頁面 | 效能分數 | FCP | LCP | TBT | CLS |
+  |---|---|---|---|---|---|
+  | 首頁 `/` | 96 | 1.7 秒 | 2.6 秒 | 30 毫秒 | 0.002 |
+  | 全部商品 `/products` | 74 | 1.7 秒 | 9.0 秒 | 20 毫秒 | 0 |
+  | 商品頁 `/product/7828435107907` | 74 | 1.7 秒 | 10.1 秒 | 10 毫秒 | 0 |
+
+  三頁的無障礙 96–99、最佳做法 100、SEO 100。
+- 判讀：首頁快，是因為 `middleware.ts` 在第一份 HTML 預先載入 Hero 圖。`/products` 與商品頁的 LCP 都是 Shopify 商品圖（列表第一張卡片圖、商品主圖），圖片網址要等 JS 載入、再向 Shopify Storefront API（`gh2xgs-zf.myshopify.com`）查到商品資料後才知道，慢速 4G 模擬下串成一長條關鍵路徑（商品頁約 4 秒）。圖片本身已設 `fetchpriority="high"`、沒有延遲載入，問題在「太晚才知道要載哪張」。
+- 其他可改善項目（PageSpeed 估計）：
+  - `cdn.jsdelivr.net` 的 Remix Icon 樣式表會擋住首次繪製（估計可省約 0.9 秒），字型檔 162 KiB。
+  - Google Fonts 思源黑體分成十幾個字型檔，各約 70 KiB。
+  - preconnect 超過 4 個，部分被判定沒用到；建議保留對 LCP 最重要的 Shopify。
+  - 商品頁內文圖（如 `desc_05`）比顯示尺寸大，可省約 39 KiB。
+- 建議的下一步（尚未動手）：
+  1. 在 `middleware.ts` 為商品頁加入主圖的 `preloadImages`（middleware 已經抓商品資料做分享圖，可順便用），`/products` 預先載入列表第一張商品圖；預期 LCP 改善最多。
+  2. Remix Icon 改成自己網站提供並只留用到的圖示，或至少不擋首次繪製。
+  3. 整理 preconnect。
+- 尚未確認：每頁只量 1 次，實驗室數字會浮動；手機實機體感未確認。
+- 註：PageSpeed 的兩個分頁量完後被移出 Claude 的分頁群組，無法由 Claude 關閉，需店主自行關閉。
 
 ## 手機導覽從底部浮動列移到頂部列（2026-12-11，店主說「好，移到頂部」，分支 `claude/mobile-header-nav`）
 
