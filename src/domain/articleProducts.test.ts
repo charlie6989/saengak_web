@@ -43,18 +43,27 @@ describe('splitArticleBlocks', () => {
   it('puts the card after the first section for product articles', () => {
     const split = splitArticleBlocks(blocks, true);
     expect(split.after.startsWith('<h2>b</h2>')).toBe(true);
-    expect(split.before + split.after).toBe(whole);
+    expect(split.intro + split.before + split.after).toBe(whole);
   });
 
   it('puts the card before the middle H2 for symptom articles', () => {
     const split = splitArticleBlocks(blocks, false);
     expect(split.after.startsWith('<h2>c</h2>')).toBe(true);
+    expect(split.intro).toBe('');
     expect(split.before + split.after).toBe(whole);
   });
 
   it('falls back to the end of the article with fewer than two H2', () => {
-    expect(splitArticleBlocks([b('P', 'intro'), b('H2', 'a'), b('P')], true)).toEqual({ before: '<p>intro</p><h2>a</h2><p>P</p>', after: '' });
-    expect(splitArticleBlocks([b('P'), b('P')], false)).toEqual({ before: '<p>P</p><p>P</p>', after: '' });
+    expect(splitArticleBlocks([b('P', 'intro'), b('H2', 'a'), b('P')], true)).toEqual({ intro: '<p>intro</p>', before: '<h2>a</h2><p>P</p>', after: '' });
+    expect(splitArticleBlocks([b('P'), b('P')], false)).toEqual({ intro: '', before: '<p>P</p><p>P</p>', after: '' });
+  });
+
+  it('splits the opening before the first H2 for product articles only', () => {
+    expect(splitArticleBlocks(blocks, true).intro).toBe('<p>intro</p>');
+    expect(splitArticleBlocks(blocks, true).before.startsWith('<h2>a</h2>')).toBe(true);
+    // 沒有 H2，或第一個區塊就是 H2：沒有開頭可切
+    expect(splitArticleBlocks([b('P'), b('P')], true).intro).toBe('');
+    expect(splitArticleBlocks([b('H2', 'a'), b('P'), b('H2', 'b'), b('P')], true).intro).toBe('');
   });
 
   it('lists at most three products per article', () => {

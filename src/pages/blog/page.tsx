@@ -14,6 +14,7 @@ import { getShopifyArticles, lookupShopifyArticleByHandle, getShopifyProducts, g
 import { articleProductPlan, orderPlannedProducts, splitArticleBlocks, type ArticleBlock } from '../../domain/articleProducts';
 import { trackSelectArticleItem } from '../../lib/funnelEvents';
 import ArticleProductCard from '../../components/feature/ArticleProductCard';
+import ArticleIntroProductLink from '../../components/feature/ArticleIntroProductLink';
 import { compareAtPriceLabel } from '../../domain/solutionSection';
 import { shopifyImageUrl } from '../../lib/shopifyImage';
 
@@ -464,6 +465,13 @@ export default function BlogArticle() {
               {/* 文章正文內容 (注入專屬排版系統) */}
               {articleSplit ? (
                 <>
+                  {articleSplit.intro && (
+                    <>
+                      <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.intro }} />
+                      {/* 開頭結論後一行文字連結：讀完答案就離開的人也看得到（手機、桌機都顯示） */}
+                      <ArticleIntroProductLink product={articleProducts[0]} articleHandle={activeHandle} />
+                    </>
+                  )}
                   <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.before }} />
                   {/* 桌機改放右側欄，這裡只在手機與平板顯示 */}
                   <div className="lg:hidden">
