@@ -76,14 +76,21 @@ export interface ArticleBlock {
 }
 
 export interface ArticleSplit {
-  /** 商品卡之前的正文 */
+  /**
+   * 第一個 H2 之前的開頭（只有 early 的文章才切出來，其餘為空字串）。
+   * 2026-12-17：從 Google 進文章的人常在開頭讀完結論就離開（停留 7–9 秒），捲不到商品卡，
+   * 所以開頭之後先放一行商品文字連結（ArticleIntroProductLink）。
+   */
+  intro: string;
+  /** 商品卡之前的正文（不含 intro） */
   before: string;
   /** 商品卡之後的正文；卡片放在文末時為空字串 */
   after: string;
 }
 
 /**
- * 依正文最上層區塊切成兩段，商品卡插在中間（不會切到標籤中間）。
+ * 依正文最上層區塊切段，商品卡插在 before 與 after 之間（不會切到標籤中間）。
+ * early 的文章另把第一個 H2 之前的開頭切成 intro，後面接一行商品文字連結。
  * early：放在第二個 H2 之前（讀完第一個章節）；否則放在中間那個 H2 之前。
  * 不足兩個 H2 時放在文末。
  */
@@ -91,5 +98,7 @@ export function splitArticleBlocks(blocks: ArticleBlock[], early: boolean): Arti
   const h2 = blocks.map((b, i) => (b.tag === 'H2' ? i : -1)).filter((i) => i >= 0);
   const join = (from: number, to: number) => blocks.slice(from, to).map((b) => b.html).join('');
   const at = h2.length < 2 ? blocks.length : early ? h2[1] : h2[Math.floor(h2.length / 2)];
-  return { before: join(0, at), after: join(at, blocks.length) };
+  // 開頭至少要有一個區塊才切；談症狀的文章（early: false）開頭不放商品
+  const introEnd = early && h2.length > 0 ? h2[0] : 0;
+  return { intro: join(0, introEnd), before: join(introEnd, at), after: join(at, blocks.length) };
 }
