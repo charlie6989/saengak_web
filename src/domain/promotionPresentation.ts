@@ -1,3 +1,5 @@
+import { FIRST_ORDER_CODE } from './firstOrderOffer.js';
+
 /**
  * /promotion 的公開呈現規則。前台與 api/shopify/discounts 共用，Shopify 或 Supabase 資料過時也不會誤導顧客。
  * 這裡只決定「網站怎麼顯示」，不會更動 Shopify 折扣本身。
@@ -8,9 +10,10 @@
  * - SAVE15、SPECIAL30：初始種子折扣，店主確認前不公開。
  * - FREESHIP：滿 NT$1,500 免運券。2026-12-05 起超商取貨滿 NT$699、宅配滿 NT$1,500 自動免運，
  *   這張券沒有額外效果，用了還會佔掉「每人限用一次」，店主同日決定網站隱藏（Shopify 折扣本身未動）。
+ * - FIRSTSHIP：首單免運，購物車自動套用（src/domain/firstOrderOffer.ts），不必領券，也不列在券卡。
  * 重新開放：店主確認文案與條件後，把代碼從這份清單移除。
  */
-export const HIDDEN_PROMOTION_CODES: ReadonlySet<string> = new Set(['SAVE15', 'SPECIAL30', 'FREESHIP']);
+export const HIDDEN_PROMOTION_CODES: ReadonlySet<string> = new Set(['SAVE15', 'SPECIAL30', 'FREESHIP', FIRST_ORDER_CODE]);
 
 /**
  * Shopify 上的標題與副標過時時，由網站覆寫顯示。

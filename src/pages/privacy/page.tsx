@@ -6,7 +6,7 @@ import { siteContent } from '../../content/site';
 const dataUses = [
   ['帳號與會員資料', '電子郵件、姓名及您主動填寫的會員資料，用於登入、帳號安全與會員功能。'],
   ['購物與訂單資料', '購物車、商品、收件與訂單狀態，依結帳畫面所示方式處理。'],
-  ['訪客結帳資料', '以訪客身分結帳時填寫的 Email，用於訂單確認、電子發票通知、客服查詢訂單，以及您日後以同一 Email 註冊並完成驗證時，將訂單併入會員帳號。'],
+  ['訪客結帳資料', '以訪客身分結帳時填寫的 Email，用於訂單確認、電子發票通知、客服查詢訂單、確認首單免運資格，以及您日後以同一 Email 註冊並完成驗證時，將訂單併入會員帳號。'],
   ['網站運作資料', '瀏覽器可能儲存購物車或登入狀態；主機與服務供應商也可能留下必要的安全與錯誤紀錄。'],
   ['瀏覽統計資料', '網站使用 Google Analytics 與 Vercel Web Analytics 統計瀏覽情形，例如瀏覽的頁面、停留時間、來源網站、裝置與瀏覽器類型、概略地區；另以 Vercel Speed Insights 記錄網頁載入速度等效能數據，並以 PostHog 記錄瀏覽、點擊與畫面操作過程（畫面錄影）以改善網站。Google Analytics 與 PostHog 另會記錄購物步驟（瀏覽商品、加入購物車、前往結帳）與註冊、登入，內容只有商品、規格、價格、數量與登入方式（Email、Google 或 Facebook）。站內搜尋的關鍵字會隨搜尋結果頁的標題與搜尋紀錄傳送給 Google Analytics 與 PostHog，用於了解顧客在找哪些商品；請勿在搜尋欄輸入個人資料。畫面錄影會遮蔽所有輸入欄位內容，登入、註冊、會員、訂單查詢等顯示或填寫個人資料的頁面不錄影。Google Analytics 與 PostHog 會在瀏覽器設定 Cookie 或本機儲存（例如 _ga、ph_ 開頭的項目）；Vercel Web Analytics 與 Speed Insights 不使用 Cookie。這些服務都不會取得您填寫的姓名、Email 或付款資料，傳送的網址（含來源網址與畫面錄影中的網址）會去除查詢參數（商品分類、行銷活動來源參數，以及 Google Analytics 使用的 Google 廣告點擊參數除外）。您可以在瀏覽器封鎖或刪除 Cookie，或安裝 Google 提供的「Google Analytics 停用瀏覽器外掛程式」拒絕 Google Analytics 統計。'],
 ];
@@ -48,7 +48,7 @@ export default function Privacy() {
 
         <section className="mt-8 space-y-4 rounded-2xl bg-white p-7 shadow-xs">
           <h2 className="text-2xl font-semibold">與 LUCISSI 官網的關係</h2>
-          <p className="leading-7">LUCISSI CARE 與 LUCISSI 官網（lucissi.com）同屬{siteContent.legalName}（統一編號 {siteContent.taxId}），但兩站的會員帳號與訂單各自獨立。會員首單免運只依您在本站的 Email 驗證狀態與訂單紀錄判斷，不會向 LUCISSI 官網查詢您的會員資格，也不與其交換姓名、地址、電話或訂單資料。</p>
+          <p className="leading-7">LUCISSI CARE 與 LUCISSI 官網（lucissi.com）同屬{siteContent.legalName}（統一編號 {siteContent.taxId}），但兩站的會員帳號與訂單各自獨立。首單免運只依您在本站結帳的 Email、Email 驗證狀態與訂單紀錄判斷是否為首次購物，不會向 LUCISSI 官網查詢您的會員資格，也不與其交換姓名、地址、電話或訂單資料。</p>
         </section>
 
         <section className="mt-8 space-y-4 rounded-2xl bg-white p-7 shadow-xs">

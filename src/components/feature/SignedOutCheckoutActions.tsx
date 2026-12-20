@@ -50,6 +50,8 @@ interface SignedOutCheckoutActionsProps {
   message: string;
   isBusy: boolean;
   captchaResetKey: number;
+  /** 購物車已自動套用首單免運（訪客也能用） */
+  firstOrderApplied?: boolean;
   onGuestEmailChange: (email: string) => void;
   onCaptchaTokenChange: (token: string) => void;
   onMemberCheckout: () => void;
@@ -71,6 +73,7 @@ export default function SignedOutCheckoutActions({
   message,
   isBusy,
   captchaResetKey,
+  firstOrderApplied = false,
   onGuestEmailChange,
   onCaptchaTokenChange,
   onMemberCheckout,
@@ -135,7 +138,9 @@ export default function SignedOutCheckoutActions({
           <span className="text-[11px] text-gray-500">不需註冊</span>
         </div>
         <p className="rounded-lg bg-blush px-2.5 py-1.5 text-[11px] text-brand" data-testid="guest-member-benefits-notice">
-          登入後可使用會員優惠（優惠券與折扣碼）。訪客結帳不套用會員優惠。
+          {firstOrderApplied
+            ? '首單免運已套用，不用登入。優惠券與折扣碼需登入後使用。'
+            : '登入後可使用會員優惠（優惠券與折扣碼）。訪客結帳不套用會員優惠。'}
         </p>
         <div>
           <label htmlFor="guest-checkout-email" className="block text-xs font-semibold text-gray-700 mb-1">

@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { freeShippingRule, hasPickupFreeTier, type ShippingMethods } from '../../../domain/shippingMethods';
+import { formatTwd, freeShippingRule, hasPickupFreeTier, type ShippingMethods } from '../../../domain/shippingMethods';
 import { LUCISSI_MEMBER_PERK_ENABLED } from '../../../lib/memberPerk';
-import { useShippingMethods } from '../../../lib/shippingMethods';
+import type { FirstOrderOffer } from '../../../domain/firstOrderOffer';
+import { useFirstOrderOffer, useShippingMethods } from '../../../lib/shippingMethods';
 
 /** 免運適用的配送方式：超商取貨未開放時只列兩種宅配。 */
 function eligibleMethods(methods: ShippingMethods): string {
@@ -30,6 +31,17 @@ const MEMBER_PERK_COPY: BannerCopy = {
   cta: { label: '註冊／登入領取代碼', to: '/promotion' },
 };
 
+/** 首單免運（店主 2026-12-20：不用註冊、滿 NT$199）。Shopify 折扣啟用時優先顯示，取代會員領碼。 */
+function firstOrderCopy(offer: FirstOrderOffer, methods: ShippingMethods): BannerCopy {
+  return {
+    eyebrow: 'First Order',
+    title: '首單免運',
+    lead: offer.minSpend > 0 ? `滿 ${formatTwd(offer.minSpend)} 就免運，不用註冊` : '不用註冊，也不限金額',
+    notes: ['購物車自動套用，不必輸入代碼', `${eligibleMethods(methods)}皆適用，限首次購物使用一次`],
+    cta: { label: '開始選購', to: '/products' },
+  };
+}
+
 /** 會員首單免運關閉時改顯示滿額免運（門檻與配送方式讀 site_settings）。 */
 function thresholdCopy(methods: ShippingMethods): BannerCopy {
   return {
@@ -48,10 +60,10 @@ function thresholdCopy(methods: ShippingMethods): BannerCopy {
  * 首頁免運區塊（店主 2026-12-04：參考 LUCISSI 母站首頁的會員首單免運區塊）。
  * 放在頁面寬度內、上下留白；桌機左 1/3 淺米色塊、右 2/3 照片（平板各半），照片與主視覺左右相反，避免兩張照片上下相接；
  * 色塊與桌機頁首同色（店主要求顏色融入網頁）。大字加一行底線連結；手機照片在上、色塊在下。
- * 會員首單免運開啟時顯示首單免運，否則顯示滿額免運。內容由呼叫端傳入，方便測試。
+ * 順序：首單免運（Shopify 折扣啟用）→ 會員首單免運 → 滿額免運。內容由呼叫端傳入，方便測試。
  */
-export function FreeShippingBannerView({ methods, memberPerk }: { methods: ShippingMethods; memberPerk: boolean }) {
-  const copy = memberPerk ? MEMBER_PERK_COPY : thresholdCopy(methods);
+export function FreeShippingBannerView({ methods, memberPerk, firstOrderOffer = null }: { methods: ShippingMethods; memberPerk: boolean; firstOrderOffer?: FirstOrderOffer | null }) {
+  const copy = firstOrderOffer ? firstOrderCopy(firstOrderOffer, methods) : memberPerk ? MEMBER_PERK_COPY : thresholdCopy(methods);
   return (
     <section aria-labelledby="free-shipping-title" className="mx-auto max-w-7xl px-6 py-10 md:py-16">
       {/* 與主視覺之間留白、寬度與下方區塊一致（店主：兩個 banner 看起來黏在一起）。
@@ -98,5 +110,6 @@ export function FreeShippingBannerView({ methods, memberPerk }: { methods: Shipp
 /** 首頁免運區塊：會員首單免運開啟與否由 VITE_PUBLIC_LUCISSI_MEMBER_PERK_ENABLED 決定。 */
 export default function FreeShippingBanner() {
   const methods = useShippingMethods();
-  return <FreeShippingBannerView methods={methods} memberPerk={LUCISSI_MEMBER_PERK_ENABLED} />;
+  const firstOrderOffer = useFirstOrderOffer();
+  return <FreeShippingBannerView methods={methods} memberPerk={LUCISSI_MEMBER_PERK_ENABLED} firstOrderOffer={firstOrderOffer} />;
 }

@@ -76,7 +76,7 @@ create index guest_order_contacts_email_idx on private.guest_order_contacts (ema
 訪客流程：
 
 1. 驗證 Cloudflare Turnstile token（伺服器端呼叫 siteverify；需新增 `TURNSTILE_SECRET_KEY`，未設定時 fail-closed 回 503）。目前 Turnstile 只交給 Supabase Auth 驗證，API 端沒有現成驗證程式。
-2. `discountCodes` 非空 → 回 400 `GUEST_DISCOUNT_REQUIRES_LOGIN`。
+2. `discountCodes` 含首單免運（`FIRSTSHIP`）以外的代碼 → 回 400 `GUEST_DISCOUNT_REQUIRES_LOGIN`。首單免運自 2026-12-20 起開放訪客使用：通過 Turnstile 後才以 Email 查詢 CARE 是否已有訂單，有訂單就不帶代碼並列入 `invalidDiscountCodes`。
 3. 需要 `guestEmail`（必填，格式同 `emailPattern`）：用於 `buyerIdentity.email` 預填，並作為發票通知 Email 的後備（見 §4）。
 4. 產生 link token、照舊保存發票偏好，寫入 `shopify_checkout_links`（`user_id = null`、`checkout_kind = 'guest'`）。
 5. 不查 `profiles`、不預填地址。

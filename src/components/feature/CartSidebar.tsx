@@ -27,11 +27,13 @@ import {
   getTaiwanPhoneErrorMessage,
 } from '../../lib/phoneValidation';
 import {
+  fetchFirstOrderOffer,
   fetchUserCoupons,
   calculateDiscountAmount,
   fetchShippingSettings,
   computePostDiscountShippingWarning,
 } from '../../lib/promotions';
+import { isFirstOrderCode, resolveFirstOrder, type FirstOrderOffer } from '../../domain/firstOrderOffer';
 import type { UserCoupon } from '../../types/promotions';
 import AuthModal from './AuthModal';
 import SignedOutCheckoutActions, {
@@ -59,6 +61,7 @@ import { trackAddShippingInfo, trackBeginCheckout, trackGuestCheckoutStart, type
 import {
   LUCISSI_MEMBER_PERK_ENABLED,
   claimLucissiMemberPerk,
+  fetchHasMyOrders,
   fetchMyMemberPerk,
   visibleMemberPerk,
   type MemberPerk,
@@ -104,6 +107,9 @@ export default function CartSidebar() {
   const [selectedCouponCode, setSelectedCouponCode] = useState<string>('');
   const [manualCouponInput, setManualCouponInput] = useState<string>('');
   const [shippingSettings, setShippingSettings] = useState({ freeShippingThreshold: DEFAULT_FREE_SHIPPING_THRESHOLD, defaultShippingFee: DEFAULT_SHIPPING_FEE });
+  const [firstOrderOffer, setFirstOrderOffer] = useState<FirstOrderOffer | null>(null);
+  // 已知不是首次購物：會員已有訂單，或結帳 API 拒絕了這個 Email（換 Email 或換帳號時重設）
+  const [firstOrderIneligible, setFirstOrderIneligible] = useState(false);
   const [guestCheckoutEnabled, setGuestCheckoutEnabled] = useState(false);
   const [storePickup, setStorePickup] = useState<StorePickupSettings>({ enabled: false, shippingFee: DEFAULT_PICKUP_SHIPPING_FEE });
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>(() => loadDeliverySelection().method);
@@ -155,6 +161,9 @@ export default function CartSidebar() {
         }
       });
     }
+    void fetchHasMyOrders(user.id).then((hasOrders) => {
+      if (active && hasOrders) setFirstOrderIneligible(true);
+    });
     return () => {
       active = false;
     };
@@ -249,12 +258,14 @@ export default function CartSidebar() {
     setGuestEmailError('');
     setPerkMessage('');
     setMemberPerkState(null);
+    setFirstOrderIneligible(false);
   }, [user?.id]);
 
   // 當購物車開啟時，自動同步後台免運門檻設定，避免與 site_settings 脫鉤
   useEffect(() => {
     if (isCartOpen) {
       void fetchShippingSettings().then(setShippingSettings);
+      void fetchFirstOrderOffer().then(setFirstOrderOffer);
     }
   }, [isCartOpen]);
 
@@ -286,7 +297,18 @@ export default function CartSidebar() {
   );
 
   const hasMemberPerkFreeShipping = isMemberPerkFreeShippingCode(selectedCouponCode, activeMemberPerk);
+  // 首單免運：達最低消費就自動套用，不必領碼或登入；已達滿額免運、或顧客選了其他折扣碼時不使用
+  const firstOrderFor = (freeShippingThreshold: number) => resolveFirstOrder({
+    offer: firstOrderOffer,
+    subtotal: totalPrice,
+    freeShippingThreshold,
+    selectedCode: selectedCouponCode,
+    ineligible: firstOrderIneligible,
+  });
+  const firstOrder = firstOrderFor(selectedFreeShippingThreshold);
+  const firstOrderApplied = firstOrder.status === 'applied';
   const hasFreeShippingCoupon =
+    firstOrderApplied ||
     hasMemberPerkFreeShipping ||
     (activeCoupon?.promotion?.discount_type === 'free_shipping' && discountCalculation.isEligible);
   const cartEstimate = estimateCartTotals({
@@ -300,15 +322,21 @@ export default function CartSidebar() {
   const freeShippingStep = nextFreeShippingStep(cartEstimate.discountedSubtotal, shippingMethods);
   const freeShippingDone = freeShippingStep.tier === 'all' || hasFreeShippingCoupon
     || (cartEstimate.isFreeShipping && !hasPickupFreeTier(shippingMethods));
-  const freeShippingProgress = freeShippingDone ? 100 : freeShippingStep.percent;
+  const freeShippingProgress = freeShippingDone
+    ? 100
+    : firstOrder.status === 'short' ? Math.round((totalPrice / firstOrder.minSpend) * 100) : freeShippingStep.percent;
+  // 湊免運的差額：首次購物先看首單免運的最低消費，比滿額免運近
+  const freeShippingRemaining = firstOrder.status === 'short' ? firstOrder.remaining : freeShippingStep.remaining;
   // 配送方式按鈕各自判斷：門檻不同，未選的那一種也要顯示正確的運費
-  const homeShipsFree = hasFreeShippingCoupon || cartEstimate.discountedSubtotal >= shippingMethods.freeShippingThreshold;
+  const homeShipsFree = hasFreeShippingCoupon
+    || firstOrderFor(shippingMethods.freeShippingThreshold).status === 'applied'
+    || cartEstimate.discountedSubtotal >= shippingMethods.freeShippingThreshold;
   const pickupShipsFree = hasFreeShippingCoupon
     || cartEstimate.discountedSubtotal >= freeShippingThresholdFor(shippingMethods, true);
   const upsellProducts = useMemo(() => {
-    if (freeShippingDone || freeShippingStep.remaining <= 0) return [];
-    return selectCartUpsellProducts(items, upsellCatalog, freeShippingStep.remaining, 2);
-  }, [freeShippingDone, freeShippingStep.remaining, items, upsellCatalog]);
+    if (freeShippingDone || freeShippingRemaining <= 0) return [];
+    return selectCartUpsellProducts(items, upsellCatalog, freeShippingRemaining, 2);
+  }, [freeShippingDone, freeShippingRemaining, items, upsellCatalog]);
 
   const checkUserPhone = async (): Promise<boolean> => {
     if (userProfilePhone && isValidTaiwanPhone(userProfilePhone)) {
@@ -410,8 +438,9 @@ export default function CartSidebar() {
         return { merchandiseId, quantity: item.quantity };
       });
       
-      // 訪客不可使用會員優惠，不送折扣碼
-      const discountCodes = !guest && selectedCouponCode.trim() ? [selectedCouponCode.trim()] : undefined;
+      // 訪客不可使用會員優惠，只會帶首單免運；顧客自己選的折扣碼優先
+      const discountCode = (guest ? '' : selectedCouponCode.trim()) || (firstOrder.status === 'applied' ? firstOrder.code : '');
+      const discountCodes = discountCode ? [discountCode] : undefined;
       const result = await createShopifyCheckout(
         shopifyLines,
         invoicePreference,
@@ -419,6 +448,17 @@ export default function CartSidebar() {
         guest,
         isPickupSelected ? { pickupPoint } : { pickupPoint: null, homeMethod: selectedHomeMethod.id },
       );
+      if (result.invalidDiscountCodes.some(isFirstOrderCode)) {
+        setFirstOrderIneligible(true);
+        setSelectedCouponCode('');
+        if (guest) {
+          // 這次的 Turnstile token 已用掉，重新驗證後才能再送出
+          setGuestCaptchaToken('');
+          setGuestCaptchaResetKey((key) => key + 1);
+        }
+        setCheckoutMessage('首單免運無法套用到這筆訂單（限首次購物、每人一次），已改回一般運費。請確認金額後再次點擊結帳。');
+        return;
+      }
       if (result.invalidDiscountCodes.length > 0) {
         setSelectedCouponCode('');
         setCheckoutMessage(
@@ -577,7 +617,7 @@ export default function CartSidebar() {
     const intent = authIntentRef.current;
     authIntentRef.current = 'browse';
     // 登入後先檢查會員是否已有首單免運代碼，並停留在購物車讓顧客確認優惠與金額，避免還沒領碼／套碼就被硬跳結帳頁
-    if (LUCISSI_MEMBER_PERK_ENABLED && !selectedCouponCode) {
+    if (LUCISSI_MEMBER_PERK_ENABLED && !selectedCouponCode && !firstOrderApplied) {
       const existingPerk = await fetchMyMemberPerk().catch(() => null);
       if (isMemberPerkUsable(existingPerk)) {
         const { data: sessionData } = await supabase.auth.getSession();
@@ -587,7 +627,7 @@ export default function CartSidebar() {
         setCheckoutMessage(`登入成功，已自動為您套用首單免運代碼 ${existingPerk.coupon_code}；確認金額後請點擊「前往結帳」。`);
         return;
       }
-      if (!existingPerk) {
+      if (!existingPerk && !firstOrderOffer) {
         setCheckoutMessage('登入成功！若為首次購物，可先點擊上方「一鍵領取並套用」首單免運，或直接點擊「前往結帳」。');
         return;
       }
@@ -639,8 +679,10 @@ export default function CartSidebar() {
           message={isGuestMode ? checkoutMessage : ''}
           isBusy={isSubmitting}
           captchaResetKey={guestCaptchaResetKey}
+          firstOrderApplied={firstOrderApplied}
           onGuestEmailChange={(email) => {
             setGuestEmail(email);
+            setFirstOrderIneligible(false);
             setGuestEmailError('');
           }}
           onCaptchaTokenChange={setGuestCaptchaToken}
@@ -701,7 +743,11 @@ export default function CartSidebar() {
           <div className="bg-blush/70 border-b border-blush px-6 py-3">
             <div className="flex items-center justify-between text-xs mb-1.5">
               <span className="font-medium text-brand">
-                {hasFreeShippingCoupon ? (
+                {firstOrderApplied ? (
+                  <span className="text-brand font-bold" data-testid="cart-first-order-applied">首單免運已自動套用</span>
+                ) : firstOrder.status === 'short' ? (
+                  <span data-testid="cart-first-order-short">首次購物再消費 <strong className="text-brand font-bold">{formatTwd(firstOrder.remaining)}</strong> 即可<strong>免運</strong>，不用註冊</span>
+                ) : hasFreeShippingCoupon ? (
                   <span className="text-brand font-bold">已套用免運優惠，這筆訂單免運</span>
                 ) : freeShippingDone ? (
                   <span className="text-brand font-bold">🎉 {shippingMethods.pickupMethods.length ? '宅配與超商取貨皆已免運' : '已達成免運門檻'}</span>
@@ -860,10 +906,19 @@ export default function CartSidebar() {
         {/* 明細、優惠券、配送方式、發票：和商品一起捲動 */}
         {items.length > 0 && (
           <div className="border-t border-gray-200 px-6 py-4 bg-white space-y-3" data-testid="cart-footer">
+            {firstOrderApplied && (
+              <p data-testid="cart-first-order-note" className="border border-[#CCD9D3] bg-eucalyptus-tint p-3 text-[11px] leading-4 text-gray-700">
+                <span className="font-semibold text-eucalyptus">首單免運</span>：限首次在 LUCISSI CARE 購物、每人一次，宅配與超商取貨皆適用，不與其他折扣碼併用。最終金額以結帳頁為準。
+              </p>
+            )}
+
             {/* 新會員首單免運快速領取／套用區塊（訪客模式或已滿額免運、已使用時不打擾） */}
             {LUCISSI_MEMBER_PERK_ENABLED &&
               !isGuestMode &&
               !isMemberPerkSpent(activeMemberPerk) &&
+              !firstOrderApplied &&
+              // 首單免運開放時不再於購物車推銷領碼；已領到的代碼仍可在這裡套用
+              (!firstOrderOffer || isMemberPerkUsable(activeMemberPerk)) &&
               (!freeShippingDone || hasMemberPerkFreeShipping) && (
                 <div
                   data-testid="cart-member-perk-banner"
@@ -933,7 +988,7 @@ export default function CartSidebar() {
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-brand">常一起帶・輕鬆湊免運</span>
                   <span className="text-[11px] text-gray-500">
-                    還差 {formatTwd(freeShippingStep.remaining)}
+                    還差 {formatTwd(freeShippingRemaining)}
                   </span>
                 </div>
                 <div className="space-y-2">
@@ -1038,7 +1093,8 @@ export default function CartSidebar() {
                       type="button"
                       onClick={() => {
                         if (!manualCouponInput.trim()) return;
-                        setSelectedCouponCode(manualCouponInput.trim());
+                        // 首單免運由購物車自動判斷，手動輸入時只要取消其他折扣碼即可
+                        setSelectedCouponCode(isFirstOrderCode(manualCouponInput) ? '' : manualCouponInput.trim());
                         setManualCouponInput('');
                       }}
                       className="px-3 py-1.5 bg-brand text-white rounded-lg font-semibold hover:bg-brand cursor-pointer"
