@@ -46,3 +46,26 @@ export function useFirstOrderOffer(): FirstOrderOffer | null {
 
   return offer;
 }
+
+let announcedOffer: FirstOrderOffer | null = null;
+let announcedOfferRequest: Promise<FirstOrderOffer | null> | null = null;
+
+/**
+ * 頂部公告列用的首單免運：每次開啟網站只讀一次，站內換頁沿用結果。
+ * 每個頁面都有自己的 Header，若每次重讀（API 約 1.5 秒），換頁時公告列會先閃回滿額免運。
+ * 優惠在瀏覽途中停用時，重新整理才會更新；購物車與結帳仍各自讀最新狀態。
+ */
+export function useAnnouncedFirstOrderOffer(): FirstOrderOffer | null {
+  const [offer, setOffer] = useState<FirstOrderOffer | null>(announcedOffer);
+
+  useEffect(() => {
+    let active = true;
+    announcedOfferRequest ??= fetchFirstOrderOffer().then((value) => (announcedOffer = value));
+    void announcedOfferRequest.then((value) => {
+      if (active) setOffer(value);
+    });
+    return () => { active = false; };
+  }, []);
+
+  return offer;
+}
