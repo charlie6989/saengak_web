@@ -18,8 +18,7 @@ import { buildProductJsonLd } from '../src/lib/structuredData';
 import { formatShopifyProduct, productsFromEdges } from '../src/lib/shopify';
 import { LIST_PRODUCT_FRAGMENT, PRODUCT_LIST_DATA_ID, PRODUCT_LIST_VARIABLES, productsQuery } from '../src/lib/productListQuery';
 import { readInlineProductList } from '../src/lib/productListPrefetch';
-import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../src/domain/shipping';
-import { structuredDataShippingRate } from '../src/domain/structuredDataShipping';
+import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../src/domain/shipping';
 import { HOME_HERO_PRELOAD_IMAGE, heroImageSrc, homeHero } from '../src/content/homeHero';
 import { buildFaqItems } from '../src/content/faq';
 import { freeShippingRule, resolveShippingMethods } from '../src/domain/shippingMethods';
@@ -704,20 +703,43 @@ describe('product structured data', () => {
     productType: '舒適內搭',
     availableForSale: true,
   };
-  type Offers = { shippingDetails: { shippingRate: { value: number; currency: string }; shippingDestination: { addressCountry: string } }; hasMerchantReturnPolicy?: Record<string, unknown> };
+  type ShippingDetail = {
+    hasShippingService: { name: string; fulfillmentType: string };
+    shippingRate: { value: number; currency: string };
+    shippingDestination: { addressCountry: string };
+    deliveryTime: Record<string, any>;
+  };
+  type Offers = { shippingDetails: ShippingDetail[]; hasMerchantReturnPolicy?: Record<string, unknown> };
+  const offersAt = (price: number) => buildProductJsonLd({ ...base, price })!.offers as Offers;
 
-  it('states shipping to Taiwan: the cheapest home delivery fee (順豐宅配 NT$130) below the free-shipping threshold, free from it', () => {
-    const below = buildProductJsonLd(base)!.offers as Offers;
-    expect(below.shippingDetails.shippingRate).toEqual({ '@type': 'MonetaryAmount', value: 130, currency: 'TWD' });
-    expect(below.shippingDetails.shippingDestination.addressCountry).toBe('TW');
-    const free = buildProductJsonLd({ ...base, price: DEFAULT_FREE_SHIPPING_THRESHOLD })!.offers as Offers;
-    expect(free.shippingDetails.shippingRate.value).toBe(0);
-    expect(structuredDataShippingRate(DEFAULT_FREE_SHIPPING_THRESHOLD - 1)).toBe(130);
+  it('states both ways to ship within Taiwan: home delivery NT$130 and convenience-store pickup NT$69', () => {
+    const details = offersAt(57).shippingDetails;
+    expect(details.map((item) => [item.hasShippingService, item.shippingRate])).toEqual([
+      [
+        { '@type': 'ShippingService', name: '宅配', fulfillmentType: 'https://schema.org/FulfillmentTypeDelivery' },
+        { '@type': 'MonetaryAmount', value: 130, currency: 'TWD' },
+      ],
+      [
+        { '@type': 'ShippingService', name: '超商取貨', fulfillmentType: 'https://schema.org/FulfillmentTypeCollectionPoint' },
+        { '@type': 'MonetaryAmount', value: 69, currency: 'TWD' },
+      ],
+    ]);
+    for (const item of details) expect(item.shippingDestination.addressCountry).toBe('TW');
+  });
+
+  it.each([
+    [DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD - 1, 130, 69],
+    [DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD, 130, 0],
+    [DEFAULT_FREE_SHIPPING_THRESHOLD - 1, 130, 0],
+    [DEFAULT_FREE_SHIPPING_THRESHOLD, 0, 0],
+  ])('applies each free-shipping threshold separately: a NT$%i product ships for %i (home) and %i (pickup)', (price, home, pickup) => {
+    expect(offersAt(price).shippingDetails.map((item) => item.shippingRate.value)).toEqual([home, pickup]);
   });
 
   it('states the delivery time from the shipping page: ships within 1 working day, arrives 1–2 working days later', () => {
-    const offers = buildProductJsonLd(base)!.offers as { shippingDetails: { deliveryTime: Record<string, any> } };
-    const time = offers.shippingDetails.deliveryTime;
+    const times = offersAt(57).shippingDetails.map((item) => item.deliveryTime);
+    expect(times[1]).toEqual(times[0]);
+    const time = times[0];
     expect(time['@type']).toBe('ShippingDeliveryTime');
     expect(time.handlingTime).toEqual({ '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' });
     expect(time.transitTime).toEqual({ '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' });
