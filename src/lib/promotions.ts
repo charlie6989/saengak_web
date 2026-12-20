@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../domain/shipping';
 import { applyPromotionCopy, isPublicPromotionCode } from '../domain/promotionPresentation';
+import { parseFirstOrderOffer, type FirstOrderOffer } from '../domain/firstOrderOffer';
 import type { Promotion, UserCoupon, ClaimCouponResult } from '../types/promotions';
 
 // 預設促銷活動（僅在 Shopify API 與 Supabase 皆無法讀取時使用之最後備援；
@@ -352,6 +353,29 @@ export function calculateDiscountAmount(
   };
 }
 
+/** 同時發出的設定讀取共用同一個請求（首頁有三處會讀）；完成後即清除，之後重新讀最新值。 */
+let siteConfigRequest: Promise<any> | null = null;
+
+function fetchSiteConfig(): Promise<any> {
+  siteConfigRequest ??= fetch('/api/shopify/discounts', {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json' },
+  })
+    .then((res) => (res.ok ? res.json() : null))
+    .catch(() => null)
+    .finally(() => { siteConfigRequest = null; });
+  return siteConfigRequest;
+}
+
+/** 首單免運是否開放與最低消費，以 Shopify 折扣的實際狀態為準；讀取失敗視為未開放。 */
+export async function fetchFirstOrderOffer(): Promise<FirstOrderOffer | null> {
+  try {
+    return parseFirstOrderOffer((await fetchSiteConfig())?.firstOrderOffer);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * 查詢免運門檻與預設運費設定（來源為 Supabase site_settings，經 /api/shopify/discounts 回應帶出）。
  * 讀取失敗時退回與後端相同的預設值，避免前後端門檻顯示不同步。
@@ -359,13 +383,7 @@ export function calculateDiscountAmount(
 export async function fetchShippingSettings(): Promise<{ freeShippingThreshold: number; defaultShippingFee: number }> {
   const FALLBACK = { freeShippingThreshold: DEFAULT_FREE_SHIPPING_THRESHOLD, defaultShippingFee: DEFAULT_SHIPPING_FEE };
   try {
-    const res = await fetch('/api/shopify/discounts', {
-      method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    if (!res.ok) return FALLBACK;
-    const data = await res.json();
-    const s = data?.siteSettings;
+    const s = (await fetchSiteConfig())?.siteSettings;
     if (s && typeof s.freeShippingThreshold === 'number' && typeof s.defaultShippingFee === 'number') {
       return { freeShippingThreshold: s.freeShippingThreshold, defaultShippingFee: s.defaultShippingFee };
     }

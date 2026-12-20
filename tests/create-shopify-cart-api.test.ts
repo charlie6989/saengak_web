@@ -4,7 +4,10 @@ const mocks = vi.hoisted(() => ({
   getSupabaseAdminClient: vi.fn(),
   getSiteSetting: vi.fn(),
   createClient: vi.fn(),
+  emailHasPriorOrder: vi.fn(),
 }));
+
+vi.mock('../api/_lib/first-order.js', () => ({ emailHasPriorOrder: mocks.emailHasPriorOrder }));
 
 vi.mock('../api/_lib/supabase-admin.js', () => ({
   getSupabaseAdminClient: mocks.getSupabaseAdminClient,
@@ -279,6 +282,56 @@ describe('create-shopify-cart Vercel API', () => {
       expect(response.status).toBe(400);
       expect(data.code).toBe('GUEST_DISCOUNT_REQUIRES_LOGIN');
       expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('rejects other codes sent together with the first-order code', async () => {
+      enableGuestCheckout();
+
+      const response = await POST(request(guestBody({ discountCodes: ['FIRSTSHIP', 'WELCOME100'] })));
+
+      expect(response.status).toBe(400);
+      expect((await response.json() as Record<string, unknown>).code).toBe('GUEST_DISCOUNT_REQUIRES_LOGIN');
+      expect(mocks.emailHasPriorOrder).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      { prior: false, sent: ['FIRSTSHIP'], invalid: [] },
+      { prior: true, sent: undefined, invalid: ['FIRSTSHIP'] },
+    ])('applies first-order free shipping only to a first order (prior order: $prior)', async ({ prior, sent, invalid }) => {
+      enableGuestCheckout();
+      mocks.emailHasPriorOrder.mockResolvedValue(prior);
+      vi.stubGlobal('fetch', vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        if (String(url).includes('challenges.cloudflare.com')) return turnstileResult(true);
+        const codes = (JSON.parse(String(init?.body)).variables.input.discountCodes ?? []) as string[];
+        return new Response(JSON.stringify({ data: { cartCreate: {
+          cart: { id: cartId, checkoutUrl, totalQuantity: 1, discountCodes: codes.map((code) => ({ code, applicable: true })) },
+          userErrors: [], warnings: [],
+        } } }));
+      }));
+      mocks.getSupabaseAdminClient.mockReturnValue({
+        rpc: vi.fn().mockResolvedValue({ error: null }),
+        from: vi.fn().mockReturnValue({ upsert: vi.fn().mockResolvedValue({ error: null }) }),
+      });
+
+      const response = await POST(request(guestBody({ discountCodes: ['FIRSTSHIP'] })));
+      const data = await response.json() as Record<string, unknown>;
+
+      expect(response.status).toBe(200);
+      expect(data.invalidDiscountCodes).toEqual(invalid);
+      expect(mocks.emailHasPriorOrder).toHaveBeenCalledWith('guest@example.test');
+      const sentInput = JSON.parse(String(vi.mocked(fetch).mock.calls[1]?.[1]?.body)).variables.input;
+      expect(sentInput.discountCodes).toEqual(sent);
+    });
+
+    it('does not look up past orders before the Turnstile check passes', async () => {
+      enableGuestCheckout();
+      mockGuestCheckoutNetwork(turnstileResult(false));
+      mocks.getSupabaseAdminClient.mockReturnValue({ rpc: vi.fn(), from: vi.fn() });
+
+      const response = await POST(request(guestBody({ discountCodes: ['FIRSTSHIP'] })));
+
+      expect(response.status).toBe(403);
+      expect(mocks.emailHasPriorOrder).not.toHaveBeenCalled();
     });
 
     it.each([undefined, '', 'not-an-email', `${'a'.repeat(250)}@example.test`])(

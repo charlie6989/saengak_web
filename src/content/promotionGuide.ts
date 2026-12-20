@@ -4,6 +4,8 @@
  */
 export const PROMOTION_FREE_SHIPPING_HEADING = '自動免運，不必領券';
 export const promotionFreeShippingText = (rule: string) => `${rule}，結帳頁自動計算運費。使用折扣碼時，免運資格以折扣後的商品金額計算。`;
+/** 首單免運開放時（Shopify 折扣啟用）接在自動免運說明之前。 */
+export const promotionFirstOrderText = (minSpend: string) => `首次購物滿 ${minSpend} 免運，不用註冊，購物車自動套用；宅配與超商取貨皆適用，每人一次，不與其他折扣碼併用。`;
 
 export const PROMOTION_STEPS_HEADING = '輕鬆享受折扣 3 步驟';
 export const PROMOTION_STEPS_INTRO = '簡單三步，將質感好物以最優價格帶入您的日常。';

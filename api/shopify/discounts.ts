@@ -4,6 +4,7 @@ import { SHOPIFY_STORE_DOMAIN, SHOPIFY_ADMIN_API_VERSION } from '../_lib/shopify
 import { getSiteSetting } from '../_lib/supabase-admin.js';
 import { handlePickupPointSearch } from '../_lib/pickup-points-handler.js';
 import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../../src/domain/shipping.js';
+import { FIRST_ORDER_CODE, isFirstOrderCode, type FirstOrderOffer } from '../../src/domain/firstOrderOffer.js';
 import {
   applyPromotionCopy,
   buildPromotionSubtitle,
@@ -391,6 +392,18 @@ export function isMemberPerkDiscountNode(n: ShopifyDiscountNode): boolean {
   return isMemberPerkTitle(cd.title) || (cd.codes?.nodes ?? []).some((node) => isMemberPerkCode(node.code));
 }
 
+/**
+ * 首單免運是否開放：只看 Shopify 上代碼為 FIRST_ORDER_CODE、狀態 ACTIVE 的免運折扣。
+ * 不是免運折扣（有 customerGets）、以件數為門檻、或已達使用上限時視為未開放，避免網站宣傳用不了的優惠。
+ */
+export function readFirstOrderOffer(nodes: ShopifyDiscountNode[]): FirstOrderOffer | null {
+  const cd = nodes.find((n) => (n.codeDiscount?.codes?.nodes ?? []).some((node) => isFirstOrderCode(node.code)))?.codeDiscount;
+  if (!cd || cd.status !== 'ACTIVE' || cd.customerGets || cd.minimumRequirement?.greaterThanOrEqualToQuantity) return null;
+  if (typeof cd.usageLimit === 'number' && (cd.asyncUsageCount ?? 0) >= cd.usageLimit) return null;
+  const minSpend = Number(cd.minimumRequirement?.greaterThanOrEqualToSubtotal?.amount ?? 0);
+  return Number.isFinite(minSpend) ? { code: FIRST_ORDER_CODE, minSpend } : null;
+}
+
 export async function fetchShopifyPromotionByCode(code: string): Promise<ShopifyPromotion | undefined> {
   const normalizedCode = code.trim().toUpperCase();
   if (!normalizedCode || isMemberPerkCode(normalizedCode) || !isPublicPromotionCode(normalizedCode)) return undefined;
@@ -567,6 +580,7 @@ export async function GET(request: Request): Promise<Response> {
         source: 'shopify_admin_api',
         store: domain,
         siteSettings,
+        firstOrderOffer: readFirstOrderOffer(nodes),
       },
       { status: 200, headers: corsHeaders },
     );

@@ -26,6 +26,8 @@ import {
   isValidPickupCode,
 } from '../src/domain/pickupPoints.js';
 import { findShipAnyPickupPoint, type ShipAnyPickupPoint } from './_lib/shipany-pickup-points.js';
+import { emailHasPriorOrder } from './_lib/first-order.js';
+import { isFirstOrderCode } from '../src/domain/firstOrderOffer.js';
 import { emailPurchaseBlocked, PURCHASE_BLOCKED_MESSAGE } from './_lib/purchase-block.js';
 import {
   chooseDeliveryOption,
@@ -311,7 +313,8 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     if (isGuest) {
-      if (discountCodes && discountCodes.length > 0) {
+      // 訪客只能使用首單免運（店主 2026-12-20）；其他代碼都是會員優惠。
+      if (discountCodes?.some((code) => !isFirstOrderCode(code))) {
         return jsonResponse({
           error: 'Sign in to use member discounts',
           code: 'GUEST_DISCOUNT_REQUIRES_LOGIN',
@@ -412,6 +415,12 @@ export async function POST(request: Request): Promise<Response> {
         code: 'PURCHASE_BLOCKED',
       }, { status: 403, headers: corsHeaders });
     }
+
+    // 首單免運只給第一次在 CARE 購物的 Email；不符合時不帶代碼，並列入 invalidDiscountCodes 讓購物車重新確認金額。
+    const usableDiscountCodes = discountCodes?.some(isFirstOrderCode)
+      && await emailHasPriorOrder(isGuest ? guestEmail : member?.email)
+      ? discountCodes.filter((code) => !isFirstOrderCode(code))
+      : discountCodes;
 
     const query = `
       mutation CreateCart($input: CartInput!) {
@@ -600,8 +609,8 @@ export async function POST(request: Request): Promise<Response> {
       attributes,
       buyerIdentity,
     };
-    if (discountCodes && discountCodes.length > 0) {
-      cartInput.discountCodes = discountCodes;
+    if (usableDiscountCodes && usableDiscountCodes.length > 0) {
+      cartInput.discountCodes = usableDiscountCodes;
     }
 
     const shopifyResponse = await fetch(

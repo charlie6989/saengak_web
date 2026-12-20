@@ -15,8 +15,8 @@ import {
 } from '../../lib/promotions';
 import type { Promotion, UserCoupon, CouponCategory } from '../../types/promotions';
 import { siteContent } from '../../content/site';
-import { freeShippingRule } from '../../domain/shippingMethods';
-import { useShippingMethods } from '../../lib/shippingMethods';
+import { formatTwd, freeShippingRule } from '../../domain/shippingMethods';
+import { useFirstOrderOffer, useShippingMethods } from '../../lib/shippingMethods';
 import {
   PROMOTION_FAQS,
   PROMOTION_FAQ_HEADING,
@@ -25,6 +25,7 @@ import {
   PROMOTION_STEPS,
   PROMOTION_STEPS_HEADING,
   PROMOTION_STEPS_INTRO,
+  promotionFirstOrderText,
   promotionFreeShippingText,
 } from '../../content/promotionGuide';
 
@@ -40,6 +41,7 @@ export default function PromotionPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const shippingMethods = useShippingMethods(true);
+  const firstOrderOffer = useFirstOrderOffer();
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [userCoupons, setUserCoupons] = useState<UserCoupon[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<CouponCategory>('all');
@@ -283,6 +285,11 @@ export default function PromotionPage() {
               </div>
               <div>
                 <h3 className="text-base font-bold text-gray-900">{PROMOTION_FREE_SHIPPING_HEADING}</h3>
+                {firstOrderOffer && (
+                  <p className="mt-1 text-sm font-semibold leading-6 text-brand" data-testid="promotion-first-order">
+                    {promotionFirstOrderText(formatTwd(firstOrderOffer.minSpend))}
+                  </p>
+                )}
                 <p className="mt-1 text-sm leading-6 text-gray-600">
                   {promotionFreeShippingText(freeShippingRule(shippingMethods))}
                 </p>

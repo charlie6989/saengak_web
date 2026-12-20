@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { resolveShippingMethods, type ShippingMethods } from '../domain/shippingMethods';
-import { fetchShippingSettings } from './promotions';
+import type { FirstOrderOffer } from '../domain/firstOrderOffer';
+import { fetchFirstOrderOffer, fetchShippingSettings } from './promotions';
 import { fetchStorePickupSettings } from './pickupPoints';
 
 /**
@@ -29,4 +30,19 @@ export function useShippingMethods(assumePickupEnabled = false): ShippingMethods
   }, []);
 
   return methods;
+}
+
+/** 首單免運是否開放（Shopify 折扣啟用時才有值）；讀取前與讀取失敗都是 null。 */
+export function useFirstOrderOffer(): FirstOrderOffer | null {
+  const [offer, setOffer] = useState<FirstOrderOffer | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchFirstOrderOffer().then((value) => {
+      if (active) setOffer(value);
+    });
+    return () => { active = false; };
+  }, []);
+
+  return offer;
 }

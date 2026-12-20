@@ -96,6 +96,19 @@ describe('createShopifyCheckout guest requests', () => {
     expect(result).toEqual({ checkoutUrl, invalidDiscountCodes: [], checkoutKind: 'guest' });
   });
 
+  it('lets a guest send only the first-order free-shipping code', async () => {
+    const fetchMock = mockFetchResponse(200, { checkoutUrl, orderTrackingLinked: false, checkoutKind: 'guest' });
+
+    await createShopifyCheckout(
+      lines,
+      defaultInvoicePreference,
+      ['FIRSTSHIP', 'MEMBER10'],
+      { email: 'guest@example.test', turnstileToken: 'turnstile-token' },
+    );
+
+    expect(sentRequest(fetchMock).body.discountCodes).toEqual(['FIRSTSHIP']);
+  });
+
   it('still requires a member session when no guest details are given', async () => {
     supabaseMock.getSession.mockResolvedValue({ data: { session: null }, error: null });
     const fetchMock = mockFetchResponse(200, { checkoutUrl, orderTrackingLinked: true });

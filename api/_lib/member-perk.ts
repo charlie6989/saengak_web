@@ -15,7 +15,7 @@ const PAID_FINANCIAL_STATUSES = new Set(['paid', 'partially_refunded']);
 
 type GraphqlResult<T> = { data?: T; errors?: unknown };
 
-async function adminGraphql<T>(query: string, variables: Record<string, unknown>): Promise<T | undefined> {
+export async function adminGraphql<T>(query: string, variables: Record<string, unknown>): Promise<T | undefined> {
   const clientId = process.env.SHOPIFY_APP_CLIENT_ID;
   const clientSecret = process.env.SHOPIFY_APP_CLIENT_SECRET;
   if (!clientId || !clientSecret) return undefined;
@@ -30,7 +30,7 @@ async function adminGraphql<T>(query: string, variables: Record<string, unknown>
   });
   const payload = await response.json().catch(() => null) as GraphqlResult<T> | null;
   if (!response.ok || !payload || payload.errors) {
-    console.error('member perk Shopify request failed', response.status, JSON.stringify(payload?.errors ?? null));
+    console.error('Shopify Admin request failed', response.status, JSON.stringify(payload?.errors ?? null));
     return undefined;
   }
   return payload.data;

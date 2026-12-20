@@ -36,6 +36,12 @@ export async function fetchMyMemberPerk(): Promise<MemberPerk | null> {
   return (data as MemberPerk | null) ?? null;
 }
 
+/** 會員在 CARE 是否已有訂單（首單免運不再顯示）；讀取失敗回傳 false，由結帳 API 再檢查一次。 */
+export async function fetchHasMyOrders(userId: string): Promise<boolean> {
+  const { data, error } = await supabase.from('orders').select('id').eq('user_id', userId).limit(1);
+  return !error && Array.isArray(data) && data.length > 0;
+}
+
 export async function claimLucissiMemberPerk(): Promise<MemberPerkResult> {
   const { data: sessionData } = await supabase.auth.getSession();
   const token = sessionData.session?.access_token;

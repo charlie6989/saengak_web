@@ -49,6 +49,17 @@ describe('home free-shipping banner', () => {
     expect(html).toContain('註冊／登入領取代碼');
   });
 
+  it('shows first-order free shipping without sign-up when the Shopify discount is active', () => {
+    const html = render(
+      <FreeShippingBannerView methods={resolveShippingMethods({ pickupEnabled: true })} memberPerk firstOrderOffer={{ code: 'FIRSTSHIP', minSpend: 199 }} />,
+    );
+    expect(html).toContain('首單免運</h2>');
+    expect(html).toContain('滿 NT$199 就免運，不用註冊');
+    expect(html).toContain('href="/products"');
+    expect(html).not.toContain('註冊／登入領取代碼');
+    expect(html).not.toContain('不限金額');
+  });
+
   it('falls back to the free-shipping thresholds when the perk is off', () => {
     const html = render(<FreeShippingBannerView methods={resolveShippingMethods({ pickupEnabled: true })} memberPerk={false} />);
     expect(html).toContain('滿額免運</h2>');

@@ -35,7 +35,7 @@ import OrderStatusPage, {
 } from '../src/pages/order-status/page';
 import { scheduleGuestOrderClaim } from '../src/contexts/AuthContext';
 
-function renderActions(mode: SignedOutCheckoutMode, guestEmail = '', guestEmailError = '', message = '') {
+function renderActions(mode: SignedOutCheckoutMode, guestEmail = '', guestEmailError = '', message = '', firstOrderApplied = false) {
   const noop = () => undefined;
   return renderToStaticMarkup(
     <SignedOutCheckoutActions
@@ -46,6 +46,7 @@ function renderActions(mode: SignedOutCheckoutMode, guestEmail = '', guestEmailE
       message={message}
       isBusy={false}
       captchaResetKey={3}
+      firstOrderApplied={firstOrderApplied}
       onGuestEmailChange={noop}
       onCaptchaTokenChange={noop}
       onMemberCheckout={noop}
@@ -90,6 +91,11 @@ describe('signed-out checkout actions', () => {
     expect(html).toContain('登入後可使用會員優惠');
     expect(html).toContain('以訪客身分前往結帳');
     expect(html).toContain('登入結帳（使用會員優惠）');
+  });
+
+  it('tells guests that first-order free shipping is applied without signing in', () => {
+    expect(renderActions('guest', '', '', '', true)).toContain('首單免運已套用，不用登入。');
+    expect(renderActions('guest')).not.toContain('首單免運已套用');
   });
 
   it('shows the email error next to the field and links it for assistive technology', () => {

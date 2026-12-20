@@ -1,4 +1,5 @@
 import type { ShopifyCheckoutLine } from '../domain/algorithms';
+import { isFirstOrderCode } from '../domain/firstOrderOffer';
 import type { InvoicePreference } from '../domain/invoice';
 import type { PickupPoint } from '../domain/pickupPoints';
 import type { HomeMethodId } from '../domain/shippingMethods';
@@ -175,7 +176,7 @@ export async function fetchGuestCheckoutEnabled(): Promise<boolean> {
 /**
  * 建立 Shopify 結帳。
  * - 會員：帶 Authorization，可使用折扣碼，回應必須確認訂單已綁定會員。
- * - 訪客（傳入 guest）：不帶 Authorization，送出 guestEmail 與 turnstileToken，不送折扣碼。
+ * - 訪客（傳入 guest）：不帶 Authorization，送出 guestEmail 與 turnstileToken；折扣碼只接受首單免運。
  */
 export async function createShopifyCheckout(
   lines: ShopifyCheckoutLine[],
@@ -219,6 +220,7 @@ export async function createShopifyCheckout(
         invoicePreference,
         guestEmail: guest.email.trim(),
         turnstileToken: guest.turnstileToken,
+        ...(discountCodes?.some(isFirstOrderCode) ? { discountCodes: discountCodes.filter(isFirstOrderCode) } : {}),
         ...pickupPoint,
       }
     : {

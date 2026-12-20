@@ -29,6 +29,7 @@ import {
   shopifyImageUrl,
 } from '../../lib/shopifyImage';
 import { fetchShippingSettings } from '../../lib/promotions';
+import { useFirstOrderOffer } from '../../lib/shippingMethods';
 import { fetchStorePickupSettings, type StorePickupSettings } from '../../lib/pickupPoints';
 import { computeFreeShippingGap, DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../../domain/shipping';
 import { cheapestHomeFee, hasPickupFreeTier, resolveShippingMethods } from '../../domain/shippingMethods';
@@ -150,6 +151,8 @@ export default function ProductPage() {
 
   // 超商取貨開關與運費（site_settings.store_pickup_enabled、pickup_shipping_fee）；關閉或讀取失敗時只顯示宅配運費
   const [storePickup, setStorePickup] = useState<StorePickupSettings | null>(null);
+
+  const firstOrderOffer = useFirstOrderOffer();
 
   // 免運門檻與運費以 Supabase site_settings 為準，讀取失敗時沿用程式預設值
   useEffect(() => {
@@ -1373,7 +1376,7 @@ export default function ProductPage() {
                   )}
                 </span>
               </div>
-              {LUCISSI_MEMBER_PERK_ENABLED &&
+              {(firstOrderOffer || LUCISSI_MEMBER_PERK_ENABLED) &&
                 freeShippingGap.status !== 'already-free' &&
                 freeShippingGap.status !== 'free-after-add' && (
                   <div
@@ -1381,10 +1384,18 @@ export default function ProductPage() {
                     data-testid="product-member-perk-hint"
                   >
                     <i className="ri-gift-line" aria-hidden="true"></i>
-                    <span>新會員領碼享首單不限金額免運</span>
-                    <Link to="/promotion" className="font-semibold underline underline-offset-4 hover:text-brand">
-                      前往領取 →
-                    </Link>
+                    {firstOrderOffer ? (
+                      <span className="font-semibold">
+                        首次購物{firstOrderOffer.minSpend > 0 ? `滿 ${formatTwd(firstOrderOffer.minSpend)} ` : ''}免運，不用註冊
+                      </span>
+                    ) : (
+                      <>
+                        <span>新會員領碼享首單不限金額免運</span>
+                        <Link to="/promotion" className="font-semibold underline underline-offset-4 hover:text-brand">
+                          前往領取 →
+                        </Link>
+                      </>
+                    )}
                   </div>
                 )}
             </div>
