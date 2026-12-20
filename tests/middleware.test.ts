@@ -864,7 +864,9 @@ describe('home, listing and article pages', () => {
     expect(jsonLdBlocks(html).map((block) => block['@type'])).toContain('BreadcrumbList');
     // 頁面用同一個函式產生問答，伺服器 HTML 與畫面文字才會一致
     const page = readFileSync('src/pages/faq/page.tsx', 'utf8');
-    expect(page).toContain('buildFaqItems(shipping)');
+    expect(page).toContain('buildFaqItems(shipping, firstOrderOffer)');
+    // 伺服器不查折扣狀態，首單免運那題只在頁面讀到折扣啟用時列出
+    expect(fallback).not.toContain('首次購物');
     expect(page).toContain('useShippingMethods(true)');
     // 其他固定頁不帶 FAQ
     expect(jsonLdBlocks((await render('/about')).html).map((block) => block['@type'])).not.toContain('FAQPage');

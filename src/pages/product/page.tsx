@@ -30,6 +30,7 @@ import {
 } from '../../lib/shopifyImage';
 import { fetchShippingSettings } from '../../lib/promotions';
 import { useFirstOrderOffer } from '../../lib/shippingMethods';
+import { firstOrderSummary } from '../../content/promotionGuide';
 import { fetchStorePickupSettings, type StorePickupSettings } from '../../lib/pickupPoints';
 import { computeFreeShippingGap, DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../../domain/shipping';
 import { cheapestHomeFee, hasPickupFreeTier, resolveShippingMethods } from '../../domain/shippingMethods';
@@ -1386,7 +1387,7 @@ export default function ProductPage() {
                     <i className="ri-gift-line" aria-hidden="true"></i>
                     {firstOrderOffer ? (
                       <span className="font-semibold">
-                        首次購物{firstOrderOffer.minSpend > 0 ? `滿 ${formatTwd(firstOrderOffer.minSpend)} ` : ''}免運，不用註冊
+                        {firstOrderSummary(firstOrderOffer.minSpend)}
                       </span>
                     ) : (
                       <>

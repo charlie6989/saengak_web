@@ -14,9 +14,11 @@ import { getShopifyArticles, lookupShopifyArticleByHandle, getShopifyProducts, g
 import { articleProductPlan, orderPlannedProducts, splitArticleBlocks, type ArticleBlock } from '../../domain/articleProducts';
 import { trackSelectArticleItem } from '../../lib/funnelEvents';
 import ArticleProductCard from '../../components/feature/ArticleProductCard';
+import FirstOrderNote from '../../components/feature/FirstOrderNote';
 import ArticleIntroProductLink from '../../components/feature/ArticleIntroProductLink';
 import { compareAtPriceLabel } from '../../domain/solutionSection';
 import { shopifyImageUrl } from '../../lib/shopifyImage';
+import { useFirstOrderOffer } from '../../lib/shippingMethods';
 
 interface TocItem {
   id: string;
@@ -51,6 +53,8 @@ export default function BlogArticle() {
   const [reloadKey, setReloadKey] = useState(0);
   const [activeTocId, setActiveTocId] = useState<string>('');
   const [readingProgress, setReadingProgress] = useState(0);
+
+  const firstOrderOffer = useFirstOrderOffer();
 
   const activeHandle = handle || 'daily-feminine-care-guide';
 
@@ -475,7 +479,7 @@ export default function BlogArticle() {
                   <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.before }} />
                   {/* 桌機改放右側欄，這裡只在手機與平板顯示 */}
                   <div className="lg:hidden">
-                    <ArticleProductCard products={articleProducts} articleHandle={activeHandle} />
+                    <ArticleProductCard products={articleProducts} articleHandle={activeHandle} firstOrderOffer={firstOrderOffer} />
                   </div>
                   {articleSplit.after && <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.after }} />}
                 </>
@@ -567,6 +571,7 @@ export default function BlogArticle() {
                     </Link>
                   ))}
                 </div>
+                <FirstOrderNote offer={firstOrderOffer} className="mt-4 border-t border-gray-100 pt-3.5" />
               </div>
               )}
 

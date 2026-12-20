@@ -2,10 +2,14 @@
  * 優惠頁固定的說明文字（使用步驟、使用須知）。頁面（src/pages/promotion）與伺服器 HTML 的爬蟲備援內容（middleware.ts）共用。
  * 活動與優惠券本身每次從 Supabase 讀，不放進伺服器 HTML。
  */
+import { formatTwd } from '../domain/shippingMethods.js';
+
 export const PROMOTION_FREE_SHIPPING_HEADING = '自動免運，不必領券';
 export const promotionFreeShippingText = (rule: string) => `${rule}，結帳頁自動計算運費。使用折扣碼時，免運資格以折扣後的商品金額計算。`;
-/** 首單免運開放時（Shopify 折扣啟用）接在自動免運說明之前。 */
-export const promotionFirstOrderText = (minSpend: string) => `首次購物滿 ${minSpend} 免運，不用註冊，購物車自動套用；宅配與超商取貨皆適用，每人一次，不與其他折扣碼併用。`;
+/** 首單免運一句話說明：商品頁、文章頁商品區與下面的完整說明共用。只在 Shopify 折扣啟用時使用。 */
+export const firstOrderSummary = (minSpend: number) => `首次購物${minSpend > 0 ? `滿 ${formatTwd(minSpend)} ` : ''}免運，不用註冊`;
+/** 首單免運完整說明：優惠頁（接在自動免運說明之前）、常見問題與 llms.txt 共用。 */
+export const promotionFirstOrderText = (minSpend: number) => `${firstOrderSummary(minSpend)}，購物車自動套用；宅配與超商取貨皆適用，每人一次，不與其他折扣碼併用。`;
 
 export const PROMOTION_STEPS_HEADING = '輕鬆享受折扣 3 步驟';
 export const PROMOTION_STEPS_INTRO = '簡單三步，將質感好物以最優價格帶入您的日常。';

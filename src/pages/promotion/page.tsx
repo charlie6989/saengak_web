@@ -15,7 +15,7 @@ import {
 } from '../../lib/promotions';
 import type { Promotion, UserCoupon, CouponCategory } from '../../types/promotions';
 import { siteContent } from '../../content/site';
-import { formatTwd, freeShippingRule } from '../../domain/shippingMethods';
+import { freeShippingRule } from '../../domain/shippingMethods';
 import { useFirstOrderOffer, useShippingMethods } from '../../lib/shippingMethods';
 import {
   PROMOTION_FAQS,
@@ -287,7 +287,7 @@ export default function PromotionPage() {
                 <h3 className="text-base font-bold text-gray-900">{PROMOTION_FREE_SHIPPING_HEADING}</h3>
                 {firstOrderOffer && (
                   <p className="mt-1 text-sm font-semibold leading-6 text-brand" data-testid="promotion-first-order">
-                    {promotionFirstOrderText(formatTwd(firstOrderOffer.minSpend))}
+                    {promotionFirstOrderText(firstOrderOffer.minSpend)}
                   </p>
                 )}
                 <p className="mt-1 text-sm leading-6 text-gray-600">
