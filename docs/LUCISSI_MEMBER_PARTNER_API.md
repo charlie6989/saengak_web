@@ -31,6 +31,8 @@ X-Partner-Signature: hex(HMAC-SHA256(PARTNER_MEMBER_SECRET, `${timestamp}.${rawB
 
 ## CARE 端權益流程（`POST /api/promotions/lucissi-member-perk`）
 
+> 2026-12-20 店主決定關閉：兩個旗標都設為 `false`，不再顯示或發碼，由不用註冊、滿 NT$199 的首單免運（Shopify 折扣 `FIRSTSHIP`）取代。以下為保留的程式行為。
+
 1. 會員登入且 Email 已驗證；伺服器端 `LUCISSI_MEMBER_PERK_ENABLED=true`。
 2. 已有 `issued`／`used`／`expired` 紀錄 → 回傳原本的代碼與狀態。2 分鐘內的 `pending` → 回應「建立中」；逾時的 `pending` 清除重來。
 3. 先以會員身分同步呼叫 `claim_guest_orders()` 認領同 Email 的訪客訂單，再檢查付款完成的訂單（`payment_status` paid／partially_refunded，或 `status` paid／shipped／completed）；有就不符合（首單限定）。
