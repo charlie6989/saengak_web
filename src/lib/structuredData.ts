@@ -1,7 +1,7 @@
 import { isProductSoldOut } from '../domain/algorithms.js';
 import { articleModifiedAt } from '../domain/articleDates.js';
 import { isSealedCareProduct } from '../domain/returnPolicy.js';
-import { structuredDataShippingRate } from '../domain/structuredDataShipping.js';
+import { structuredDataShippingOptions } from '../domain/structuredDataShipping.js';
 import { ARTICLE_EDITORIAL_AUTHOR, normalizeLegacyStorefrontCopy } from '../domain/storefrontCopy.js';
 import { classifyCarePillar, getCarePillar, isPeriodCareProduct } from '../content/carePillars.js';
 import { editorialImageAlt, editorialShareImage, editorialStructuredImages } from '../content/editorialImages.js';
@@ -157,13 +157,15 @@ const DELIVERY_TIME: JsonLd = {
   transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
 };
 
-function shippingDetails(price: number): JsonLd {
-  return {
+/** 宅配與超商取貨各一筆；Google 商家資訊允許同一地區列多筆不同運費。 */
+function shippingDetails(price: number): JsonLd[] {
+  return structuredDataShippingOptions(price).map(({ name, fulfillmentType, rate }) => ({
     '@type': 'OfferShippingDetails',
-    shippingRate: { '@type': 'MonetaryAmount', value: structuredDataShippingRate(price), currency: 'TWD' },
+    hasShippingService: { '@type': 'ShippingService', name, fulfillmentType },
+    shippingRate: { '@type': 'MonetaryAmount', value: rate, currency: 'TWD' },
     shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'TW' },
     deliveryTime: DELIVERY_TIME,
-  };
+  }));
 }
 
 /** 商品品牌：結構化資料與 Merchant Center 商品資料用同一個值。 */
