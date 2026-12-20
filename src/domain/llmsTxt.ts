@@ -8,8 +8,10 @@
 
 import { CARE_PILLARS } from '../content/carePillars.js';
 import { publicArticleSet } from '../content/curatedArticles.js';
+import { promotionFirstOrderText } from '../content/promotionGuide.js';
 import { siteContent } from '../content/site.js';
 import { seoForLocation } from '../lib/seo.js';
+import { parseFirstOrderOffer, type FirstOrderOffer } from './firstOrderOffer.js';
 import { normalizeLegacyStorefrontCopy } from './storefrontCopy.js';
 import { formatTwd, freeShippingRule, resolveShippingMethods, shippingFeeSummary } from './shippingMethods.js';
 import type { SitemapProduct } from './sitemap.js';
@@ -47,7 +49,17 @@ export function llmsArticles(shopifyArticles: LlmsArticle[] | null): LlmsArticle
   });
 }
 
-export function renderLlmsTxt(products: SitemapProduct[], articles: LlmsArticle[]): string {
+/**
+ * 首單免運目前是否開放：建置時讀正式站的公開 API（與前台相同來源，建置環境不需要 Admin 金鑰）。
+ * 讀取失敗時丟出錯誤，由建置外掛警告並略過這一行。停用折扣後要重新部署，llms.txt 才會移除。
+ */
+export async function fetchLiveFirstOrderOffer(fetchImpl: typeof fetch = fetch): Promise<FirstOrderOffer | null> {
+  const response = await fetchImpl(`${SITE_URL}/api/shopify/discounts`, { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return parseFirstOrderOffer(((await response.json()) as { firstOrderOffer?: unknown } | null)?.firstOrderOffer);
+}
+
+export function renderLlmsTxt(products: SitemapProduct[], articles: LlmsArticle[], firstOrderOffer: FirstOrderOffer | null = null): string {
   const home = seoForLocation('/');
   const shipping = resolveShippingMethods({ pickupEnabled: true });
 
@@ -90,6 +102,7 @@ export function renderLlmsTxt(products: SitemapProduct[], articles: LlmsArticle[
     '## 購物說明',
     '',
     `- 運費：${shippingFeeSummary(shipping)}；${freeShippingRule(shipping)}。`,
+    ...(firstOrderOffer ? [`- 首單免運：${promotionFirstOrderText(firstOrderOffer.minSpend)}`] : []),
     pageLine('/faq'),
     pageLine('/return-policy'),
     pageLine('/customer-service'),

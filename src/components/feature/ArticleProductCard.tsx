@@ -4,13 +4,19 @@ import { shopifyImageUrl } from '../../lib/shopifyImage';
 import { formatTwd } from '../../domain/algorithms';
 import { compareAtPriceLabel } from '../../domain/solutionSection';
 import { trackSelectArticleItem } from '../../lib/funnelEvents';
+import type { FirstOrderOffer } from '../../domain/firstOrderOffer';
 import { sanitizeProductTitle } from './ProductCard';
+import FirstOrderNote from './FirstOrderNote';
 
 /**
  * 文章正文中的商品卡（src/domain/articleProducts.ts），每篇一張。
  * 方形大圖（2026-12-10 起；原本 64px 小圖在手機上看不清楚）：手機一列約兩張半、可左右滑，平板以上三欄。
  */
-export default function ArticleProductCard({ products, articleHandle }: { products: ShopifyProduct[]; articleHandle: string }) {
+export default function ArticleProductCard({ products, articleHandle, firstOrderOffer = null }: {
+  products: ShopifyProduct[];
+  articleHandle: string;
+  firstOrderOffer?: FirstOrderOffer | null;
+}) {
   const list = products.slice(0, 3);
   if (list.length === 0) return null;
 
@@ -53,6 +59,7 @@ export default function ArticleProductCard({ products, articleHandle }: { produc
           );
         })}
       </ul>
+      <FirstOrderNote offer={firstOrderOffer} className="mt-3 px-4 sm:px-0" />
     </aside>
   );
 }

@@ -1,4 +1,6 @@
 import { siteContent } from './site.js';
+import { promotionFirstOrderText } from './promotionGuide.js';
+import type { FirstOrderOffer } from '../domain/firstOrderOffer.js';
 import {
   COD_REFUSAL_RULE,
   DISPATCH_PROMISE,
@@ -16,6 +18,7 @@ import {
  *
  * 配送與運費的答案依 `shipping` 產生。頁面先用程式預設值、讀到 site_settings 後再更新；
  * 伺服器只用程式預設值，所以 site_settings 的運費改了，`src/domain/shipping.ts` 等預設值也要一起改。
+ * 首單免運那題只在頁面讀到 Shopify 折扣啟用時才列出；伺服器不查折扣狀態，所以不放，避免停用後仍宣傳。
  * 這個檔案也給伺服器使用，不可引用 React 或瀏覽器專用模組。
  */
 export interface FaqItem {
@@ -35,7 +38,7 @@ export const FAQ_CATEGORIES = [
   { id: 'return', name: '退換貨', icon: 'ri-arrow-go-back-line' },
 ];
 
-export function buildFaqItems(shipping: ShippingMethods): FaqItem[] {
+export function buildFaqItems(shipping: ShippingMethods, firstOrderOffer: FirstOrderOffer | null = null): FaqItem[] {
   const pickupServices = shipping.pickupMethods.map((method) => `${method.label}（${method.service}）`).join('、');
   return [
     {
@@ -74,6 +77,12 @@ export function buildFaqItems(shipping: ShippingMethods): FaqItem[] {
       question: '配送費用如何計算？',
       answer: `運費依配送方式計算：${shippingFeeSummary(shipping)}。${hasPickupFreeTier(shipping) ? `超商取貨單筆商品金額滿 ${formatTwd(shipping.pickupFreeShippingThreshold)}、宅配單筆商品金額滿 ${formatTwd(shipping.freeShippingThreshold)} 免運。` : `單筆商品金額滿 ${formatTwd(shipping.freeShippingThreshold)} 免運，任何配送方式皆適用。`}${shipping.pickupMethods.length ? `超商取貨包裹限${PICKUP_SIZE_SUMMARY}。` : ''}使用折扣碼時，免運資格與實際運費以結帳頁計算的結果為準。`
     },
+    ...(firstOrderOffer ? [{
+      id: 'first-order',
+      category: 'shipping',
+      question: '第一次購買有免運優惠嗎？',
+      answer: `有。${promotionFirstOrderText(firstOrderOffer.minSpend)}是否為首次購物，以結帳時填寫的 Email 判斷。`
+    }] : []),
     {
       id: '7',
       category: 'payment',
