@@ -5,9 +5,11 @@
 - 原因：舊優惠要註冊領碼、不限金額，和不用註冊、滿 NT$199 的首單免運重疊，只買 NT$20 也會免運。
 - 已發代碼（正式 Supabase `partner_member_perks`，只讀）：共 2 筆，都是我們的測試帳號，1 筆已使用、1 筆已失效，沒有未使用的代碼。
 - 已執行（Vercel `saengak-web-d2ux` production，Claude 用店主已登入的 Vercel CLI）：`LUCISSI_MEMBER_PERK_ENABLED` 與 `VITE_PUBLIC_LUCISSI_MEMBER_PERK_ENABLED` 都改為 `false`。程式沒有刪，之後可以再開。
-- 尚未生效：環境變數要重新建置才會套用。直接重新部署同一版會被專案的 Ignored Build Step 取消（只有文件以外的檔案有變更才建置），所以由這個 PR 更新 `.env.example` 說明，合併後觸發建置。只改文件的合併也不會建置（PR #336 就沒有），GitHub 上的 Vercel 狀態仍顯示成功。
+- 生效方式：環境變數要重新建置才會套用。直接重新部署同一版會被專案的 Ignored Build Step 取消（只有文件以外的檔案有變更才建置），所以由這個 PR 更新 `.env.example` 說明，合併後觸發建置。只改文件的合併也不會建置（PR #336 就沒有），GitHub 上的 Vercel 狀態仍顯示成功。
 - 關閉前的正式站（訪客、375 寬）：`/promotion` 仍顯示「會員首單免運」卡片；以無效登入呼叫領碼 API 回 401（開啟中；關閉後應回 503）。
-- 未確認：合併部署後 `/promotion` 卡片消失、領碼 API 回 503、首單免運照常。
+- 已合併（PR #337，merge `56728d9`，店主說「合併」；CI 通過，Codex 無意見），Vercel 正式部署 `dpl_A5qzdnXNQ2TS4rEFLkP7aDzVeHnj` Ready。
+- 關閉後的正式站（同日，訪客、375 寬、`?ga_internal=1`）：`/promotion` 領取卡片消失；領碼 API 由 401 變 503；首頁、商品頁、優惠頁與購物車的首單免運（滿 NT$199）照常，沒有頁面錯誤。
+- 未確認：登入後的註冊完成頁與會員中心沒有實際看（與優惠頁同一個卡片元件、同一個開關）。
 
 ## 首單免運：不用註冊、滿 NT$199（2026-12-20，店主選「先做首單優惠」→「首單免運、不用註冊、滿 NT$199」，分支 `claude/guest-first-order-free-shipping`）
 
