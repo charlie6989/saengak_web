@@ -7,7 +7,7 @@ const perk = vi.hoisted(() => ({ adminGraphql: vi.fn() }));
 vi.mock('../api/_lib/member-perk.js', () => ({ adminGraphql: perk.adminGraphql }));
 
 import { emailHasPriorOrder } from '../api/_lib/first-order.js';
-import { readFirstOrderOffer } from '../api/shopify/discounts.js';
+import { GET, readFirstOrderOffer } from '../api/shopify/discounts.js';
 import { fetchFirstOrderOffer, fetchShippingSettings, toPublicPromotions } from '../src/lib/promotions';
 
 const offer = { code: FIRST_ORDER_CODE, minSpend: 199 };
@@ -40,7 +40,7 @@ describe('購物車的首單免運狀態', () => {
 });
 
 describe('由 Shopify 折扣判斷是否開放', () => {
-  const node = (codeDiscount: Record<string, unknown> = {}) => [{
+  const node = (codeDiscount: Record<string, unknown> = {}) => ({
     id: 'gid://shopify/DiscountCodeNode/9',
     codeDiscount: {
       status: 'ACTIVE',
@@ -49,7 +49,7 @@ describe('由 Shopify 折扣判斷是否開放', () => {
       usageLimit: null,
       ...codeDiscount,
     },
-  }] as any;
+  }) as any;
 
   it('啟用的免運折扣回傳代碼與最低消費', () => {
     expect(readFirstOrderOffer(node())).toEqual(offer);
@@ -63,6 +63,35 @@ describe('由 Shopify 折扣判斷是否開放', () => {
     ['代碼不同', { codes: { nodes: [{ code: 'FREESHIP' }] } }],
   ])('%s視為未開放', (_label, override) => {
     expect(readFirstOrderOffer(node(override))).toBeNull();
+  });
+
+  it('查無折扣視為未開放', () => {
+    expect(readFirstOrderOffer(null)).toBeNull();
+    expect(readFirstOrderOffer(undefined)).toBeNull();
+  });
+
+  it('API 直接以代碼查詢，不受折扣清單前 50 筆限制', async () => {
+    vi.stubEnv('SHOPIFY_APP_CLIENT_ID', 'id');
+    vi.stubEnv('SHOPIFY_APP_CLIENT_SECRET', 'secret');
+    const queries: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (String(url).includes('/admin/oauth/')) return new Response(JSON.stringify({ access_token: 'token', expires_in: 3600 }));
+      if (String(url).includes('/graphql.json')) {
+        queries.push(JSON.parse(String(init?.body)).query);
+        return new Response(JSON.stringify({ data: { codeDiscountNodes: { nodes: [] }, firstOrder: node() } }));
+      }
+      return new Response('[]');
+    }));
+    try {
+      const response = await GET(new Request('https://lucissicare.com/api/shopify/discounts'));
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ firstOrderOffer: offer });
+      expect(queries).toHaveLength(1);
+      expect(queries[0]).toContain('codeDiscountNodeByCode(code: "FIRSTSHIP")');
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
   });
 
   it('不列在優惠券卡片，也不能領取歸戶', () => {

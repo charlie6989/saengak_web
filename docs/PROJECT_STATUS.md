@@ -5,7 +5,7 @@
 - 規則：首次在 CARE 購物、商品滿 NT$199 免運，訪客與會員都能用；每人一次；宅配與超商取貨皆適用；不與其他折扣碼併用；已達滿額免運（超商 NT$699、宅配 NT$1,500）時不使用。母站 lucissi.com 是另一間 Shopify 商店，不適用。
 - Shopify（已在 CARE 後台 `gh2xgs-zf` 建立，Claude 經 Chrome）：免運折扣 `FIRSTSHIP`（id 1512719974467），所有顧客、所有國家、最低消費 199、每位顧客限用一次、不可併用、無結束日，狀態「生效中」。
 - 程式設定（合併部署後才生效）：
-  - 開關就是 Shopify 折扣本身：`/api/shopify/discounts` 回傳 `firstOrderOffer`（代碼與最低消費），折扣停用就回 null，網站改回原本的會員領碼文案，不必改程式。最低消費也跟著 Shopify 走。
+  - 開關就是 Shopify 折扣本身：`/api/shopify/discounts` 回傳 `firstOrderOffer`（代碼與最低消費），折扣停用就回 null，網站改回原本的會員領碼文案，不必改程式。最低消費也跟著 Shopify 走。直接以代碼查詢，不受折扣清單前 50 筆限制（Codex 審查指出：會員個人代碼每人一筆，會把它擠出清單）。
   - 購物車滿最低消費自動套用，未達時顯示差額，「湊免運推薦」改用這個差額。規則在 `src/domain/firstOrderOffer.ts`。
   - 訪客只能帶 `FIRSTSHIP`，其他代碼仍回 `GUEST_DISCOUNT_REQUIRES_LOGIN`。
   - 首單判斷：`/api/create-shopify-cart` 在 Turnstile 或會員驗證之後，以 Shopify Admin `customerByIdentifier.numberOfOrders` 查 Email（`api/_lib/first-order.ts`）。已有訂單（含已取消）就不帶代碼，購物車改回一般運費並請顧客重新確認。查詢失敗或超過 4 秒時放行，由 Shopify 的每人一次把關。

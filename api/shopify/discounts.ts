@@ -77,6 +77,7 @@ interface ShopifyGraphQLResponse {
     codeDiscountNodes?: {
       nodes?: ShopifyDiscountNode[];
     };
+    firstOrder?: ShopifyDiscountNode | null;
   };
   errors?: Array<{ message: string; [key: string]: any }>;
 }
@@ -396,9 +397,9 @@ export function isMemberPerkDiscountNode(n: ShopifyDiscountNode): boolean {
  * 首單免運是否開放：只看 Shopify 上代碼為 FIRST_ORDER_CODE、狀態 ACTIVE 的免運折扣。
  * 不是免運折扣（有 customerGets）、以件數為門檻、或已達使用上限時視為未開放，避免網站宣傳用不了的優惠。
  */
-export function readFirstOrderOffer(nodes: ShopifyDiscountNode[]): FirstOrderOffer | null {
-  const cd = nodes.find((n) => (n.codeDiscount?.codes?.nodes ?? []).some((node) => isFirstOrderCode(node.code)))?.codeDiscount;
-  if (!cd || cd.status !== 'ACTIVE' || cd.customerGets || cd.minimumRequirement?.greaterThanOrEqualToQuantity) return null;
+export function readFirstOrderOffer(node: ShopifyDiscountNode | null | undefined): FirstOrderOffer | null {
+  const cd = node?.codeDiscount;
+  if (!cd || !(cd.codes?.nodes ?? []).some((item) => isFirstOrderCode(item.code)) || cd.status !== 'ACTIVE' || cd.customerGets || cd.minimumRequirement?.greaterThanOrEqualToQuantity) return null;
   if (typeof cd.usageLimit === 'number' && (cd.asyncUsageCount ?? 0) >= cd.usageLimit) return null;
   const minSpend = Number(cd.minimumRequirement?.greaterThanOrEqualToSubtotal?.amount ?? 0);
   return Number.isFinite(minSpend) ? { code: FIRST_ORDER_CODE, minSpend } : null;
@@ -511,8 +512,15 @@ export async function GET(request: Request): Promise<Response> {
       return jsonResponse({ error: 'Shopify authentication failed' }, { status: 502, headers: corsHeaders });
     }
 
+    // 首單免運直接以代碼查詢：會員個人代碼每人一筆，會把它擠出前 50 筆
     const query = `
       query GetShopifyDiscounts {
+        firstOrder: codeDiscountNodeByCode(code: "${FIRST_ORDER_CODE}") {
+          id
+          codeDiscount {
+            ${CODE_DISCOUNT_FIELDS}
+          }
+        }
         codeDiscountNodes(first: 50) {
           nodes {
             id
@@ -580,7 +588,7 @@ export async function GET(request: Request): Promise<Response> {
         source: 'shopify_admin_api',
         store: domain,
         siteSettings,
-        firstOrderOffer: readFirstOrderOffer(nodes),
+        firstOrderOffer: readFirstOrderOffer(shopifyData?.data?.firstOrder),
       },
       { status: 200, headers: corsHeaders },
     );
