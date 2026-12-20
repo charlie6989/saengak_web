@@ -6,8 +6,10 @@ import { formatTwd } from '../domain/shippingMethods.js';
 
 export const PROMOTION_FREE_SHIPPING_HEADING = '自動免運，不必領券';
 export const promotionFreeShippingText = (rule: string) => `${rule}，結帳頁自動計算運費。使用折扣碼時，免運資格以折扣後的商品金額計算。`;
-/** 首單免運一句話說明：商品頁、文章頁商品區與下面的完整說明共用。只在 Shopify 折扣啟用時使用。 */
-export const firstOrderSummary = (minSpend: number) => `首次購物${minSpend > 0 ? `滿 ${formatTwd(minSpend)} ` : ''}免運，不用註冊`;
+/** 首單免運最短的說法：手機公告列用。以下三句都只在 Shopify 折扣啟用時使用。 */
+export const firstOrderRule = (minSpend: number) => `首次購物${minSpend > 0 ? `滿 ${formatTwd(minSpend)} ` : ''}免運`;
+/** 首單免運一句話說明：公告列、商品頁、文章頁商品區與下面的完整說明共用。 */
+export const firstOrderSummary = (minSpend: number) => `${firstOrderRule(minSpend)}，不用註冊`;
 /** 首單免運完整說明：優惠頁（接在自動免運說明之前）、常見問題與 llms.txt 共用。 */
 export const promotionFirstOrderText = (minSpend: number) => `${firstOrderSummary(minSpend)}，購物車自動套用；宅配與超商取貨皆適用，每人一次，不與其他折扣碼併用。`;
 

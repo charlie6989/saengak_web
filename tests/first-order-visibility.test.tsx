@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import ArticleProductCard from '../src/components/feature/ArticleProductCard';
+import AnnouncementText from '../src/components/feature/AnnouncementText';
 import FirstOrderNote from '../src/components/feature/FirstOrderNote';
 import { buildFaqItems } from '../src/content/faq';
 import { firstOrderSummary, promotionFirstOrderText } from '../src/content/promotionGuide';
@@ -18,6 +19,14 @@ describe('首單免運露出：折扣開放才顯示，停用就消失', () => {
     expect(firstOrderSummary(199)).toBe('首次購物滿 NT$199 免運，不用註冊');
     expect(firstOrderSummary(0)).toBe('首次購物免運，不用註冊');
     expect(promotionFirstOrderText(250)).toContain('首次購物滿 NT$250 免運，不用註冊，購物車自動套用；');
+  });
+
+  it('頂部公告列：開放時手機一句、桌機加滿額免運；停用時換回原本的滿額免運', () => {
+    const text = (current: typeof offer | null) => renderToStaticMarkup(<AnnouncementText offer={current} />);
+    expect(text(offer)).toContain('<span class="sm:hidden">LUCISSI 的日常照護系列｜首次購物滿 NT$199 免運</span>');
+    expect(text(offer)).toContain('首次購物滿 NT$199 免運，不用註冊<span class="hidden lg:inline">｜超商取貨滿 NT$699、宅配滿 NT$1,500 免運</span>');
+    expect(text(null)).toBe('<span class="sm:hidden">LUCISSI 的日常照護系列｜超商取貨滿 NT$699 免運</span><span class="hidden sm:inline">LUCISSI 的日常照護系列｜超商取貨滿 NT$699、宅配滿 NT$1,500 免運</span>');
+    expect(readFileSync('src/components/feature/Header.tsx', 'utf8')).toContain('<AnnouncementText offer={announcedOffer} />');
   });
 
   it('文章頁商品區', () => {

@@ -1,13 +1,13 @@
 import BrandLogo from '../base/BrandLogo';
-import { CARE_PILLARS, ENDORSEMENT, resolveCategoryName } from '../../content/carePillars';
-import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD } from '../../domain/shipping';
-import { formatTwd } from '../../domain/shippingMethods';
+import { CARE_PILLARS, resolveCategoryName } from '../../content/carePillars';
 import { useState, useEffect, useRef, useContext } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useCart } from '../../contexts/CartContext';
 import { AuthContext } from '../../contexts/AuthContext';
+import AnnouncementText from './AnnouncementText';
 import AuthModal from './AuthModal';
 import SearchOverlay from './SearchOverlay';
+import { useAnnouncedFirstOrderOffer } from '../../lib/shippingMethods';
 import { trackNavClick, type NavClickTarget } from '../../lib/funnelEvents';
 
 export default function Header() {
@@ -21,6 +21,7 @@ export default function Header() {
   const userMenuRef = useRef<HTMLDivElement>(null);
   const { getTotalItems, setIsCartOpen } = useCart();
   const location = useLocation();
+  const announcedOffer = useAnnouncedFirstOrderOffer();
   const navigate = useNavigate();
 
   const userDisplayName = String(
@@ -109,10 +110,6 @@ export default function Header() {
     : '';
   const desktopNavClass = (active: boolean) =>
     `text-sm xl:text-base font-semibold transition-colors duration-200 whitespace-nowrap hover:text-brand outline-hidden focus:outline-hidden ${active ? 'text-brand border-b border-brand' : 'text-[#2A2725]'}`;
-  // 公告列不另打 API，直接用程式預設門檻（比照 lucissi.com：超商取貨滿 NT$699、宅配滿 NT$1,500 免運）。
-  // 超商取貨關閉或 site_settings 門檻改變時，這裡要一起改。手機寬度只放得下超商那一句。
-  const pickupFree = `超商取貨滿 ${formatTwd(DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD)}`;
-  const homeFree = `宅配滿 ${formatTwd(DEFAULT_FREE_SHIPPING_THRESHOLD)}`;
 
   return (
     <>
@@ -122,8 +119,7 @@ export default function Header() {
         style={{ height: 'var(--marquee-height)', fontFamily: "Noto Sans TC, sans-serif" }}
       >
         <p className="flex h-full items-center justify-center whitespace-nowrap px-4 text-xs text-white sm:text-sm">
-          <span className="sm:hidden">{ENDORSEMENT}｜{pickupFree} 免運</span>
-          <span className="hidden sm:inline">{ENDORSEMENT}｜{pickupFree}、{homeFree} 免運</span>
+          <AnnouncementText offer={announcedOffer} />
         </p>
       </div>
 
