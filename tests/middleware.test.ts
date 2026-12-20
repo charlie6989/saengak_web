@@ -704,7 +704,7 @@ describe('product structured data', () => {
     availableForSale: true,
   };
   type ShippingDetail = {
-    hasShippingService: { name: string; fulfillmentType: string };
+    hasShippingService: { '@id': string; name: string; fulfillmentType: string; shippingConditions: Record<string, any>[] };
     shippingRate: { value: number; currency: string };
     shippingDestination: { addressCountry: string };
     deliveryTime: Record<string, any>;
@@ -714,17 +714,26 @@ describe('product structured data', () => {
 
   it('states both ways to ship within Taiwan: home delivery NT$130 and convenience-store pickup NT$69', () => {
     const details = offersAt(57).shippingDetails;
-    expect(details.map((item) => [item.hasShippingService, item.shippingRate])).toEqual([
-      [
-        { '@type': 'ShippingService', name: '宅配', fulfillmentType: 'https://schema.org/FulfillmentTypeDelivery' },
-        { '@type': 'MonetaryAmount', value: 130, currency: 'TWD' },
-      ],
-      [
-        { '@type': 'ShippingService', name: '超商取貨', fulfillmentType: 'https://schema.org/FulfillmentTypeCollectionPoint' },
-        { '@type': 'MonetaryAmount', value: 69, currency: 'TWD' },
-      ],
+    expect(details.map(({ hasShippingService: service, shippingRate }) => [service['@id'], service.name, service.fulfillmentType, shippingRate])).toEqual([
+      ['https://lucissicare.com/#shipping-home', '宅配', 'https://schema.org/FulfillmentTypeDelivery', { '@type': 'MonetaryAmount', value: 130, currency: 'TWD' }],
+      ['https://lucissicare.com/#shipping-pickup', '超商取貨', 'https://schema.org/FulfillmentTypeCollectionPoint', { '@type': 'MonetaryAmount', value: 69, currency: 'TWD' }],
     ]);
     for (const item of details) expect(item.shippingDestination.addressCountry).toBe('TW');
+  });
+
+  // Google 把 ShippingService 當成運送政策，shippingConditions 必填（2026-12-21 複合式搜尋結果測試）
+  it('gives each shipping service the conditions Google requires, the same on every product page', () => {
+    const policies = (price: number) => offersAt(price).shippingDetails.map((item) => item.hasShippingService.shippingConditions);
+    const summary = policies(57).map((conditions) => conditions.map((c) => {
+      expect(c['@type']).toBe('ShippingConditions');
+      expect(c.shippingDestination).toEqual({ '@type': 'DefinedRegion', addressCountry: 'TW' });
+      return [c.orderValue.minValue, c.orderValue.maxValue, c.orderValue.currency, c.shippingRate.value, c.shippingRate.currency];
+    }));
+    expect(summary).toEqual([
+      [[0, DEFAULT_FREE_SHIPPING_THRESHOLD - 1, 'TWD', 130, 'TWD'], [DEFAULT_FREE_SHIPPING_THRESHOLD, undefined, 'TWD', 0, 'TWD']],
+      [[0, DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD - 1, 'TWD', 69, 'TWD'], [DEFAULT_PICKUP_FREE_SHIPPING_THRESHOLD, undefined, 'TWD', 0, 'TWD']],
+    ]);
+    expect(policies(DEFAULT_FREE_SHIPPING_THRESHOLD)).toEqual(policies(57));
   });
 
   it.each([

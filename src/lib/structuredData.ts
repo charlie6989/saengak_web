@@ -157,13 +157,29 @@ const DELIVERY_TIME: JsonLd = {
   transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
 };
 
-/** 宅配與超商取貨各一筆；Google 商家資訊允許同一地區列多筆不同運費。 */
+const SHIPPING_DESTINATION: JsonLd = { '@type': 'DefinedRegion', addressCountry: 'TW' };
+const twd = (value: number): JsonLd => ({ '@type': 'MonetaryAmount', value, currency: 'TWD' });
+
+/**
+ * 宅配與超商取貨各一筆；Google 商家資訊允許同一地區列多筆不同運費。
+ * hasShippingService 標明送到地址或取貨點。Google 把它當成「運送政策」檢查，一定要有 shippingConditions
+ * （2026-12-21 複合式搜尋結果測試：沒有時列為無效項目），所以寫出未達與已達免運門檻兩個條件。
+ */
 function shippingDetails(price: number): JsonLd[] {
-  return structuredDataShippingOptions(price).map(({ name, fulfillmentType, rate }) => ({
+  return structuredDataShippingOptions(price).map(({ id, name, fulfillmentType, rate, fee, freeFrom }) => ({
     '@type': 'OfferShippingDetails',
-    hasShippingService: { '@type': 'ShippingService', name, fulfillmentType },
-    shippingRate: { '@type': 'MonetaryAmount', value: rate, currency: 'TWD' },
-    shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'TW' },
+    hasShippingService: {
+      '@type': 'ShippingService',
+      '@id': `${absoluteUrl('/')}#${id}`,
+      name,
+      fulfillmentType,
+      shippingConditions: [
+        { orderValue: { '@type': 'MonetaryAmount', minValue: 0, maxValue: freeFrom - 1, currency: 'TWD' }, shippingRate: twd(fee) },
+        { orderValue: { '@type': 'MonetaryAmount', minValue: freeFrom, currency: 'TWD' }, shippingRate: twd(0) },
+      ].map((condition) => ({ '@type': 'ShippingConditions', shippingDestination: SHIPPING_DESTINATION, ...condition })),
+    },
+    shippingRate: twd(rate),
+    shippingDestination: SHIPPING_DESTINATION,
     deliveryTime: DELIVERY_TIME,
   }));
 }

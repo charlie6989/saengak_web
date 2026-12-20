@@ -1,10 +1,17 @@
 import { cheapestHomeFee, freeShippingThresholdFor, resolveShippingMethods } from './shippingMethods.js';
 
 export interface StructuredDataShippingOption {
+  /** 運送政策的 @id 片段（https://lucissicare.com/#…），每個商品頁相同 */
+  id: string;
   name: string;
   /** schema.org FulfillmentTypeEnumeration：送到地址，或送到取貨點由顧客領取 */
   fulfillmentType: string;
+  /** 這個商品單買一件的運費 */
   rate: number;
+  /** 未達免運門檻的運費 */
+  fee: number;
+  /** 單筆滿多少免運 */
+  freeFrom: number;
 }
 
 /**
@@ -16,13 +23,12 @@ export interface StructuredDataShippingOption {
  */
 export function structuredDataShippingOptions(price: number): StructuredDataShippingOption[] {
   const methods = resolveShippingMethods({ pickupEnabled: true });
-  const rate = (fee: number, pickup: boolean) => (price >= freeShippingThresholdFor(methods, pickup) ? 0 : fee);
+  const option = (id: string, name: string, type: string, fee: number, pickup: boolean): StructuredDataShippingOption => {
+    const freeFrom = freeShippingThresholdFor(methods, pickup);
+    return { id, name, fulfillmentType: `https://schema.org/${type}`, rate: price >= freeFrom ? 0 : fee, fee, freeFrom };
+  };
   return [
-    { name: '宅配', fulfillmentType: 'https://schema.org/FulfillmentTypeDelivery', rate: rate(cheapestHomeFee(methods), false) },
-    {
-      name: '超商取貨',
-      fulfillmentType: 'https://schema.org/FulfillmentTypeCollectionPoint',
-      rate: rate(Math.min(...methods.pickupMethods.map((method) => method.fee)), true),
-    },
+    option('shipping-home', '宅配', 'FulfillmentTypeDelivery', cheapestHomeFee(methods), false),
+    option('shipping-pickup', '超商取貨', 'FulfillmentTypeCollectionPoint', Math.min(...methods.pickupMethods.map((method) => method.fee)), true),
   ];
 }
