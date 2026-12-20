@@ -4,7 +4,7 @@
 
 - 規則：首次在 CARE 購物、商品滿 NT$199 免運，訪客與會員都能用；每人一次；宅配與超商取貨皆適用；不與其他折扣碼併用；已達滿額免運（超商 NT$699、宅配 NT$1,500）時不使用。母站 lucissi.com 是另一間 Shopify 商店，不適用。
 - Shopify（已在 CARE 後台 `gh2xgs-zf` 建立，Claude 經 Chrome）：免運折扣 `FIRSTSHIP`（id 1512719974467），所有顧客、所有國家、最低消費 199、每位顧客限用一次、不可併用、無結束日，狀態「生效中」。
-- 程式設定（合併部署後才生效）：
+- 程式設定（已上線）：
   - 開關就是 Shopify 折扣本身：`/api/shopify/discounts` 回傳 `firstOrderOffer`（代碼與最低消費），折扣停用就回 null，網站改回原本的會員領碼文案，不必改程式。最低消費也跟著 Shopify 走。直接以代碼查詢，不受折扣清單前 50 筆限制（Codex 審查指出：會員個人代碼每人一筆，會把它擠出清單）。
   - 購物車滿最低消費自動套用，未達時顯示差額，「湊免運推薦」改用這個差額。規則在 `src/domain/firstOrderOffer.ts`。
   - 訪客只能帶 `FIRSTSHIP`，其他代碼仍回 `GUEST_DISCOUNT_REQUIRES_LOGIN`。
@@ -16,7 +16,12 @@
   - 正式 Shopify（公開 Storefront 憑證建測試購物車，沒有下單）：NT$171 加台灣地址回 `applicable: false`；NT$228 時順豐 NT$130、黑貓 NT$146、7-11／全家／萊爾富 NT$69 都折到 0，應付 NT$228。
   - 本機 375 寬（模擬 `firstOrderOffer` 回應）：滿額自動套用、未滿顯示差額與推薦商品、首頁、商品頁、優惠頁文案。
   - Vitest、build、`verify:content`、`verify:supabase`、兩種 `npm audit` 通過；`npm run typecheck` 通過但根 tsconfig 只有 references、不檢查程式，另跑 `tsc -p tsconfig.app.json`，只剩 20 個原有錯誤，沒有新增。
-- 未確認：正式站的 Email 首單查詢（憑證只在 Vercel，本機跑不了；Admin 權限能否讀 `customerByIdentifier` 要部署後看）、訪客完整結帳流程、真實訂單。
+- 已合併（PR #335，merge `0bd7134`，店主說「合併」；CI 通過；Codex 審過 `501b70f`，提出的一個問題已在 `5c526fb` 修正，修正後未再審），Vercel 正式部署成功。
+- 正式站實測（2026-12-20，全新訪客瀏覽器環境、375 寬、網址加 `?ga_internal=1`，沒有送出結帳）：
+  - `/api/shopify/discounts` 回傳 `firstOrderOffer` `FIRSTSHIP`／199；公開優惠券仍只有 WELCOME100。
+  - NT$171 顯示「首次購物再消費 NT$28 即可免運，不用註冊」；NT$228 顯示「首單免運已自動套用」，宅配與超商運費都是 NT$0；點訪客結帳顯示「首單免運已套用，不用登入」。
+  - 首頁與商品頁文案正確，沒有頁面錯誤。
+- 未確認：Email 首單查詢的實際結果（要通過 Turnstile 才會執行，需店主用買過的 Email 走一次訪客結帳；CARE app 先前已證實具顧客權限）、訪客完整結帳、真實訂單。
 
 ## 數據分析與文章開頭加一行商品連結（2026-12-17，店主問「請分析最近數據 並給予改善建議 目前還是沒有訂單」→ 選第 3 項說「好」，分支 `claude/article-intro-product-link`）
 
