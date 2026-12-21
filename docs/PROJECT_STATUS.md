@@ -12,6 +12,11 @@
 - 沒寫的：夜用衛生棉最多可用幾小時（查到的來源都沒有寫時數）；「液體衛生棉」查詢意圖不明。
 - 欄位：SEO 標題改為「衛生棉多久換一次？夜用、護墊、棉條怎麼換，生理期怎麼清潔」，SEO 說明同步更新；文章標題、摘要、標籤、網址不改。
 - 文件：`docs/shopify/articles/2026-11-23-period-cleansing-pad-change.html` 原本落後於 Shopify（濕巾已改為「標示無添加香料」、生理褲名稱已改為「棉質」），這次以 Shopify 正式版本為底稿，檔案與正式版本重新一致。
+- 已上線：合併前在 CARE Shopify 更新文章 635298119747 的內文、SEO 標題與說明（內文由 GitHub 上已提交的檔案讀入，用後台 HTML 模式寫入）。Storefront API 讀回：SEO 標題、SEO 說明一致，內文正規化空白後一致，文章標題、摘要、標籤、發布日期沒有變。PR #347 的 CI、Vercel 與 Codex 審查完成、沒有意見後合併（`e3208c7`）。
+- 正式站驗證：Googlebot 取得新的 `<title>` 與說明、robots `index,follow`、canonical。Chrome 桌機寬度：整理表 7 列、3 個新小節、12 筆來源、連到底襠文章的連結都正常，沒有橫向溢出。
+- 未驗證：手機寬度。當天短時間送出太多自動請求，Vercel 對這台電腦的 headless 請求顯示驗證頁；Vercel 的攻擊狀態查詢沒有異常，判斷只影響這台電腦。
+- llms.txt 摘要仍是舊文字：#347 只改文件，Vercel 以 Ignored Build Step 略過建置，要等下一次網站部署才會更新。文章頁不受影響（即時讀 Shopify）。
+- 索引（店主同意後，2026-12-21）：Search Console 網址檢查為「網址在 Google 服務中」，按「要求建立索引」後回覆已加入優先檢索佇列；`npm run submit:indexnow` 送出 sitemap 56 個網址，Bing 回 200。
 
 ## 新文章：內褲底襠怎麼挑（2026-12-21，店主說「好，照草稿上線，開 PR，通過後合併」）
 
