@@ -21,6 +21,7 @@ const TALK_HANDLES = [
   'seamless-underwear-pros-cons',
   'period-underwear-guide',
   'safety-shorts-underwear',
+  'underwear-gusset-how-to-choose',
   'intimate-itch-which-doctor',
   'cotton-vs-ice-silk-underwear',
   'intimate-shaving-razor-guide',

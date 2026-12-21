@@ -225,6 +225,24 @@
       "scene": "Inside an open soft linen zip pouch in muted dusty rose resting on a pale oak bathroom shelf beside a softly lit frosted window: a few individually wrapped plain white sanitary pads in blank unprinted wrappers, two small sealed blank wipe sachets with no printing, and a neatly folded spare pair of plain white cotton briefs. Beside the pouch, a small plain white unlabeled pump bottle and a folded white hand towel, with a small green plant at the back. Calm, discreet, prepared period-day routine. No people, no bodies, no blood, no red liquid, no text, no numbers, no logos, no brand names, no tags with writing.",
       "generatedAt": "2026-11-23",
       "generator": "Codex CLI 0.163.0 built-in image generation (ChatGPT sign-in)"
+    },
+    {
+      "id": "talk-thumb-underwear-gusset",
+      "topic": "內褲底襠怎麼挑",
+      "placement": "LUCISSI Talk 文章預覽圖",
+      "promptFile": "creative/talk-v1/thumb-underwear-gusset.txt",
+      "scene": "On a pale oak dresser top beside a softly lit window, a plain white cotton brief is laid flat and its back is folded down to reveal the inside of the crotch, where a slightly thicker double-layer cotton gusset panel with neat stitched edges runs from front to back. Beside it lies a smooth seamless brief in soft almond beige, also folded open to show its gusset, and a neatly folded plain brief in muted dusty rose. A small plain white mesh laundry bag and a ceramic mug of warm tea sit at the edge. Calm, practical close look at fabric and construction. No people, no bodies, no mannequins, no text, no numbers, no logos, no brand names, no tags or labels with writing.",
+      "generatedAt": "2026-12-21",
+      "generator": "Codex CLI 0.163.0 built-in image generation (ChatGPT sign-in)"
+    },
+    {
+      "id": "talk-article-underwear-gusset",
+      "topic": "內褲底襠怎麼挑",
+      "placement": "LUCISSI Talk 文章主圖",
+      "promptFile": "creative/talk-v1/article-underwear-gusset.txt",
+      "scene": "On a pale oak dresser top beside a softly lit window, a plain white cotton brief is laid flat and its back is folded down to reveal the inside of the crotch, where a slightly thicker double-layer cotton gusset panel with neat stitched edges runs from front to back. Beside it lies a smooth seamless brief in soft almond beige, also folded open to show its gusset, and a neatly folded plain brief in muted dusty rose. A small plain white mesh laundry bag and a ceramic mug of warm tea sit at the edge. Calm, practical close look at fabric and construction. No people, no bodies, no mannequins, no text, no numbers, no logos, no brand names, no tags or labels with writing.",
+      "generatedAt": "2026-12-21",
+      "generator": "Codex CLI 0.163.0 built-in image generation (ChatGPT sign-in)"
     }
   ],
   "generator": "Codex CLI built-in image generation (ChatGPT sign-in), one call per prompt, 2026-11-20; source PNGs ~1672x941 kept outside Git",
@@ -719,6 +737,41 @@
       "sha256": "d89f292830e8080346be5289704bc09feb912e7cce65b8a2a372e0a2682be80d",
       "source": "article",
       "key": "period-cleansing"
+    },
+    {
+      "asset": "public/images/talk/thumb-underwear-gusset.webp",
+      "bytes": 175932,
+      "sha256": "7fc739e89d31aaa6db9bdbe999f3073fa1d6fff1f8ea690bb12a1356987b1c5d",
+      "source": "thumb",
+      "key": "underwear-gusset"
+    },
+    {
+      "asset": "public/images/talk/card-underwear-gusset.webp",
+      "bytes": 119358,
+      "sha256": "8b1c074a1264e6f8e996ceb567d0cb982da9d119435f67a9167333d9628a15df",
+      "source": "thumb",
+      "key": "underwear-gusset"
+    },
+    {
+      "asset": "public/images/talk/square-underwear-gusset.webp",
+      "bytes": 80726,
+      "sha256": "4d247c8392b541ca018d540485abcffb476a87391f8b3ba95cc87d099a9f6813",
+      "source": "thumb",
+      "key": "underwear-gusset"
+    },
+    {
+      "asset": "public/images/talk/article-underwear-gusset.webp",
+      "bytes": 91264,
+      "sha256": "d24bc21911cf899cb29375a1c5299d00c8c279319902ccd2512695aa70c5aec8",
+      "source": "article",
+      "key": "underwear-gusset"
+    },
+    {
+      "asset": "public/images/talk/share-underwear-gusset.jpg",
+      "bytes": 161813,
+      "sha256": "91efee56fa1f66ee36f67f12250f8e2d6f6e8d6f7a53b2da58ad3fc045fe0ae0",
+      "source": "thumb",
+      "key": "underwear-gusset"
     }
   ],
   "handles": {
@@ -735,6 +788,7 @@
     "itch-which-doctor": "intimate-itch-which-doctor",
     "cotton-vs-ice-silk": "cotton-vs-ice-silk-underwear",
     "intimate-shaving": "intimate-shaving-razor-guide",
-    "period-cleansing": "period-cleansing-pad-change"
+    "period-cleansing": "period-cleansing-pad-change",
+    "underwear-gusset": "underwear-gusset-how-to-choose"
   }
 }
