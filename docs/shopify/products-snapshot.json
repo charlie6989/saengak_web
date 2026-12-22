@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T01:36:40.699Z",
+ "generatedAt": "2026-12-22T05:56:38.315Z",
  "store": "gh2xgs-zf.myshopify.com",
  "apiVersion": "2025-01",
  "count": 27,
@@ -30,7 +30,7 @@
     "description": "中腰棉混紡女三角褲，蝴蝶結腰頭、雙層底襠，親膚透氣，M–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 48,
+   "totalInventory": 47,
    "metafields": {
     "subtitle": "中腰｜雙層底襠｜蝴蝶結腰頭",
     "highlights": [
@@ -260,7 +260,7 @@
     "description": "低腰半包臀女三角褲，側邊細帶設計、雙層底襠，貼身透氣，M–L 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 69,
+   "totalInventory": 80,
    "metafields": {
     "subtitle": "低腰半包臀｜側邊細帶｜雙層底襠",
     "highlights": [
@@ -460,7 +460,7 @@
     "description": "高衩半包臀女三角褲，雙細帶側腰、雙層底襠，S–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 28,
+   "totalInventory": 24,
    "metafields": {
     "subtitle": "高衩半包臀｜雙細帶側腰｜雙層底襠",
     "highlights": [
@@ -619,7 +619,7 @@
     },
     {
      "title": "極致黑 / XL (62-67kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "85.0",
      "compareAtPrice": null
     },
@@ -667,7 +667,7 @@
     },
     {
      "title": "柔藕粉 / XL (62-67kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "85.0",
      "compareAtPrice": null
     },
@@ -922,7 +922,7 @@
     "description": "腰頭與褲口蕾絲滾邊的女三角褲，純棉雙層底襠，M–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 87,
+   "totalInventory": 83,
    "metafields": {
     "subtitle": "蕾絲滾邊腰頭與褲口｜純棉雙層底襠｜M–XL",
     "highlights": [
@@ -1076,7 +1076,7 @@
     },
     {
      "title": "皮膚色 / M (40-50kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "62.0",
      "compareAtPrice": null
     },
@@ -1100,7 +1100,7 @@
     },
     {
      "title": "麻花灰 / L (50-60kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "62.0",
      "compareAtPrice": null
     },
@@ -1137,7 +1137,7 @@
     "description": "中腰女三角褲，側邊蕾絲點綴、純棉雙層底襠，M–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 32,
+   "totalInventory": 30,
    "metafields": {
     "subtitle": "中腰｜蕾絲邊｜純棉雙層底襠",
     "highlights": [
@@ -1269,7 +1269,7 @@
     },
     {
      "title": "粉棕色 / M (40-50kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "67.0",
      "compareAtPrice": null
     },
@@ -1309,7 +1309,7 @@
     "description": "中腰冰絲女三角褲，無痕切邊、布面平滑，適合搭配日常褲裝，M–XL 尺碼（40–77.5 kg）。"
    },
    "availableForSale": true,
-   "totalInventory": 112,
+   "totalInventory": 131,
    "metafields": {
     "subtitle": "中腰｜冰絲無痕切邊｜M–XL（至 77.5 kg）",
     "highlights": [
@@ -1451,7 +1451,7 @@
     },
     {
      "title": "自然杏 / L (52.5-62.5kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "54.0",
      "compareAtPrice": null
     },
@@ -1487,7 +1487,7 @@
     },
     {
      "title": "柔豆沙 / L (52.5-62.5kg)",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "54.0",
      "compareAtPrice": null
     },
@@ -1559,7 +1559,7 @@
     "description": "高腰棉質女內褲，無縫剪裁包覆舒適，素色與印花多款，M–XL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 33,
+   "totalInventory": 31,
    "metafields": {
     "subtitle": "高腰｜棉質無縫｜素色與印花",
     "highlights": [
@@ -1758,7 +1758,7 @@
     "description": "高腰棉質生理褲，前後加長防漏層，經期與夜間穿著，L–XXL 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 43,
+   "totalInventory": 41,
    "metafields": {
     "subtitle": "高腰｜前後加長防漏層｜L–XXL",
     "highlights": [
@@ -1941,7 +1941,7 @@
     },
     {
      "title": "煙粉 / L (45-55kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "69.0",
      "compareAtPrice": null
     },
@@ -1982,7 +1982,7 @@
     "description": "韓國製 MEDION Lacto Remedy 私密保濕凝膠，含乳酸桿菌發酵溶胞產物與植物萃取，pH 平衡、不含甘油，單支拋棄式推管，限外陰部使用。"
    },
    "availableForSale": true,
-   "totalInventory": 975,
+   "totalInventory": 667,
    "metafields": {
     "subtitle": "韓國製造｜乳酸桿菌發酵溶胞產物＋植物萃取｜不含甘油",
     "highlights": [
@@ -2040,7 +2040,7 @@
    "images": [
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811130785859-main-20261024.jpg",
     "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811130785859-scene-fit-20261024.jpg",
-    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/qc-7811130785859-detail-fit-20261024.jpg"
+    "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/medion-box-studio-20261208_169a6401-f820-4f4a-910f-6ae9e0c1fd21.jpg"
    ],
    "variants": [
     {
@@ -2074,7 +2074,7 @@
     "description": "比基尼線等外部毛髮修整用除毛刀，刀頭設有護網並附保護蓋，用後清潔晾乾即可收放。"
    },
    "availableForSale": true,
-   "totalInventory": 23,
+   "totalInventory": 16,
    "metafields": {
     "subtitle": "比基尼線修整｜安全護網刀頭｜附保護蓋",
     "highlights": [
@@ -2166,7 +2166,7 @@
     "description": "立體網布內衣洗衣袋，附支撐結構與拉鍊保護套，分開清洗內衣更方便，藍邊、灰邊兩款。"
    },
    "availableForSale": true,
-   "totalInventory": 13,
+   "totalInventory": 19,
    "metafields": {
     "subtitle": "立體袋身｜網布設計｜拉鍊保護套",
     "highlights": [
@@ -2405,7 +2405,7 @@
     "description": "中腰女三角褲，無痕熱壓切邊、雙層底襠，線條簡潔適合搭配褲裝，M–XL 尺碼（40–70 kg）。"
    },
    "availableForSale": true,
-   "totalInventory": 147,
+   "totalInventory": 138,
    "metafields": {
     "subtitle": "中腰｜無痕熱壓切邊｜雙層底襠",
     "highlights": [
@@ -2545,7 +2545,7 @@
     },
     {
      "title": "[款式一] 隱形中腰無痕內褲-絲膚魅影,XL（56-70kg）",
-     "availableForSale": false,
+     "availableForSale": true,
      "price": "54.0",
      "compareAtPrice": null
     },
@@ -2658,7 +2658,7 @@
     "description": "冰絲女三角褲，無痕波浪切邊，簡潔中帶一點細節，單一尺寸、六色可選，選購前請看尺寸表。"
    },
    "availableForSale": true,
-   "totalInventory": 57,
+   "totalInventory": 53,
    "metafields": {
     "subtitle": "冰絲無痕｜波浪切邊｜單一尺寸",
     "highlights": [
@@ -2820,7 +2820,7 @@
     "description": "中腰女內褲，腰邊與褲口蕾絲點綴，雙層底襠，M–XL 尺碼（40–70 kg）。"
    },
    "availableForSale": true,
-   "totalInventory": 44,
+   "totalInventory": 40,
    "metafields": {
     "subtitle": "中腰｜蕾絲邊｜雙層底襠",
     "highlights": [
@@ -2946,7 +2946,7 @@
     },
     {
      "title": "極雅黑,XL（60-70kg）",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "66.0",
      "compareAtPrice": null
     },
@@ -2982,7 +2982,7 @@
     },
     {
      "title": "櫻花粉,XL（60-70kg）",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "66.0",
      "compareAtPrice": null
     },
@@ -3025,18 +3025,18 @@
     "name": "女性四角褲"
    },
    "seo": {
-    "title": "冰絲無痕平口安全褲 裙裝內搭",
-    "description": "平口冰絲安全褲，無痕邊緣、增加大腿上緣覆蓋，適合裙裝內搭，M–XL 尺碼（40–70 kg）。"
+    "title": "冰絲無痕平口安全褲 棉質底襠可單穿",
+    "description": "平口冰絲安全褲，底襠是棉 100%，可以直接當內褲單穿，也可以穿在內褲外面。無痕邊緣，適合裙裝內搭，M–XL 尺碼（40–70 kg）。"
    },
    "availableForSale": true,
-   "totalInventory": 66,
+   "totalInventory": 67,
    "metafields": {
-    "subtitle": "平口安全褲｜冰絲無痕｜裙裝內搭",
+    "subtitle": "平口安全褲｜冰絲無痕｜棉質底襠可單穿",
     "highlights": [
-     "平口褲型：平口剪裁增加大腿上緣的覆蓋範圍。",
-     "裙裝內搭：適合搭配日常裙裝，依穿著習慣挑選尺寸。",
-     "冰絲無痕設計：冰絲布面搭配簡潔邊緣，作為安全褲內搭選擇。",
-     "請依腰圍與臀圍對照尺寸表，選擇合適的尺寸。"
+     "棉質底襠，可單穿：底襠是另外縫的棉 100% 布料，可以直接當內褲穿，也可以穿在內褲外面。",
+     "平口褲型：增加大腿上緣的覆蓋範圍，適合搭配裙裝。",
+     "冰絲無痕設計：平滑的冰絲布面，搭配無痕邊緣。",
+     "尺寸：請依建議體重對照尺寸表，介於兩個尺碼之間時建議選大一號。"
     ],
     "size_chart": {
      "columns": [
@@ -3073,6 +3073,9 @@
      "elasticity": "高彈力 (High)",
      "breathability": "極佳 (Breathable)"
     },
+    "care_specs": {
+     "texture": "主布：尼龍 94%；底襠：棉 100%"
+    },
     "care_instructions": [
      "建議使用 30°C 以下冷水手洗或放入細網洗衣袋機洗，保護彈性面料。",
      "請置於陰涼通風處懸掛晾乾，避免長時間烈日曝曬與高溫烘乾。",
@@ -3084,7 +3087,7 @@
       "kind": "feature",
       "badge": "特色 01",
       "title": "平口短褲剪裁，搭配裙裝內穿",
-      "description": "短褲式版型覆蓋到大腿上緣，適合用作裙裝內搭。選購時請同時確認腰臀圍與褲腳位置，依外層衣物長度及個人穿著習慣選擇。",
+      "description": "短褲式版型覆蓋到大腿上緣，適合用作裙裝內搭。選購時請對照尺寸表的建議體重，並依外層衣物長度及個人穿著習慣選擇。",
       "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/18.jpg?v=1792267593"
      },
      {
@@ -3103,7 +3106,7 @@
      },
      {
       "title": "寬腰頭與平口褲身",
-      "description": "上方較寬的腰段銜接短褲式主體，與三角褲的側面輪廓不同。選購時除了腰臀圍，也請留意外層裙裝長度與褲腳位置。",
+      "description": "上方較寬的腰段銜接短褲式主體，與三角褲的側面輪廓不同。選購時除了建議體重，也請留意外層裙裝長度與褲腳位置。",
       "image": "https://cdn.shopify.com/s/files/1/0701/6454/5603/files/uc-7811245015107-wide-waist-original-20261025.jpg"
      }
     ]
@@ -3122,109 +3125,109 @@
    ],
    "variants": [
     {
-     "title": "雪紗白,M（40-50kg）",
+     "title": "雪紗白 / M（40-50kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "雪紗白,L（50-60kg）",
+     "title": "雪紗白 / L（50-60kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "雪紗白,XL（60-70kg）",
+     "title": "雪紗白 / XL（60-70kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "甜心粉,M（40-50kg）",
+     "title": "極雅黑 / M（40-50kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "極雅黑,M（40-50kg）",
+     "title": "極雅黑 / L（50-60kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "極雅黑,L（50-60kg）",
+     "title": "極雅黑 / XL（60-70kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "極雅黑,XL（60-70kg）",
+     "title": "杏奶膚 / M（40-50kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "杏奶膚,M（40-50kg）",
+     "title": "杏奶膚 / L（50-60kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "杏奶膚,L（50-60kg）",
+     "title": "杏奶膚 / XL（60-70kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "杏奶膚,XL（60-70kg）",
+     "title": "霧灰色 / M（40-50kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "霧灰色,M（40-50kg）",
+     "title": "霧灰色 / L（50-60kg）",
+     "availableForSale": true,
+     "price": "57.0",
+     "compareAtPrice": null
+    },
+    {
+     "title": "霧灰色 / XL（60-70kg）",
+     "availableForSale": true,
+     "price": "57.0",
+     "compareAtPrice": null
+    },
+    {
+     "title": "香芋紫 / L（50-60kg）",
+     "availableForSale": true,
+     "price": "57.0",
+     "compareAtPrice": null
+    },
+    {
+     "title": "香芋紫 / XL（60-70kg）",
      "availableForSale": false,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "霧灰色,L（50-60kg）",
+     "title": "甜心粉 / L（50-60kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "霧灰色,XL（60-70kg）",
+     "title": "甜心粉 / XL（60-70kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "香芋紫,M（40-50kg）",
+     "title": "甜心粉 / M（40-50kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
     },
     {
-     "title": "香芋紫,L（50-60kg）",
-     "availableForSale": true,
-     "price": "57.0",
-     "compareAtPrice": null
-    },
-    {
-     "title": "香芋紫,XL（60-70kg）",
-     "availableForSale": true,
-     "price": "57.0",
-     "compareAtPrice": null
-    },
-    {
-     "title": "甜心粉,L（50-60kg）",
-     "availableForSale": true,
-     "price": "57.0",
-     "compareAtPrice": null
-    },
-    {
-     "title": "甜心粉,XL（60-70kg）",
+     "title": "香芋紫 / M（40-50kg）",
      "availableForSale": true,
      "price": "57.0",
      "compareAtPrice": null
@@ -3255,7 +3258,7 @@
     "description": "無鋼圈女運動內衣，寬肩帶與可拆式胸墊，適合通勤、輕度運動與居家，M–XXL。"
    },
    "availableForSale": true,
-   "totalInventory": 79,
+   "totalInventory": 75,
    "metafields": {
     "subtitle": "無鋼圈｜寬肩帶｜可拆式胸墊",
     "highlights": [
@@ -3500,7 +3503,7 @@
     "description": "中腰冰絲女三角褲，網紗拼接與波浪切邊，涼感透氣，M–L 尺碼。"
    },
    "availableForSale": true,
-   "totalInventory": 18,
+   "totalInventory": 16,
    "metafields": {
     "subtitle": "中腰｜網紗冰絲｜波浪切邊",
     "highlights": [
@@ -3638,7 +3641,7 @@
     },
     {
      "title": "極雅黑 / M (適合體重 40-50kg)",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "111.0",
      "compareAtPrice": null
     },
@@ -3691,7 +3694,7 @@
     "description": "韓國製 Saengak 私密潔淨慕斯，弱酸性 pH 5.5、無香料泡沫，清潔私密部位外部，160 ml／30 ml。"
    },
    "availableForSale": true,
-   "totalInventory": 78,
+   "totalInventory": 79,
    "metafields": {
     "subtitle": "韓國製造｜弱酸性 pH 5.5｜無香料泡沫潔淨",
     "highlights": [
@@ -3798,7 +3801,7 @@
     "description": "韓國製 Saengak 私密濕巾，弱酸性 pH 5.5、可沖散材質，單片獨立包裝，經期與外出隨身用。"
    },
    "availableForSale": true,
-   "totalInventory": 172,
+   "totalInventory": 123,
    "metafields": {
     "subtitle": "韓國製造｜弱酸性 pH 5.5｜可沖散濕巾",
     "highlights": [
@@ -3992,7 +3995,7 @@
     "description": "Saengak 私密保養凝膠，單支 1.8g 獨立包裝，無香料、無色凝膠質地，供私密部位外部肌膚日常保濕。"
    },
    "availableForSale": true,
-   "totalInventory": 343,
+   "totalInventory": 294,
    "metafields": {
     "subtitle": "韓國製造｜益生菌發酵成分｜無香料・無色凝膠",
     "highlights": [
@@ -4092,7 +4095,7 @@
     "description": "Saengak 組合：私密舒緩凝膠 1.8 g ×1、私密養膚濕巾 ×2，清潔與保濕一次備齊。"
    },
    "availableForSale": true,
-   "totalInventory": 50,
+   "totalInventory": 25,
    "metafields": {
     "subtitle": "舒緩凝膠 1.8 g ×1＋養膚濕巾 ×2",
     "highlights": [
@@ -4270,7 +4273,7 @@
     "description": "Saengak 組合：潔淨慕斯 160 ml ×1、舒緩凝膠 1.8 g ×2、養膚濕巾 ×3，居家與外出照護一次備齊。"
    },
    "availableForSale": true,
-   "totalInventory": 30,
+   "totalInventory": 17,
    "metafields": {
     "subtitle": "潔淨慕斯 160 ml ×1＋舒緩凝膠 1.8 g ×2＋養膚濕巾 ×3",
     "highlights": [
@@ -4363,7 +4366,7 @@
     "description": "絨面格紋車縫收納包，約 18×10×8 公分，可收濕巾與隨身小物，通勤旅行一包帶走，五色可選。"
    },
    "availableForSale": true,
-   "totalInventory": 18,
+   "totalInventory": 12,
    "metafields": {
     "subtitle": "絨面格紋車縫｜拉鍊開口｜約 18×10×8 cm",
     "highlights": [
@@ -4419,7 +4422,7 @@
    "variants": [
     {
      "title": "雪紗白",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "35.0",
      "compareAtPrice": null
     },
@@ -4431,13 +4434,13 @@
     },
     {
      "title": "極海藍",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "35.0",
      "compareAtPrice": null
     },
     {
      "title": "魅力紫",
-     "availableForSale": true,
+     "availableForSale": false,
      "price": "35.0",
      "compareAtPrice": null
     },
