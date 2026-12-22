@@ -12,6 +12,8 @@
 - 回讀（Storefront API，修正後）：標題、摘要、標籤（健康知識、公開、私密護理）、SEO 標題、SEO 說明一致；內文正規化空白後一致。
 - 正式站驗證（合併前）：Googlebot 取得 `<title>`、說明、robots `index,follow`、canonical。Headless 瀏覽器以 390 與 1280 寬打開：8 個小節、兩張表共 6 列、7 筆查核來源、站內文章連結正常，沒有橫向溢出，表格不用左右滑動。這篇沒有登記文章內商品卡（`src/domain/articleProducts.ts`），側欄顯示一般的「推薦日常護理」。封面圖與 og:image 要等本 PR 部署後才會換成新圖，合併前是預設圖。
 - 順便補驗：〈衛生棉多久換一次〉手機寬度（390）整理表 7 列、12 筆來源、沒有橫向溢出（12/21 因 Vercel 驗證頁沒驗到，12/22 已能打開）。
+- 合併與部署（2026-12-22）：PR #348 合併（`9913334`）。Codex 只審過第一版（`da8ddae`，沒有意見）；之後的表格修改與狀態文件沒有重審。部署後正式站 og:image 為 `share-intimate-dryness.jpg`，封面與分享圖回 200，sitemap 與 llms.txt 都列入本文；llms.txt 中〈衛生棉多久換一次〉的摘要也隨這次部署更新。
+- 索引（店主同意後，2026-12-22）：Search Console 網址檢查為「Google 無法辨識的網址」，按「要求建立索引」後回覆已加入優先檢索佇列；`npm run submit:indexnow` 送出 sitemap 57 個網址（含本文），Bing 回 200。
 
 ## 補強「衛生棉多久換一次」文章（2026-12-21，店主說「好，照草稿更新，開 PR，通過後合併」）
 
@@ -28,7 +30,7 @@
 - 已上線：合併前在 CARE Shopify 更新文章 635298119747 的內文、SEO 標題與說明（內文由 GitHub 上已提交的檔案讀入，用後台 HTML 模式寫入）。Storefront API 讀回：SEO 標題、SEO 說明一致，內文正規化空白後一致，文章標題、摘要、標籤、發布日期沒有變。PR #347 的 CI、Vercel 與 Codex 審查完成、沒有意見後合併（`e3208c7`）。
 - 正式站驗證：Googlebot 取得新的 `<title>` 與說明、robots `index,follow`、canonical。Chrome 桌機寬度：整理表 7 列、3 個新小節、12 筆來源、連到底襠文章的連結都正常，沒有橫向溢出。
 - 手機寬度：12/21 因 Vercel 對這台電腦的 headless 請求顯示驗證頁而沒驗到；12/22 補驗通過（見上方乾燥文章一節）。
-- llms.txt 摘要仍是舊文字：#347 只改文件，Vercel 以 Ignored Build Step 略過建置，要等下一次網站部署才會更新。文章頁不受影響（即時讀 Shopify）。
+- llms.txt 摘要：#346 只改文件，Vercel 以 Ignored Build Step 略過建置，當時仍是舊文字；12/22 #348 部署後已更新。文章頁不受影響（即時讀 Shopify）。
 - 索引（店主同意後，2026-12-21）：Search Console 網址檢查為「網址在 Google 服務中」，按「要求建立索引」後回覆已加入優先檢索佇列；`npm run submit:indexnow` 送出 sitemap 56 個網址，Bing 回 200。
 
 ## 新文章：內褲底襠怎麼挑（2026-12-21，店主說「好，照草稿上線，開 PR，通過後合併」）
