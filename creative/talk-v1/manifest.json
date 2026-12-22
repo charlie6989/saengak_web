@@ -243,6 +243,24 @@
       "scene": "On a pale oak dresser top beside a softly lit window, a plain white cotton brief is laid flat and its back is folded down to reveal the inside of the crotch, where a slightly thicker double-layer cotton gusset panel with neat stitched edges runs from front to back. Beside it lies a smooth seamless brief in soft almond beige, also folded open to show its gusset, and a neatly folded plain brief in muted dusty rose. A small plain white mesh laundry bag and a ceramic mug of warm tea sit at the edge. Calm, practical close look at fabric and construction. No people, no bodies, no mannequins, no text, no numbers, no logos, no brand names, no tags or labels with writing.",
       "generatedAt": "2026-12-21",
       "generator": "Codex CLI 0.163.0 built-in image generation (ChatGPT sign-in)"
+    },
+    {
+      "id": "talk-thumb-intimate-dryness",
+      "topic": "私密處乾燥要保濕嗎",
+      "placement": "LUCISSI Talk 文章預覽圖",
+      "promptFile": "creative/talk-v1/thumb-intimate-dryness.txt",
+      "scene": "On a pale oak bathroom shelf beside a softly lit frosted window, a small plain unlabeled ivory ceramic jar with its lid set beside it holds a smooth, rich white balm. Next to it lie a neatly folded plain white cotton brief, a folded soft dusty rose cotton hand towel, and a clear glass of water. A small muted sage plant in an unglazed ceramic pot stands at the back. Calm, gentle everyday comfort and simple skin care. No people, no bodies, no hands, no tubes, no applicators, no medicine, no pills, no medical equipment, no product packaging, no text, no numbers, no logos, no brand names, no labels with writing.",
+      "generatedAt": "2026-12-22",
+      "generator": "Codex CLI 0.163.0 built-in image generation (ChatGPT sign-in)"
+    },
+    {
+      "id": "talk-article-intimate-dryness",
+      "topic": "私密處乾燥要保濕嗎",
+      "placement": "LUCISSI Talk 文章主圖",
+      "promptFile": "creative/talk-v1/article-intimate-dryness.txt",
+      "scene": "On a pale oak bathroom shelf beside a softly lit frosted window, a small plain unlabeled ivory ceramic jar with its lid set beside it holds a smooth, rich white balm. Next to it lie a neatly folded plain white cotton brief, a folded soft dusty rose cotton hand towel, and a clear glass of water. A small muted sage plant in an unglazed ceramic pot stands at the back. Calm, gentle everyday comfort and simple skin care. No people, no bodies, no hands, no tubes, no applicators, no medicine, no pills, no medical equipment, no product packaging, no text, no numbers, no logos, no brand names, no labels with writing.",
+      "generatedAt": "2026-12-22",
+      "generator": "Codex CLI 0.163.0 built-in image generation (ChatGPT sign-in)"
     }
   ],
   "generator": "Codex CLI built-in image generation (ChatGPT sign-in), one call per prompt, 2026-11-20; source PNGs ~1672x941 kept outside Git",
@@ -772,6 +790,41 @@
       "sha256": "91efee56fa1f66ee36f67f12250f8e2d6f6e8d6f7a53b2da58ad3fc045fe0ae0",
       "source": "thumb",
       "key": "underwear-gusset"
+    },
+    {
+      "asset": "public/images/talk/thumb-intimate-dryness.webp",
+      "bytes": 132498,
+      "sha256": "6755a1d30752b55d6f7011e7838746a28b33f5a63e7437fecfa5542169b434b3",
+      "source": "thumb",
+      "key": "intimate-dryness"
+    },
+    {
+      "asset": "public/images/talk/card-intimate-dryness.webp",
+      "bytes": 103202,
+      "sha256": "bf2aa95c79610e81884d3420d4da5ea967eac2599359e5370062f1f7d15c8841",
+      "source": "thumb",
+      "key": "intimate-dryness"
+    },
+    {
+      "asset": "public/images/talk/square-intimate-dryness.webp",
+      "bytes": 73938,
+      "sha256": "72eea8a4afa9228e4435dab845449c95a46775de04ee7bc4373adbceec4feda1",
+      "source": "thumb",
+      "key": "intimate-dryness"
+    },
+    {
+      "asset": "public/images/talk/article-intimate-dryness.webp",
+      "bytes": 78278,
+      "sha256": "31114a61c9c1dd4e1a9716cc9aada750c5fda322e63c66f364b8fda22199da75",
+      "source": "article",
+      "key": "intimate-dryness"
+    },
+    {
+      "asset": "public/images/talk/share-intimate-dryness.jpg",
+      "bytes": 144106,
+      "sha256": "68b7e0a9f9544d883378b0a98a392abea0886fcb238201d8a12f2606985bbbb5",
+      "source": "thumb",
+      "key": "intimate-dryness"
     }
   ],
   "handles": {
@@ -789,6 +842,7 @@
     "cotton-vs-ice-silk": "cotton-vs-ice-silk-underwear",
     "intimate-shaving": "intimate-shaving-razor-guide",
     "period-cleansing": "period-cleansing-pad-change",
-    "underwear-gusset": "underwear-gusset-how-to-choose"
+    "underwear-gusset": "underwear-gusset-how-to-choose",
+    "intimate-dryness": "intimate-dryness-moisturize"
   }
 }

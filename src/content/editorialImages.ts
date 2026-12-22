@@ -77,6 +77,10 @@ const covers: Record<string, EditorialCover> = {
     dir: 'talk', key: 'underwear-gusset', structuredCrops: true,
     alt: '木質抽屜櫃上翻開褲底的白色棉質內褲，露出雙層棉質底襠的車縫，旁邊是同樣翻開的膚色無痕內褲與摺好的玫瑰色內褲，比較內褲底襠的布料與做法',
   },
+  'intimate-dryness-moisturize': {
+    dir: 'talk', key: 'intimate-dryness', structuredCrops: true,
+    alt: '窗邊淺木層板上打開蓋子的白色保濕霜罐，旁邊是摺好的白色棉質內褲、玫瑰色毛巾與一杯水，外陰乾燥時用簡單無香料的保濕照顧',
+  },
   'intimate-odor-without-shame': {
     dir: 'talk', key: 'odor-without-shame', structuredCrops: true,
     alt: '窗邊通風處晾乾的棉質內褲，私密處氣味不必靠香味遮蓋',
