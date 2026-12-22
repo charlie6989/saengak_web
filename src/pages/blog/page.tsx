@@ -427,14 +427,11 @@ export default function BlogArticle() {
                 </div>
               </div>
 
-              {/* 嚴格法規與非醫療宣稱免責警語 */}
-              <div className="mb-10 p-5 rounded-xl border border-blush/80 bg-blush/50 text-sm leading-relaxed text-emerald-950 flex items-start space-x-3.5">
-                <i className="ri-information-line text-brand text-xl shrink-0 mt-0.5"></i>
-                <div>
-                  <strong className="text-brand font-semibold block mb-0.5">日常衛教與生活保養說明</strong>
-                  本專欄內容為日常衛生清潔習慣與一般生活保養分享，不具備任何醫療與診斷意圖。如有任何個人健康或身體不適疑慮，請儘速諮詢合格婦產科專科醫師。
-                </div>
-              </div>
+              {/* 非醫療聲明（2026-12-22 縮成一行小字）：原本是大色塊，手機上和目錄一起把正文推到第二個畫面 */}
+              <p className="mb-6 flex items-start gap-1.5 text-xs leading-5 text-gray-500" data-testid="article-medical-notice">
+                <i className="ri-information-line text-brand text-sm shrink-0" aria-hidden="true"></i>
+                <span>本文是日常衛教與保養分享，不能取代醫師診斷；身體不適請諮詢婦產科醫師。</span>
+              </p>
 
               {/* 手機版目錄（2026-12-09）：側邊欄在手機排到文章結束之後才出現，改放在開頭、預設收合，只列 h2 */}
               {toc.some((item) => item.level === 2) && (

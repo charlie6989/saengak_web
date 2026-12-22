@@ -517,11 +517,13 @@ export interface ListingProduct {
   image?: string;
   price?: number;
   description?: string;
+  /** Shopify custom.subtitle（商品卡的一行重點，`details` 時才有） */
+  subtitle?: string;
 }
 
 /**
  * 列表頁與首頁備援內容的商品連結：一次輕量查詢（只取名稱與分類欄位），排除內部驗收商品。
- * `details`：另取可售狀態、最低價與說明（取全文，由 cardDescription 取商品卡同樣的第一句）（精選商品頁，2026-12-10 加入）。
+ * `details`：另取可售狀態、最低價、說明與副標（由 cardSummary 取商品卡同樣的一行重點：有副標用副標，沒有用說明第一句）（精選商品頁，2026-12-10 加入；副標 2026-12-22）。
  */
 /**
  * /products 要內嵌的商品列表：與前端 loadProductList 同一個查詢與變數，回傳 products.edges 原樣，
@@ -543,7 +545,7 @@ export async function fetchListingProducts(
 ): Promise<ListingProduct[]> {
   const extra = [
     details || firstImage ? ' availableForSale' : '',
-    details ? ' priceRange { minVariantPrice { amount } } description' : '',
+    details ? ' priceRange { minVariantPrice { amount } } description subtitle: metafield(namespace: "custom", key: "subtitle") { value }' : '',
     firstImage ? ' images(first: 1) { nodes { url } }' : '',
   ].join('');
   const data = await storefrontQuery(
@@ -577,6 +579,7 @@ export async function fetchListingProducts(
       availableForSale: node.availableForSale !== false,
       ...(Number.isFinite(amount) && amount > 0 ? { price: amount } : {}),
       description: text(node.description).replace(/\s+/g, ' ').trim(),
+      subtitle: text(record(node.subtitle).value).replace(/\s+/g, ' ').trim(),
       ...imageField,
     }];
   });

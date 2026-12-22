@@ -20,7 +20,7 @@ import { htmlToFallbackBlocks, type FallbackBlock } from './api/_lib/crawler-con
 import { staticPageBlocks } from './api/_lib/static-page-content.js';
 import { formatTwd, sortAvailableFirst } from './src/domain/algorithms.js';
 import { hasFeaturedTag, selectFeaturedProducts } from './src/domain/featuredProducts.js';
-import { cardDescription } from './src/domain/productCardText.js';
+import { cardSummary } from './src/domain/productCardText.js';
 import { normalizeLegacyStorefrontCopy } from './src/domain/storefrontCopy.js';
 import { resolveShippingMethods } from './src/domain/shippingMethods.js';
 import { buildFaqItems } from './src/content/faq.js';
@@ -421,8 +421,8 @@ async function bestRatedHead(base: RenderedHead, route: RouteSeo, crumbs: Crumb[
     (product) => hasFeaturedTag(product.tags),
   ));
   const content: FallbackBlock[] = featured.flatMap((product): FallbackBlock[] => {
-    // 價格與說明都和商品卡顯示的相同（cardDescription 只取第一句）
-    const detail = [product.price ? formatTwd(product.price) : '', cardDescription(product.description)].filter(Boolean).join('｜');
+    // 價格與一行重點都和商品卡顯示的相同（cardSummary：有副標用副標，沒有用說明第一句）
+    const detail = [product.price ? formatTwd(product.price) : '', cardSummary(product.subtitle, product.description)].filter(Boolean).join('｜');
     return [
       { kind: 'h2', inlines: [{ text: product.name, href: `/product/${product.numericId}` }] },
       ...(detail ? [{ kind: 'p' as const, inlines: [{ text: detail }] }] : []),

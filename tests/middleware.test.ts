@@ -1022,7 +1022,7 @@ describe('listing structured data and article update times (2026-12-10)', () => 
       listingNode(2, '益生菌私密舒緩凝膠', { availableForSale: true, priceRange: { minVariantPrice: { amount: '650.0' } }, description: '舒緩凝膠' }),
       listingNode(3, '精選慕斯', { tags: ['精選'], availableForSale: false, priceRange: { minVariantPrice: { amount: '480.0' } }, description: '' }),
       listingNode(6, '洗衣袋', { availableForSale: true, priceRange: { minVariantPrice: { amount: '199.0' } }, description: '洗衣袋' }),
-      listingNode(7, '除毛刀', { availableForSale: true, priceRange: { minVariantPrice: { amount: '150.0' } }, description: '除毛刀' }),
+      listingNode(7, '除毛刀', { availableForSale: true, priceRange: { minVariantPrice: { amount: '150.0' } }, description: '除毛刀說明', subtitle: { value: '比基尼線修整｜安全護網刀頭' } }),
     ] };
     const { html, queries } = await render('/best-rated', { listing });
     expect(queries.find((query) => query.name === 'SeoListing')).toBeDefined();
@@ -1033,6 +1033,9 @@ describe('listing structured data and article update times (2026-12-10)', () => 
     expect(fallback).not.toContain('/product/3"');
     // 說明與商品卡相同，只有第一句
     expect(fallback).not.toContain('雙層底襠');
+    // 有副標時和商品卡一樣用副標，不放說明（2026-12-22）
+    expect(fallback).toContain('<p>NT$150｜比基尼線修整｜安全護網刀頭</p>');
+    expect(fallback).not.toContain('除毛刀說明');
     const [collection] = jsonLdBlocks(html);
     expect(collection.mainEntity.itemListElement.map((item: { url: string }) => item.url)).toEqual([
       'https://lucissicare.com/product/2', 'https://lucissicare.com/product/1', 'https://lucissicare.com/product/6', 'https://lucissicare.com/product/7',
