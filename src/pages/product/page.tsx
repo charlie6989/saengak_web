@@ -564,6 +564,10 @@ export default function ProductPage() {
   const pickupFreeShippingGap = hasPickupFreeTier(shippingMethods)
     ? computeFreeShippingGap(getTotalPrice(), addAmount, shippingMethods.pickupFreeShippingThreshold)
     : null;
+  // 首單免運的差額（2026-12-22）：價格下方第一行顯示
+  const firstOrderGap = firstOrderOffer
+    ? computeFreeShippingGap(getTotalPrice(), addAmount, firstOrderOffer.minSpend)
+    : null;
   const hasSizeChart = (product?.sizeChart?.rows.length ?? 0) > 0;
 
   const isEligibleShowcaseImage = (url: string) => {
@@ -1358,14 +1362,42 @@ export default function ProductPage() {
                 </div>
               )}
 
-              {/* 運費與免運差額：一行說明運費與加入後還差多少免運；完整門檻規則在頂部公告列與購物車 */}
-              <div className="pt-2 flex items-center gap-1.5 text-xs sm:text-sm text-gray-600" data-testid="free-shipping-gap">
+              {/* 首單免運放第一行（2026-12-22）：未登入的新客先看到「滿 NT$199 免運、還差多少」，
+                  原本第一行是一般門檻「加入後還差 NT$642 免運」，和下一行的首單免運互相矛盾，門檻看起來很高。 */}
+              {firstOrderOffer && firstOrderGap && freeShippingGap.status === 'short' && (
+                <div
+                  className="pt-2 flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-eucalyptus"
+                  data-testid="product-member-perk-hint"
+                >
+                  <i className="ri-gift-line" aria-hidden="true"></i>
+                  {firstOrderGap.status === 'short' ? (
+                    <span className="font-semibold" data-testid="product-first-order-gap">
+                      {firstOrderSummary(firstOrderOffer.minSpend)}・加入後還差 <strong className="text-brand">{formatTwd(firstOrderGap.remaining)}</strong>
+                    </span>
+                  ) : (
+                    <span className="font-semibold" data-testid="product-first-order-gap">
+                      首次購物：加入後這筆訂單免運，不用註冊
+                    </span>
+                  )}
+                </div>
+              )}
+              {/* 運費與免運差額：一行說明運費與加入後還差多少免運；有首單免運時改成第二行、只寫一般門檻 */}
+              <div
+                className={`${firstOrderOffer && freeShippingGap.status === 'short' ? 'pt-1 text-xs text-gray-500' : 'pt-2 text-xs sm:text-sm text-gray-600'} flex items-center gap-1.5`}
+                data-testid="free-shipping-gap"
+              >
                 <i className="ri-truck-line text-eucalyptus" aria-hidden="true"></i>
                 <span>
                   {freeShippingGap.status === 'already-free' ? (
                     <>這筆訂單已享免運</>
                   ) : freeShippingGap.status === 'free-after-add' ? (
                     <>加入後這筆訂單免運</>
+                  ) : firstOrderOffer ? (
+                    storePickup && hasPickupFreeTier(shippingMethods) ? (
+                      <>非首次購物：超商取貨運費 {formatTwd(storePickup.shippingFee)}，滿 {formatTwd(shippingMethods.pickupFreeShippingThreshold)} 免運</>
+                    ) : (
+                      <>非首次購物：運費 {formatTwd(lowestHomeFee)} 起，滿 {formatTwd(shippingMethods.freeShippingThreshold)} 免運</>
+                    )
                   ) : pickupFreeShippingGap && storePickup ? (
                     pickupFreeShippingGap.status === 'short' ? (
                       <>超商取貨運費 {formatTwd(storePickup.shippingFee)}・加入後還差 <strong className="font-semibold text-brand">{formatTwd(pickupFreeShippingGap.remaining)}</strong> 免運</>
@@ -1377,26 +1409,17 @@ export default function ProductPage() {
                   )}
                 </span>
               </div>
-              {(firstOrderOffer || LUCISSI_MEMBER_PERK_ENABLED) &&
-                freeShippingGap.status !== 'already-free' &&
-                freeShippingGap.status !== 'free-after-add' && (
+              {!firstOrderOffer && LUCISSI_MEMBER_PERK_ENABLED &&
+                freeShippingGap.status === 'short' && (
                   <div
                     className="pt-1 flex flex-wrap items-center gap-1.5 text-xs text-eucalyptus"
                     data-testid="product-member-perk-hint"
                   >
                     <i className="ri-gift-line" aria-hidden="true"></i>
-                    {firstOrderOffer ? (
-                      <span className="font-semibold">
-                        {firstOrderSummary(firstOrderOffer.minSpend)}
-                      </span>
-                    ) : (
-                      <>
-                        <span>新會員領碼享首單不限金額免運</span>
-                        <Link to="/promotion" className="font-semibold underline underline-offset-4 hover:text-brand">
-                          前往領取 →
-                        </Link>
-                      </>
-                    )}
+                    <span>新會員領碼享首單不限金額免運</span>
+                    <Link to="/promotion" className="font-semibold underline underline-offset-4 hover:text-brand">
+                      前往領取 →
+                    </Link>
                   </div>
                 )}
             </div>
