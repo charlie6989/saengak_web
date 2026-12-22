@@ -1149,6 +1149,11 @@ a:focus {
     min-width: 0;
   }
 
+  /* 蓋過上面 table:has(tr > :nth-child(3)) 的 32rem 最小寬度（:has 讓那條規則的優先度較高，這裡寫成同樣優先度、放在後面） */
+  .article-content .article-table-wrap--stack table:has(tr > :nth-child(3)) {
+    min-width: 0;
+  }
+
   .article-content .article-table-wrap--stack thead,
   .article-content .article-table-wrap--stack .article-table-head {
     display: none;
