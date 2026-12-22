@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import ProductCard from '../src/components/feature/ProductCard';
+import { cardSummary } from '../src/domain/productCardText';
 
 // 2026-12-22 整體視覺審視後的小調整：首頁免運連結、商品卡一行重點、文章非醫療聲明。
 const baseProduct = {
@@ -35,6 +36,12 @@ describe('商品卡的一行重點', () => {
   it('沒有副標時才用描述第一句', () => {
     const html = renderCard(baseProduct);
     expect(html).toContain('如水般溫和的濕巾');
+  });
+
+  it('cardSummary：副標優先，空白副標時用描述第一句', () => {
+    expect(cardSummary('  中腰｜雙層底襠 ', '描述。第二句')).toBe('中腰｜雙層底襠');
+    expect(cardSummary('  ', '描述，第一句。第二句')).toBe('描述 第一句');
+    expect(cardSummary(undefined, '')).toBe('');
   });
 
   it('列表、首頁、熱銷頁都把副標傳給卡片', () => {
