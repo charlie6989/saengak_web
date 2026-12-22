@@ -26,6 +26,7 @@ const TALK_HANDLES = [
   'cotton-vs-ice-silk-underwear',
   'intimate-shaving-razor-guide',
   'period-cleansing-pad-change',
+  'intimate-dryness-moisturize',
 ];
 const CURATED_HANDLES = ['daily-feminine-care-guide', 'how-to-choose-seamless-underwear', 'how-we-review-products-and-content'];
 
