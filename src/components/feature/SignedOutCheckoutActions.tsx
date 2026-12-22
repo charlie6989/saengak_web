@@ -63,7 +63,10 @@ const fontStyle = { fontFamily: 'Noto Sans TC, sans-serif' };
 
 /**
  * 未登入且開放訪客結帳時的結帳按鈕區：
- * 「登入結帳（使用會員優惠）」與「訪客結帳」；選擇訪客後展開 Email 與 Turnstile。
+ * 「訪客結帳（不用註冊）」與「登入結帳（使用會員優惠）」；選擇訪客後展開 Email 與 Turnstile。
+ *
+ * 2026-12-22 起訪客結帳是主要按鈕、放上面，登入結帳改成次要按鈕：
+ * 新客沒有帳號也沒有會員優惠，首單免運主打「不用註冊」，原本最顯眼的卻是登入按鈕。
  */
 export default function SignedOutCheckoutActions({
   mode,
@@ -115,17 +118,17 @@ export default function SignedOutCheckoutActions({
   if (mode !== 'guest') {
     return (
       <div className="space-y-2" data-testid="signed-out-checkout-actions">
-        {memberButton(true)}
         <button
           type="button"
           onClick={onChooseGuestCheckout}
           disabled={isBusy}
           data-testid="guest-checkout-choice"
-          className="w-full border border-gray-300 text-gray-800 bg-white py-3 rounded-sm font-semibold hover:border-brand hover:text-brand transition-all cursor-pointer text-sm disabled:opacity-70"
+          className="w-full bg-brand text-white py-3 rounded-sm font-semibold hover:bg-brand transition-all cursor-pointer shadow-md text-sm disabled:opacity-70 disabled:cursor-wait"
           style={fontStyle}
         >
-          訪客結帳
+          訪客結帳（不用註冊）
         </button>
+        {memberButton(false)}
       </div>
     );
   }

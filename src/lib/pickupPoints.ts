@@ -94,11 +94,18 @@ export interface DeliverySelection {
   homeMethod: HomeMethodId | null;
 }
 
-/** 記住上次選的配送方式與門市，方便回頭結帳；讀取失敗就用宅配。 */
+/**
+ * 沒選過配送方式時的預設：超商取貨（2026-12-22 起，原本是宅配）。
+ * 商品頁寫的是「超商取貨運費 NT$69」，購物車卻預設宅配估 NT$130，新客打開購物車會覺得突然變貴。
+ * 後台關閉超商取貨時，購物車的 isPickupSelected 會是 false，照常顯示宅配。
+ */
+export const DEFAULT_DELIVERY_METHOD: DeliveryMethod = 'pickup';
+
+/** 記住上次選的配送方式與門市，方便回頭結帳；沒有紀錄或讀取失敗就用 DEFAULT_DELIVERY_METHOD。 */
 export function loadDeliverySelection(): DeliverySelection {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { method: 'home', pickupPoint: null, homeMethod: null };
+    if (!raw) return { method: DEFAULT_DELIVERY_METHOD, pickupPoint: null, homeMethod: null };
     const parsed = JSON.parse(raw) as { method?: unknown; pickupPoint?: unknown; homeMethod?: unknown };
     const pickupPoint = parsePickupPoint(parsed.pickupPoint) ?? null;
     return {
@@ -107,7 +114,7 @@ export function loadDeliverySelection(): DeliverySelection {
       homeMethod: isHomeMethodId(parsed.homeMethod) ? parsed.homeMethod : null,
     };
   } catch {
-    return { method: 'home', pickupPoint: null, homeMethod: null };
+    return { method: DEFAULT_DELIVERY_METHOD, pickupPoint: null, homeMethod: null };
   }
 }
 
