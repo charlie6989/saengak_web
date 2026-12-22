@@ -1,5 +1,18 @@
 # 項目狀態
 
+## 結帳失敗原因的分析事件（2026-12-23，店主說「好，加結帳失敗原因的分析事件」，分支 `claude/checkout-failure-event`）
+
+- 原因：2026-12-23 查 PostHog 與 Vercel，12/1 以後只有 1 個工作階段按過「訪客結帳」（12/8，約 5 秒後離開），12/16 以後沒有任何真實的建立購物車請求；驗證失敗或建立購物車失敗時網站不留紀錄，看不出有沒有顧客卡住。
+- 程式碼設定：結帳沒有成功前往 Shopify 時，送 GA4 與 PostHog 事件 `checkout_blocked`（`src/lib/funnelEvents.ts`）。
+  - 屬性：`checkout_kind`（guest／member）、`block_step`、`block_reason`、`error_code`（有才送），加上購物車金額與商品 ID。只接受英數代號，Email 或訊息文字會變成 `unknown`。
+  - `captcha`：`captcha_error`（附 Turnstile 錯誤碼）、`captcha_timeout`、`captcha_unsupported`、`captcha_stalled`（15 秒沒拿到 token）、`captcha_missing`（沒完成就按送出）。同一次驗證、同一種原因只送一次（`AuthCaptcha` 的 `onIssue`）。
+  - `validation`：`invoice_invalid`、`pickup_point_missing`、`email_invalid`。
+  - `discount`：`first_order_ineligible`（Email 已有訂單）、`discount_code_invalid`。
+  - `create_cart`：`api_error`（附伺服器錯誤代碼，例如 `TURNSTILE_VERIFICATION_FAILED`）、`request_failed`（網路或非預期錯誤）。
+  - 內部流量（`?ga_internal=1`、我們的帳號）照舊不進 PostHog，GA4 標記為 internal。
+- 已執行驗證（本機）：Vitest 1,108 項、`npm run build` 通過；`tsc -p tsconfig.app.json` 仍是原有 20 個錯誤，沒有新增。本機沒有訪客結帳的 Turnstile 設定，無法在本機瀏覽器操作。
+- 未確認：Vercel 預覽與正式站實際送出事件。
+
 ## 實測不註冊結帳（2026-12-22，店主說「好，先實測不註冊結帳」）
 
 - 範圍：沒有改程式碼或 Shopify 設定，沒有下單、沒有輸入付款資料。測試 Email 用 `care-guest-test-1222@example.com`（example.com 不收信）。
