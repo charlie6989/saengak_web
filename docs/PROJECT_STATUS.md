@@ -11,7 +11,10 @@
   - `create_cart`：`api_error`（附伺服器錯誤代碼，例如 `TURNSTILE_VERIFICATION_FAILED`）、`request_failed`（網路或非預期錯誤）。
   - 內部流量（`?ga_internal=1`、我們的帳號）照舊不進 PostHog，GA4 標記為 internal。
 - 已執行驗證（本機）：Vitest 1,108 項、`npm run build` 通過；`tsc -p tsconfig.app.json` 仍是原有 20 個錯誤，沒有新增。本機沒有訪客結帳的 Turnstile 設定，無法在本機瀏覽器操作。
-- 未確認：Vercel 預覽與正式站實際送出事件。
+- 預覽站（2026-12-23）：載入的程式含新事件，購物車操作沒有頁面錯誤；預覽站本來就不載入 GA4、PostHog，也沒有訪客結帳的 Turnstile 設定，所以無法在預覽站看到事件。
+- 已合併（PR #358，merge `c44a736`，店主說「合併，上線後到正式站確認事件」；Validate、Vercel、Codex 審過最新版本、沒有意見）。
+- 正式站確認（2026-12-23，全新無頭瀏覽器、390 寬、`?ga_internal=1`，攔下送往 GA4 的請求、不實際送出）：安全褲 1 件，選訪客結帳、填測試 Email、不選門市。等 19 秒後 GA4 收到 `checkout_blocked`（`tt=internal`、value 57、guest、`captcha`／`captcha_stalled`，無頭瀏覽器的 Turnstile 停住沒有出錯）；按送出後再收到一筆（guest、`validation`／`pickup_point_missing`），畫面同時顯示驗證失敗與「請先選擇取貨門市」。沒有頁面錯誤。PostHog 對內部流量照舊不收，沒有在 PostHog 看到這兩筆。
+- 未確認：真實顧客的 `captcha_error` 錯誤碼、`create_cart` 與 `discount` 兩類（需要真的送出結帳才會出現）。
 
 ## 實測不註冊結帳（2026-12-22，店主說「好，先實測不註冊結帳」）
 
