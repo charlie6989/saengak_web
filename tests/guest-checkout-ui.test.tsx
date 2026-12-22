@@ -69,9 +69,20 @@ describe('signed-out checkout actions', () => {
     const html = renderActions('member');
 
     expect(html).toContain('登入結帳（使用會員優惠）');
-    expect(html).toContain('訪客結帳');
+    expect(html).toContain('訪客結帳（不用註冊）');
     expect(html).not.toContain('guest-checkout-email');
     expect(html).not.toContain('turnstile-widget');
+  });
+
+  it('puts guest checkout first as the primary button, member checkout second (2026-12-22)', () => {
+    const html = renderActions('member');
+    const guest = html.match(/<button[^>]*data-testid="guest-checkout-choice"[^>]*>/)?.[0] || '';
+    const member = html.match(/<button[^>]*data-testid="member-checkout-button"[^>]*>/)?.[0] || '';
+
+    expect(html.indexOf('guest-checkout-choice')).toBeLessThan(html.indexOf('member-checkout-button'));
+    expect(guest).toContain('bg-brand text-white');
+    expect(member).not.toContain('bg-brand text-white');
+    expect(member).toContain('border-brand');
   });
 
   it('shows a required email field, Turnstile and the member-benefits notice in guest mode', () => {
