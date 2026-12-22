@@ -19,6 +19,7 @@ import ArticleIntroProductLink from '../../components/feature/ArticleIntroProduc
 import { compareAtPriceLabel } from '../../domain/solutionSection';
 import { shopifyImageUrl } from '../../lib/shopifyImage';
 import { useFirstOrderOffer } from '../../lib/shippingMethods';
+import { prepareArticleTables } from '../../lib/articleTables';
 
 interface TocItem {
   id: string;
@@ -137,14 +138,8 @@ export default function BlogArticle() {
       const headings = doc.querySelectorAll('h2, h3');
       const tocList: TocItem[] = [];
 
-      // 表格包一層可左右捲動的容器：手機寬度放不下時不擠成一團
-      doc.querySelectorAll('table').forEach((table) => {
-        if (table.parentElement?.classList.contains('article-table-wrap')) return;
-        const wrap = doc.createElement('div');
-        wrap.className = 'article-table-wrap';
-        table.replaceWith(wrap);
-        wrap.appendChild(table);
-      });
+      // 表格包一層外框；三欄以上在手機改成一列一張卡片（2026-12-22）
+      prepareArticleTables(doc);
 
       headings.forEach((heading, idx) => {
         const text = heading.textContent?.trim() || '';
