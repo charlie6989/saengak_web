@@ -47,4 +47,32 @@ describe('captcha fallback when verification stalls', () => {
     expect(m.CAPTCHA_STUCK_MESSAGE).toContain('一般瀏覽模式');
     vi.doUnmock('@marsidev/react-turnstile');
   });
+  it('reports each kind of verification problem once per attempt', async () => {
+    vi.resetModules();
+    const seen: Array<Record<string, unknown>> = [];
+    vi.doMock('@marsidev/react-turnstile', () => ({
+      Turnstile: (props: Record<string, unknown>) => {
+        seen.push(props);
+        return <span data-turnstile />;
+      },
+    }));
+    const m = await import('../src/components/feature/AuthCaptcha');
+    const issues: unknown[] = [];
+    const tokens: string[] = [];
+    renderToStaticMarkup(
+      <m.default siteKey="guest-key" resetKey={0} onTokenChange={(t) => tokens.push(t)} onIssue={(issue) => issues.push(issue)} />,
+    );
+    const props = seen.at(-1) as Record<string, (...args: unknown[]) => void>;
+    props.onError('600010');
+    props.onError('600010');
+    props.onTimeout();
+    props.onUnsupported();
+    expect(issues).toEqual([
+      { kind: 'error', code: '600010' },
+      { kind: 'timeout' },
+      { kind: 'unsupported' },
+    ]);
+    expect(tokens.every((t) => t === '')).toBe(true);
+    vi.doUnmock('@marsidev/react-turnstile');
+  });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import AuthCaptcha, { guestCheckoutSiteKey, isGuestCheckoutCaptchaEnabled } from './AuthCaptcha';
+import AuthCaptcha, { guestCheckoutSiteKey, isGuestCheckoutCaptchaEnabled, type CaptchaIssue } from './AuthCaptcha';
 
 export type SignedOutCheckoutMode = 'member' | 'guest';
 
@@ -54,6 +54,8 @@ interface SignedOutCheckoutActionsProps {
   firstOrderApplied?: boolean;
   onGuestEmailChange: (email: string) => void;
   onCaptchaTokenChange: (token: string) => void;
+  /** 安全驗證沒有完成時通知（分析用）。 */
+  onCaptchaIssue?: (issue: CaptchaIssue) => void;
   onMemberCheckout: () => void;
   onChooseGuestCheckout: () => void;
   onSubmitGuestCheckout: () => void;
@@ -79,6 +81,7 @@ export default function SignedOutCheckoutActions({
   firstOrderApplied = false,
   onGuestEmailChange,
   onCaptchaTokenChange,
+  onCaptchaIssue,
   onMemberCheckout,
   onChooseGuestCheckout,
   onSubmitGuestCheckout,
@@ -178,7 +181,7 @@ export default function SignedOutCheckoutActions({
             訂單確認信會寄到這個信箱；之後以同一 Email 註冊會員，即可在會員中心看到這筆訂單。
           </p>
         </div>
-        <AuthCaptcha siteKey={guestCheckoutSiteKey} onTokenChange={onCaptchaTokenChange} resetKey={captchaResetKey} action="guest_checkout" fallbackHint="也可以改用「登入結帳」。" />
+        <AuthCaptcha siteKey={guestCheckoutSiteKey} onTokenChange={onCaptchaTokenChange} resetKey={captchaResetKey} onIssue={onCaptchaIssue} action="guest_checkout" fallbackHint="也可以改用「登入結帳」。" />
       </div>
       {message && (
         <p
