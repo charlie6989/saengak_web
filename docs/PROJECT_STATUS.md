@@ -12,6 +12,7 @@
 - 小調整（同日，店主說「先做首頁運費門檻、商品卡說明、文章聲明的小調整」）：
   - 首頁主視覺下方的免運連結：首單免運啟用時改寫「首次購物滿 NT$199 免運，不用註冊」並連到 `/promotion`（`HeroSection.tsx`，用和公告列相同的 `useAnnouncedFirstOrderOffer`）；沒有首單免運時維持一般門檻、連到 `/faq`。
   - 商品卡：有 Shopify 副標（`custom.subtitle`，27 件商品都有）就用副標當一行重點、最多兩行，沒有副標才用描述第一句（`ProductCard.tsx`）。列表／搜尋（`search/page.tsx`）、首頁商品區、熱銷頁原本沒把副標傳給卡片，已補上。精選商品頁（`/best-rated`）給爬蟲的備援內容同步改用副標（`cardSummary`，`middleware.ts` 與 `fetchListingProducts` 的 `details` 查詢多取 `custom.subtitle`），依 Codex 審查意見修正，避免爬蟲看到的文字和卡片不同。
+  - 合併與正式站（2026-12-22）：PR #353 合併（`1376b91`）。合併前 Validate、Vercel 通過；Codex 審查第一版提出上述爬蟲備援意見，修正後的版本 Codex 未重新審查，店主決定直接合併。部署後正式站 390 與 1280 寬：首頁連結「首次購物滿 NT$199 免運，不用註冊」→ `/promotion`；`/products` 前 8 張卡片顯示副標；〈生理褲是什麼〉聲明為一行，手機正文第一段在 1172px（桌機 919px）；沒有頁面錯誤。以 Googlebot UA 讀 `/best-rated`，備援內容為「價格｜副標」，例如「NT$20｜韓國製造｜弱酸性 pH 5.5｜可沖散濕巾」。
   - 文章：非醫療聲明從大色塊縮成一行小字，保留「不能取代醫師診斷、身體不適請諮詢婦產科醫師」（`blog/page.tsx`）。手機目錄原本就預設收合，不變。
   - 已執行驗證：typecheck、`npm test`（新 `tests/visual-small-fixes.test.tsx`）、build、verify:content 通過。Vercel 預覽部署 390 與 1280 寬：首頁連結文字與 `/promotion` 正確；商品列表前 8 張卡片都顯示副標；〈生理褲是什麼〉聲明為一行，手機正文第一段從 1329px 上移到 1172px（桌機 1027→919）；沒有頁面錯誤。
 - 尚未處理（審視發現，之後再決定）：安全褲 16 個「顏色＋尺寸」合在一起的規格按鈕（生理褲已分開）；安全褲 8 張相似的廠商平拍詳細圖（看得到工廠吊牌）；所有商品 0 則評價且只有會員能留評價。
