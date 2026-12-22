@@ -203,16 +203,15 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
               </div>
             )}
 
-            {product.subtitle && (
-              <p className="text-xs text-gray-500 line-clamp-1 font-medium">
-                {product.subtitle}
-              </p>
-            )}
-
-            {/* Description - 搜尋頁／列表頁須為一句話 */}
-            {singleSentenceDesc && (
-              <p className="text-xs sm:text-sm sm:leading-5 line-clamp-1 leading-relaxed text-gray-500" title={singleSentenceDesc}>
-                {singleSentenceDesc}
+            {/* 一行重點（2026-12-22）：有 Shopify 副標（custom.subtitle，例如「中腰｜雙層底襠｜蝴蝶結腰頭」）就用副標，
+                最多兩行；沒有副標才用描述第一句。原本只顯示描述第一句並截成一行，手機上只剩「如水般溫和的濕…」，看不出差別。 */}
+            {(product.subtitle || singleSentenceDesc) && (
+              <p
+                className="text-xs sm:text-sm sm:leading-5 line-clamp-2 leading-relaxed text-gray-500"
+                title={product.subtitle || singleSentenceDesc}
+                data-testid="product-card-summary"
+              >
+                {product.subtitle || singleSentenceDesc}
               </p>
             )}
 

@@ -20,6 +20,8 @@ interface Product {
   price: number;
   originalPrice?: number;
   description: string;
+  /** Shopify custom.subtitle，卡片上的一行重點 */
+  subtitle?: string;
   model?: string;
   discountRate?: number;
   reviews?: number;
@@ -75,6 +77,7 @@ export default function ProductSection({ title, subtitle, shopifyProductIds }: P
           price: p.price,
           originalPrice: p.originalPrice,
           description: p.description,
+          subtitle: p.subtitle,
           model: p.handle,
           productType: p.productType,
           vendor: p.vendor,

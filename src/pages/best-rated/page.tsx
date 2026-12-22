@@ -30,6 +30,7 @@ export default function BestRated() {
               price: p.price,
               originalPrice: p.originalPrice,
               description: p.description,
+              subtitle: p.subtitle,
               model: p.handle,
               productType: p.productType,
               vendor: p.vendor,
