@@ -1131,6 +1131,71 @@ a:focus {
   .article-content td {
     padding: 0.625rem 0.75rem;
   }
+
+  /* 三欄以上（src/lib/articleTables.ts 加上 --stack）：手機上左右捲動時看不到最右欄，改成一列一張卡片（2026-12-22） */
+  .article-content .article-table-wrap--stack {
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+  }
+
+  .article-content .article-table-wrap--stack table,
+  .article-content .article-table-wrap--stack tbody,
+  .article-content .article-table-wrap--stack tr,
+  .article-content .article-table-wrap--stack th,
+  .article-content .article-table-wrap--stack td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* 蓋過上面 table:has(tr > :nth-child(3)) 的 32rem 最小寬度（:has 讓那條規則的優先度較高，這裡寫成同樣優先度、放在後面） */
+  .article-content .article-table-wrap--stack table:has(tr > :nth-child(3)) {
+    min-width: 0;
+  }
+
+  .article-content .article-table-wrap--stack thead,
+  .article-content .article-table-wrap--stack .article-table-head {
+    display: none;
+  }
+
+  .article-content .article-table-wrap--stack tr {
+    margin-bottom: 0.75rem;
+    border: 1px solid #E4DED6;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .article-content .article-table-wrap--stack tr:last-child {
+    margin-bottom: 0;
+  }
+
+  /* tr > td：要比 .article-content tr:last-child td 更優先，最後一張卡片內的格線才不會被拿掉 */
+  .article-content .article-table-wrap--stack tr > th,
+  .article-content .article-table-wrap--stack tr > td {
+    border-left: none;
+    border-bottom: 1px solid #ECE8E2;
+    white-space: normal;
+  }
+
+  .article-content .article-table-wrap--stack tr > :last-child {
+    border-bottom: none;
+  }
+
+  .article-content .article-table-wrap--stack tr > :first-child {
+    background-color: #F4F0EB;
+    color: #45303A;
+    font-weight: 600;
+  }
+
+  .article-content .article-table-wrap--stack tr > :not(:first-child)[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    color: #7A6670;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
 }
 
 .article-content .lead {
