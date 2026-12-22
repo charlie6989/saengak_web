@@ -130,6 +130,39 @@ export function trackGuestCheckoutStart(items: FunnelItem[]): void {
   ecommerce('guest_checkout_start', items);
 }
 
+/** 結帳被擋在哪一步：安全驗證、送出前的欄位檢查、折扣碼檢查、建立 Shopify 購物車。 */
+export type CheckoutBlockedStep = 'captcha' | 'validation' | 'discount' | 'create_cart';
+
+export interface CheckoutBlockedDetails {
+  checkoutKind: 'member' | 'guest';
+  step: CheckoutBlockedStep;
+  /** 固定的原因代號，例如 `captcha_error`、`email_invalid`、`api_error`。 */
+  reason: string;
+  /** 伺服器錯誤代碼（例如 `TURNSTILE_VERIFICATION_FAILED`）或 Turnstile 錯誤碼（例如 `600010`）。 */
+  errorCode?: string;
+}
+
+const SAFE_CODE_PATTERN = /^[A-Za-z0-9_:-]{1,40}$/;
+
+function safeCode(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  return SAFE_CODE_PATTERN.test(value) ? value : 'unknown';
+}
+
+/**
+ * 結帳沒有成功前往 Shopify 時送出（2026-12-23 加入），用來看出顧客卡在哪一步。
+ * 只送原因代號與購物車摘要，不送 Email、錯誤訊息文字或地址。
+ */
+export function trackCheckoutBlocked(items: FunnelItem[], details: CheckoutBlockedDetails): void {
+  const errorCode = safeCode(details.errorCode);
+  ecommerce('checkout_blocked', items, {
+    checkout_kind: details.checkoutKind,
+    block_step: details.step,
+    block_reason: safeCode(details.reason) ?? 'unknown',
+    ...(errorCode ? { error_code: errorCode } : {}),
+  });
+}
+
 export function trackAuthEvent(name: AuthEventName, method: AuthMethod): void {
   send(name, { method }, { method });
 }

@@ -40,4 +40,20 @@ describe('Shopify Checkout architecture', () => {
       expect(existsSync(`${repositoryPath}/${path}`), path).toBe(true);
     }
   });
+  it('reports every way the cart can stop short of Shopify checkout', () => {
+    const cart = readFileSync(`${repositoryPath}/src/components/feature/CartSidebar.tsx`, 'utf8');
+    for (const reason of [
+      'first_order_ineligible',
+      'discount_code_invalid',
+      'invoice_invalid',
+      'pickup_point_missing',
+      'email_invalid',
+      'captcha_missing',
+      'captcha_${issue.kind}',
+    ]) {
+      expect(cart, reason).toContain(reason);
+    }
+    expect(cart).toMatch(/reason: err instanceof ShopifyCheckoutError \? 'api_error' : 'request_failed'/);
+    expect(cart).toContain('onCaptchaIssue=');
+  });
 });

@@ -15,6 +15,7 @@ import {
   trackAddToCart,
   trackAuthEvent,
   trackBeginCheckout,
+  trackCheckoutBlocked,
   trackGuestCheckoutStart,
   trackViewItem,
 } from '../src/lib/funnelEvents';
@@ -123,5 +124,37 @@ describe('funnel events', () => {
     expect(flushPendingAuthEvent(storage)).toBe(false);
     expect(storage.getItem(PENDING_AUTH_EVENT_KEY)).toBeNull();
     expect(ga).not.toHaveBeenCalled();
+  });
+  it('reports where checkout was blocked with fixed codes only', () => {
+    const items = [{ id: 'gid://shopify/Product/7', name: '安全褲', price: 57, quantity: 4 }];
+    trackCheckoutBlocked(items, { checkoutKind: 'guest', step: 'captcha', reason: 'captcha_error', errorCode: '600010' });
+    expect(ph).toHaveBeenLastCalledWith('checkout_blocked', {
+      currency: 'TWD',
+      value: 228,
+      item_count: 4,
+      item_ids: ['7'],
+      item_name: '安全褲',
+      item_variant: undefined,
+      checkout_kind: 'guest',
+      block_step: 'captcha',
+      block_reason: 'captcha_error',
+      error_code: '600010',
+    });
+    expect(ga).toHaveBeenLastCalledWith('checkout_blocked', expect.objectContaining({
+      value: 228,
+      checkout_kind: 'guest',
+      block_step: 'captcha',
+      block_reason: 'captcha_error',
+      error_code: '600010',
+    }));
+
+    trackCheckoutBlocked(items, { checkoutKind: 'member', step: 'create_cart', reason: 'request_failed' });
+    expect(ph.mock.lastCall?.[1]).not.toHaveProperty('error_code');
+
+    // 不讓 Email 或錯誤訊息文字混進事件
+    trackCheckoutBlocked(items, { checkoutKind: 'guest', step: 'create_cart', reason: 'api_error', errorCode: 'guest@example.test' });
+    expect(ph.mock.lastCall?.[1]).toMatchObject({ block_reason: 'api_error', error_code: 'unknown' });
+    trackCheckoutBlocked(items, { checkoutKind: 'guest', step: 'create_cart', reason: '安全驗證失敗 請重試' });
+    expect(ph.mock.lastCall?.[1]).toMatchObject({ block_reason: 'unknown' });
   });
 });

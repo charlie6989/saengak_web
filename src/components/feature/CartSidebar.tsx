@@ -57,7 +57,14 @@ import {
 } from '../../domain/shippingMethods';
 import PickupPointSelector from './PickupPointSelector';
 import { compareAtPriceLabel } from '../../domain/solutionSection';
-import { trackAddShippingInfo, trackBeginCheckout, trackGuestCheckoutStart, type FunnelItem } from '../../lib/funnelEvents';
+import {
+  trackAddShippingInfo,
+  trackBeginCheckout,
+  trackCheckoutBlocked,
+  trackGuestCheckoutStart,
+  type CheckoutBlockedDetails,
+  type FunnelItem,
+} from '../../lib/funnelEvents';
 import {
   LUCISSI_MEMBER_PERK_ENABLED,
   claimLucissiMemberPerk,
@@ -429,7 +436,16 @@ export default function CartSidebar() {
     if (point) reportShippingTier(`pickup:${point.carrier}`);
   };
 
+  const reportCheckoutBlocked = (details: CheckoutBlockedDetails) => {
+    try {
+      trackCheckoutBlocked(funnelItems(), details);
+    } catch {
+      // 分析事件不能影響結帳
+    }
+  };
+
   const submitCheckout = async (guest?: GuestCheckoutDetails) => {
+    const checkoutKind = guest ? 'guest' : 'member';
     setIsSubmitting(true);
     try {
       const shopifyLines = items.map(item => {
@@ -449,6 +465,7 @@ export default function CartSidebar() {
         isPickupSelected ? { pickupPoint } : { pickupPoint: null, homeMethod: selectedHomeMethod.id },
       );
       if (result.invalidDiscountCodes.some(isFirstOrderCode)) {
+        reportCheckoutBlocked({ checkoutKind, step: 'discount', reason: 'first_order_ineligible' });
         setFirstOrderIneligible(true);
         setSelectedCouponCode('');
         if (guest) {
@@ -460,6 +477,7 @@ export default function CartSidebar() {
         return;
       }
       if (result.invalidDiscountCodes.length > 0) {
+        reportCheckoutBlocked({ checkoutKind, step: 'discount', reason: 'discount_code_invalid' });
         setSelectedCouponCode('');
         setCheckoutMessage(
           `折扣碼 ${result.invalidDiscountCodes.join('、')} 目前無法套用（可能未達門檻、已達使用上限或已失效），已為您移除，請確認金額後再次點擊結帳。`
@@ -477,6 +495,12 @@ export default function CartSidebar() {
         setGuestCaptchaResetKey((key) => key + 1);
       }
       const code = err instanceof ShopifyCheckoutError ? err.code : undefined;
+      reportCheckoutBlocked({
+        checkoutKind,
+        step: 'create_cart',
+        reason: err instanceof ShopifyCheckoutError ? 'api_error' : 'request_failed',
+        errorCode: code,
+      });
       if (code === 'STORE_PICKUP_DISABLED') {
         setStorePickup((current) => ({ ...current, enabled: false }));
         setDeliveryMethod('home');
@@ -512,12 +536,14 @@ export default function CartSidebar() {
 
     const invoiceError = validateInvoicePreference(invoicePreference);
     if (invoiceError) {
+      reportCheckoutBlocked({ checkoutKind: 'member', step: 'validation', reason: 'invoice_invalid' });
       setCheckoutMessage(invoiceError);
       setIsInvoiceOpen(true);
       return;
     }
 
     if (isPickupSelected && !pickupPoint) {
+      reportCheckoutBlocked({ checkoutKind: 'member', step: 'validation', reason: 'pickup_point_missing' });
       setCheckoutMessage('請先選擇取貨門市，或改選宅配。');
       return;
     }
@@ -553,18 +579,25 @@ export default function CartSidebar() {
 
     const invoiceError = validateInvoicePreference(invoicePreference);
     if (invoiceError) {
+      reportCheckoutBlocked({ checkoutKind: 'guest', step: 'validation', reason: 'invoice_invalid' });
       setCheckoutMessage(invoiceError);
       setIsInvoiceOpen(true);
       return;
     }
 
     if (isPickupSelected && !pickupPoint) {
+      reportCheckoutBlocked({ checkoutKind: 'guest', step: 'validation', reason: 'pickup_point_missing' });
       setCheckoutMessage('請先選擇取貨門市，或改選宅配。');
       return;
     }
 
     const guestError = getGuestCheckoutValidationError(guestEmail, guestCaptchaToken);
     if (guestError) {
+      reportCheckoutBlocked({
+        checkoutKind: 'guest',
+        step: guestError.field === 'email' ? 'validation' : 'captcha',
+        reason: guestError.field === 'email' ? 'email_invalid' : 'captcha_missing',
+      });
       if (guestError.field === 'email') {
         setGuestEmailError(guestError.message);
         setGuestEmailFocusKey((key) => key + 1);
@@ -686,6 +719,12 @@ export default function CartSidebar() {
             setGuestEmailError('');
           }}
           onCaptchaTokenChange={setGuestCaptchaToken}
+          onCaptchaIssue={(issue) => reportCheckoutBlocked({
+            checkoutKind: 'guest',
+            step: 'captcha',
+            reason: `captcha_${issue.kind}`,
+            errorCode: issue.code,
+          })}
           onMemberCheckout={() => void handleCheckout()}
           onChooseGuestCheckout={handleChooseGuestCheckout}
           onSubmitGuestCheckout={() => void handleGuestCheckout()}
