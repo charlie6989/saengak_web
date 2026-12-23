@@ -11,7 +11,7 @@ import { replaceStructuredData, servedArticleModified, setPageMeta } from '../..
 import { lookupPageState, servedDocumentFor } from '../../lib/servedDocument';
 import { articleBreadcrumbs, articleMeta, breadcrumbJsonLd, buildArticleJsonLd } from '../../lib/structuredData';
 import { getShopifyArticles, lookupShopifyArticleByHandle, getShopifyProducts, getShopifyProductsByIds, type ShopifyArticle, type ShopifyProduct } from '../../lib/shopify';
-import { articleProductPlan, orderPlannedProducts, splitArticleBlocks, type ArticleBlock } from '../../domain/articleProducts';
+import { articleIntroLabel, articleProductPlan, orderPlannedProducts, splitArticleBlocks, type ArticleBlock } from '../../domain/articleProducts';
 import { trackSelectArticleItem } from '../../lib/funnelEvents';
 import ArticleProductCard from '../../components/feature/ArticleProductCard';
 import FirstOrderNote from '../../components/feature/FirstOrderNote';
@@ -465,7 +465,11 @@ export default function BlogArticle() {
                     <>
                       <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.intro }} />
                       {/* 開頭結論後一行文字連結：讀完答案就離開的人也看得到（手機、桌機都顯示） */}
-                      <ArticleIntroProductLink product={articleProducts[0]} articleHandle={activeHandle} />
+                      <ArticleIntroProductLink
+                        product={articleProducts[0]}
+                        articleHandle={activeHandle}
+                        label={articleIntroLabel(articleProductPlan(activeHandle), articleProducts[0]?.id)}
+                      />
                     </>
                   )}
                   <div className="article-content" dangerouslySetInnerHTML={{ __html: articleSplit.before }} />

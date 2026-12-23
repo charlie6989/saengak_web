@@ -15,6 +15,20 @@ export interface ArticleProductPlan {
   productIds: string[];
   /** true：卡片放在第一個章節之後；false（談症狀的文章）：放在中段 */
   early: boolean;
+  /**
+   * 開頭商品文字連結的前導字，只在連到這個商品時使用（缺貨換成下一個商品時改回預設「看相關款式：」）。
+   * 2026-12-23：安全褲文章的搜尋字詞幾乎都是「安全褲還要穿內褲嗎」，結論是「有棉質底襠的可以單穿」，
+   * 連結直接說明這件就是有棉質底襠、可以單穿的款式（與商品頁副標一致）。
+   */
+  introLabel?: { productId: string; text: string };
+}
+
+export const DEFAULT_INTRO_LABEL = '看相關款式：';
+
+/** 開頭商品文字連結的前導字。 */
+export function articleIntroLabel(plan: ArticleProductPlan | null, productId: string | undefined): string {
+  if (!plan?.introLabel || !productId) return DEFAULT_INTRO_LABEL;
+  return shortId(productId) === plan.introLabel.productId ? plan.introLabel.text : DEFAULT_INTRO_LABEL;
 }
 
 const P = {
@@ -35,7 +49,11 @@ const P = {
 } as const;
 
 export const ARTICLE_PRODUCTS: Readonly<Record<string, ArticleProductPlan>> = {
-  'safety-shorts-underwear': { productIds: [P.safetyShorts, P.seamlessMidRise, P.iceSilkSeamless], early: true },
+  'safety-shorts-underwear': {
+    productIds: [P.safetyShorts, P.seamlessMidRise, P.iceSilkSeamless],
+    early: true,
+    introLabel: { productId: P.safetyShorts, text: '有棉質底襠、可以單穿：' },
+  },
   'seamless-underwear-pros-cons': { productIds: [P.seamlessMidRise, P.iceSilkSeamless, P.laceSeamless], early: true },
   'cotton-vs-ice-silk-underwear': { productIds: [P.cottonRib, P.iceSilkSeamless, P.cottonLace], early: true },
   'period-underwear-guide': { productIds: [P.periodPanty, P.wipes], early: true },
