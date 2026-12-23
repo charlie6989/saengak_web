@@ -24,6 +24,9 @@ vi.mock('../src/lib/supabase', () => {
     isSupabaseConfigured: true,
     supabase: {
       from: mockFrom,
+      auth: {
+        getSession: vi.fn().mockResolvedValue({ data: { session: { access_token: 'member-token' } } }),
+      },
     },
   };
 });
@@ -194,88 +197,54 @@ describe('reviews-qa 資料存取與脫敏模組測試', () => {
         rating: 5,
         comment: '',
       });
-      expect(emptyCommentRes.error?.message).toContain('請填寫評價內容');
+      expect(emptyCommentRes.error?.message).toContain('心得至少 10 個字');
     });
 
-    it('submitProductReview 應拒絕未確認送達/取件之訂單', async () => {
-      const orderQueryBuilder: any = {
-        select: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockReturnThis(),
-        single: vi.fn().mockResolvedValue({
-          data: { id: 'o-unfulfilled', status: 'paid', fulfillment_status: 'unfulfilled', order_fulfillments: [] },
-          error: null,
-        }),
-      };
-      (supabase.from as any).mockReturnValue(orderQueryBuilder);
+    it('submitProductReview 經 /api/reviews 送出，帶會員登入 token，不直接寫資料表', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'ok' }), { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
 
       const res = await submitProductReview({
         user_id: 'u-1',
-        order_id: 'o-unfulfilled',
-        order_item_id: 'i-1',
+        order_id: '00000000-0000-4000-8000-000000000101',
+        order_item_id: '00000000-0000-4000-8000-000000000201',
         shopify_product_id: 'p-1',
         rating: 5,
-        comment: '衣服超棒！',
-      });
-
-      expect(res.error).not.toBeNull();
-      expect(res.error?.message).toContain('尚未確認送達');
-      expect(res.data).toBeNull();
-    });
-
-    it('submitProductReview 於訂單已送達時成功寫入並回傳資料', async () => {
-      const mockCreated = {
-        id: 'rev-2',
-        user_id: 'u-1',
-        order_id: 'o-1',
-        order_item_id: 'i-1',
-        shopify_product_id: 'p-1',
-        rating: 5,
-        comment: '品質超棒！',
-        status: 'pending',
-        created_at: '2026-08-30T12:00:00Z',
-        updated_at: '2026-08-30T12:00:00Z',
-      };
-
-      (supabase.from as any).mockImplementation((table: string) => {
-        if (table === 'orders') {
-          return {
-            select: vi.fn().mockReturnThis(),
-            eq: vi.fn().mockReturnThis(),
-            single: vi.fn().mockResolvedValue({
-              data: {
-                id: 'o-1',
-                status: 'paid',
-                fulfillment_status: 'fulfilled',
-                order_fulfillments: [{ status: 'delivered' }],
-              },
-              error: null,
-            }),
-          };
-        }
-        if (table === 'product_reviews') {
-          return {
-            insert: vi.fn().mockReturnThis(),
-            select: vi.fn().mockReturnThis(),
-            single: vi.fn().mockResolvedValue({ data: mockCreated, error: null }),
-          };
-        }
-        return {
-          select: vi.fn().mockReturnThis(),
-          eq: vi.fn().mockReturnThis(),
-        };
-      });
-
-      const res = await submitProductReview({
-        user_id: 'u-1',
-        order_id: 'o-1',
-        order_item_id: 'i-1',
-        shopify_product_id: 'p-1',
-        rating: 5,
-        comment: '品質超棒！',
+        comment: '  品質超棒，穿一整天都舒服  ',
       });
 
       expect(res.error).toBeNull();
-      expect(res.data?.id).toBe('rev-2');
+      expect(supabase.from).not.toHaveBeenCalled();
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe('/api/reviews');
+      expect(init.headers.Authorization).toBe('Bearer member-token');
+      expect(JSON.parse(init.body)).toEqual({
+        action: 'submit_member',
+        orderId: '00000000-0000-4000-8000-000000000101',
+        orderItemId: '00000000-0000-4000-8000-000000000201',
+        rating: 5,
+        comment: '品質超棒，穿一整天都舒服',
+      });
+      vi.unstubAllGlobals();
+    });
+
+    it('submitProductReview 把伺服器錯誤代碼轉成中文說明', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ code: 'REVIEW_NOT_ELIGIBLE' }), { status: 409 }),
+      ));
+
+      const res = await submitProductReview({
+        user_id: 'u-1',
+        order_id: 'o-1',
+        order_item_id: 'i-1',
+        shopify_product_id: 'p-1',
+        rating: 4,
+        comment: '還沒收到商品但想先留言看看',
+      });
+
+      expect(res.data).toBeNull();
+      expect(res.error?.message).toContain('無法留下心得');
+      vi.unstubAllGlobals();
     });
 
     it('replyProductQuestion 應正確更新問答狀態與回覆', async () => {

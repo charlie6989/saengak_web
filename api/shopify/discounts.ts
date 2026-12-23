@@ -3,6 +3,7 @@ import { jsonResponse, isOriginAllowed } from '../_lib/security.js';
 import { SHOPIFY_STORE_DOMAIN, SHOPIFY_ADMIN_API_VERSION } from '../_lib/shopify-config.js';
 import { getSiteSetting } from '../_lib/supabase-admin.js';
 import { handlePickupPointSearch } from '../_lib/pickup-points-handler.js';
+import { handleReviewsRequest } from '../_lib/reviews-handler.js';
 import { DEFAULT_FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_FEE } from '../../src/domain/shipping.js';
 import { FIRST_ORDER_CODE, isFirstOrderCode, type FirstOrderOffer } from '../../src/domain/firstOrderOffer.js';
 import {
@@ -614,4 +615,27 @@ export async function OPTIONS(request: Request): Promise<Response> {
   });
 }
 
-export default { fetch: (req: Request) => (req.method === 'OPTIONS' ? OPTIONS(req) : GET(req)) };
+/**
+ * 「買過就能留評價」API 共用此函式（Vercel Hobby 函式數量已滿），由 vercel.json 將 /api/reviews 改寫至此。
+ * 只接受 POST（與預檢 OPTIONS），見 api/_lib/reviews-handler.ts。
+ */
+export async function REVIEWS(request: Request): Promise<Response> {
+  const requestOrigin = request.headers.get('Origin');
+  if (!isOriginAllowed(requestOrigin, request)) {
+    return new Response('Origin not allowed', { status: 403 });
+  }
+  const corsHeaders = {
+    'Access-Control-Allow-Origin': requestOrigin || '*',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  };
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
+  return handleReviewsRequest(request, corsHeaders);
+}
+
+export default {
+  fetch: (req: Request) => {
+    if (new URL(req.url).searchParams.get('resource') === 'reviews') return REVIEWS(req);
+    return req.method === 'OPTIONS' ? OPTIONS(req) : GET(req);
+  },
+};

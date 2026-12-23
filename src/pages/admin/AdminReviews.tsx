@@ -56,7 +56,8 @@ export const AdminReviews: React.FC = () => {
         const term = searchTerm.toLowerCase();
         const matchComment = review.comment?.toLowerCase().includes(term);
         const matchProduct = review.shopify_product_id?.toLowerCase().includes(term);
-        const matchOrder = review.order_id?.toLowerCase().includes(term);
+        const matchOrder = review.order_id?.toLowerCase().includes(term)
+          || review.order_number?.toLowerCase().includes(term);
         const matchUser =
           review.user_name?.toLowerCase().includes(term) ||
           review.user_email?.toLowerCase().includes(term) ||
@@ -339,8 +340,11 @@ export const AdminReviews: React.FC = () => {
                       {/* 關聯訂單 ID */}
                       <td className="px-6 py-4">
                         <div className="text-xs font-mono text-gray-800">
-                          訂單: {review.order_id ? `${review.order_id.slice(0, 8)}...` : '-'}
+                          訂單: {review.order_number || (review.order_id ? `${review.order_id.slice(0, 8)}...` : '-')}
                         </div>
+                        {review.product_name && (
+                          <div className="text-[11px] text-gray-700 mt-0.5">{review.product_name}</div>
+                        )}
                         <div className="text-[11px] font-mono text-gray-500 mt-0.5">
                           品項: {review.order_item_id ? `${review.order_item_id.slice(0, 8)}...` : '-'}
                         </div>
@@ -349,7 +353,10 @@ export const AdminReviews: React.FC = () => {
                       {/* 提交會員 / 時間 */}
                       <td className="px-6 py-4">
                         <div className="text-xs font-medium text-gray-900">
-                          {review.user_name || review.display_name || 'LUCISSI CARE 會員'}
+                          {review.reviewer_name || review.user_name || review.display_name || 'LUCISSI CARE 會員'}
+                        </div>
+                        <div className="mt-0.5 inline-block rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-600">
+                          {review.source === 'order_lookup' ? '訂單編號＋Email' : '會員中心'}
                         </div>
                         {review.user_email && (
                           <div className="text-[11px] text-gray-500">{review.user_email}</div>

@@ -1686,7 +1686,8 @@ export default function ProductPage() {
                     </div>
                   </div>
                   <div className="text-xs text-gray-500 max-w-xs sm:text-right">
-                    所有評價皆來自完成訂單之會員真實反饋，並通過 LUCISSI CARE 內容審查機制。
+                    所有評價皆來自已出貨訂單的真實顧客，並經 LUCISSI CARE 審核。
+                    <Link to="/review" className="mt-2 block font-semibold text-brand underline">買過？留下你的心得</Link>
                   </div>
                 </div>
                 )}
@@ -1704,8 +1705,15 @@ export default function ProductPage() {
                       成為第一位分享心得的人
                     </h3>
                     <p className="leading-6 text-gray-500 text-sm max-w-md mx-auto">
-                      這件商品還沒有評價。完成訂單的會員可以在會員中心留下使用心得，審核後會顯示在這裡。
+                      買過這件商品？用訂單編號和結帳 Email 就能留下心得，不用註冊。
                     </p>
+                    <Link
+                      to="/review"
+                      className="mt-5 inline-flex items-center justify-center rounded-sm border border-brand px-6 py-2.5 text-sm font-semibold text-brand transition-colors hover:bg-blush"
+                      data-testid="leave-review-link"
+                    >
+                      留下心得
+                    </Link>
                   </div>
                 ) : (
                   <div className="space-y-4" data-testid="reviews-list">

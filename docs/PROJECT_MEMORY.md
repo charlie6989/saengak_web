@@ -208,6 +208,7 @@
 - `src/index.css` 的 Tailwind v3 相容設定是刻意保留的：預設邊框／placeholder／按鈕游標／表單底色、v3 預設色票與 rem 行高、`space-x/y` 舊選擇器，以及把網站自訂樣式放在 `@layer utilities` 末端（維持 v3 的 cascade）。刪除前須逐頁比對畫面。全站採扁平設計（`* { border-radius: 0 !important }`、`.shadow-*` 為 none），新增陰影名稱時要同步更新該清單。
 - `api/` 是 Vercel API，包含管理員、購物車、優惠券、Shopify webhook 及光貿發票入口。
 - Shopify 提供商品、分類、文章與 Checkout；主要客戶端在 `src/lib/shopify.ts`，結帳與導頁另有專用模組及測試。
+- 商品評價（2026-12-23 起）：前台不能直接寫 `product_reviews`。會員中心與不用登入的 `/review`（訂單編號＋結帳 Email＋Turnstile）都經 `POST /api/reviews`（改寫到 `api/shopify/discounts.ts?resource=reviews`，處理在 `api/_lib/reviews-handler.ts`），再呼叫只有 service_role 能用的 `lookup_review_order`／`submit_order_review`。出貨即可評價，一律待審核。
 - Supabase 承載會員、訂單、評價／問答、優惠券、發票投影與相關授權；`supabase/migrations/`、`supabase/functions/`、`supabase/tests/database/` 保存 schema 變更、Edge Functions 及資料庫測試。
 - 光貿發票採 outbox／派送流程；缺少必要憑證時拒絕處理。不可為了讓測試通過而補入正式憑證或取消防護。
 - ShipAny 出貨由 Shopify 後台的 ShipAny App 管理。網站伺服器只為超商門市清單呼叫 ShipAny API（`api/_lib/shipany-pickup-points.ts`，`SHIPANY_CLIENT_KEY`＋輪替的 merchant／refresh token，加密存在 `private.shipany_api_tokens`）。

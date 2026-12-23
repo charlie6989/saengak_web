@@ -15,8 +15,8 @@ export type QuestionStatus = 'pending' | 'answered' | 'hidden' | 'deleted';
 export interface ProductReview {
   /** 評價唯一識別碼 (UUID) */
   id: string;
-  /** 評論者會員識別碼 (UUID) */
-  user_id: string;
+  /** 評論者會員識別碼 (UUID)；訪客以訂單編號＋Email 留的評價為 null */
+  user_id: string | null;
   /** 關聯訂單編號 (UUID) */
   order_id: string;
   /** 關聯訂單品項編號 (UUID, 一對一約束) */
@@ -33,6 +33,14 @@ export interface ProductReview {
   created_at: string;
   /** 更新時間 (ISO-8601) */
   updated_at: string;
+  /** 顧客填的暱稱，沒填時為遮蔽後的 Email（2026-12-23 起由伺服器寫入） */
+  reviewer_name?: string | null;
+  /** 評價來源：會員中心或訂單編號＋Email（2026-12-23 起） */
+  source?: 'member' | 'order_lookup';
+  /** 後台用：訂單編號（如 #1001） */
+  order_number?: string | null;
+  /** 後台用：訂單品項名稱 */
+  product_name?: string | null;
 
   /** 前台展示用脫敏或關聯會員名稱 (可選) */
   user_name?: string;

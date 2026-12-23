@@ -161,6 +161,7 @@ const PRIVATE_PAGES: Record<string, string> = {
   '/auth/callback': '登入驗證',
   '/auth/v1/callback': '登入驗證',
   '/order-status': '訂單查詢',
+  '/review': '留下使用心得',
 };
 
 /** 只會轉址的舊網址，與 vercel.json 的 redirects 一致。 */

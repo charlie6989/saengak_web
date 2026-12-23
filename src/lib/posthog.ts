@@ -19,7 +19,7 @@ export const POSTHOG_HOST = 'https://us.i.posthog.com';
 /** LUCISSI CARE 專用的 PostHog 專案金鑰（2026-11-29 店主提供；與母站不同專案）。公開的寫入用金鑰，可放在前端。 */
 export const DEFAULT_POSTHOG_KEY = 'phc_rt3rj8L4WyL2qrzsidi7WwKaBYgFdwxh2mYJEU6qexHv';
 
-const NO_REPLAY_PREFIXES = ['/admin', '/auth', '/login', '/register', '/forgot-password', '/reset-password', '/profile', '/order-status', '/welcome'];
+const NO_REPLAY_PREFIXES = ['/admin', '/auth', '/login', '/register', '/forgot-password', '/reset-password', '/profile', '/order-status', '/review', '/welcome'];
 const AUTOMATED_AGENT = /bot\b|crawler|spider|slurp|headless|lighthouse|pagespeed|facebookexternalhit|facebot|googlebot|bingbot|google-inspectiontool/i;
 /** 會帶本站網址的事件屬性（含 $set_once 的首次造訪網址）。 */
 const URL_PROPERTIES = ['$current_url', '$initial_current_url', '$referrer', '$initial_referrer', '$session_entry_url'];

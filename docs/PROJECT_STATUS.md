@@ -1,5 +1,22 @@
 # 項目狀態
 
+## 買過就能留評價（2026-12-23，店主說「好，照建議先做程式部分」，分支 `claude/buyer-reviews`）
+
+- 決定：出貨後就能留（不必等送達）；顯示名稱可填暱稱，沒填顯示遮蔽 Email（例如 `c***@gmail.com`，超過 40 字只留 `c***`）；包裹小卡 QR、Shopify 出貨通知信連結不在這次範圍。計畫見 `docs/REVIEWS_BUYER_PLAN.md`。
+- 程式碼設定：
+  - 新頁 `/review`「留下使用心得」：訂單編號＋結帳 Email＋Turnstile（訪客結帳同一組 site key，action `review_lookup`），通過後列出訂單商品，每件 1–5 星、心得 10–500 字、暱稱選填 20 字。支援 `?order=1001` 帶入訂單編號。不收錄（noindex）、PostHog 不錄影。
+  - `POST /api/reviews`：經 `vercel.json` 改寫到 `api/shopify/discounts.ts?resource=reviews`（不新增函式，Hobby 12 個已滿），處理在 `api/_lib/reviews-handler.ts`。`lookup` 回傳商品與 30 分鐘有效的簽章 token（金鑰由 service role key 衍生，不需新環境變數）；`submit` 用 token 寫入；`submit_member` 用會員登入 token。回應不含 Email；查不到、未出貨、Email 不符都回同一個代碼。
+  - 資料庫 migration `20261223100000_buyer_reviews.sql`：`product_reviews.user_id` 可空、新增 `reviewer_name`、`source`（`member`／`order_lookup`）；**收回會員直接新增評價的權限**（補上原本只檢查 `user_id` 的缺口）；訪客留評價後再註冊認領訂單時，trigger 把該訂單的評價歸到會員；`lookup_review_order`（同一訂單 10 分鐘失敗 5 次、同一 IP 雜湊 10 次即鎖）與 `submit_order_review` 只有 service_role 能呼叫；嘗試紀錄存在 `private.review_lookup_attempts`，保留 1 天、IP 只存雜湊。
+  - 會員中心「撰寫評價」改走 API；出貨（fulfilled／partial 或出貨紀錄成功）即顯示按鈕，已取消或退款不顯示。
+  - 商品頁：總覽改為「所有評價皆來自已出貨訂單的真實顧客，並經 LUCISSI CARE 審核。」並加「買過？留下你的心得」；0 則時改為「買過這件商品？用訂單編號和結帳 Email 就能留下心得，不用註冊。」＋「留下心得」按鈕；評價顯示名稱優先用 `reviewer_name`。頁尾與網站地圖加「留下使用心得」。
+  - 後台評價管理：顯示訂單編號、商品名稱、來源（會員中心／訂單編號＋Email）。
+  - 分析事件 `review_lookup`（`review_result`、`item_count`）、`review_submit`（`review_result`、`rating`、`review_source`），不送訂單編號、Email 或心得。
+- 已執行驗證（本機）：
+  - 乾淨的 Postgres 17 依序套用全部 migration 成功；新增 pgTAP `supabase/tests/database/buyer_reviews.test.sql` 26 項全過（權限、大小寫與 # 號、Email 不符、未出貨、已取消、會員訂單用帳號 Email、失敗鎖定、重複評價、別人的訂單、星數、訪客認領訂單後評價歸到會員）。
+  - Vitest 1,131 項通過（新增 `tests/buyer-reviews.test.tsx` 23 項）；`npm run build` 通過；`tsc -p tsconfig.app.json` 仍是原有 20 個錯誤。
+  - 本機瀏覽器：`/review` 桌機與手機版面、`?order=` 帶入；商品頁 0 則時的新文案與按鈕。本機沒有 Turnstile site key，無法實際查詢。
+- 未確認：正式 Supabase 尚未套用 migration（**必須在部署前或同時套用**，否則 `/api/reviews` 會失敗、會員中心送出評價也會失敗，因為前台直接新增權限已在 migration 收回，而 API 需要新函式）；正式站查詢與送出；Turnstile 對新 action 的實際驗證。正式站目前沒有已出貨訂單，完整流程要等第一筆真實訂單出貨。
+
 ## 結帳失敗原因的分析事件（2026-12-23，店主說「好，加結帳失敗原因的分析事件」，分支 `claude/checkout-failure-event`）
 
 - 原因：2026-12-23 查 PostHog 與 Vercel，12/1 以後只有 1 個工作階段按過「訪客結帳」（12/8，約 5 秒後離開），12/16 以後沒有任何真實的建立購物車請求；驗證失敗或建立購物車失敗時網站不留紀錄，看不出有沒有顧客卡住。

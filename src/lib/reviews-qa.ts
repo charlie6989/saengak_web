@@ -14,6 +14,12 @@ import type {
   SubmitQuestionPayload,
   AdminReplyQuestionPayload,
 } from '../types/reviews-qa';
+import {
+  REVIEW_COMMENT_PROBLEM_MESSAGES,
+  reviewCommentProblem,
+  reviewErrorMessage,
+} from '../domain/buyerReviews';
+import { trackReviewSubmit } from './funnelEvents';
 
 /**
  * 顧客名稱與身份標識匿名化脫敏函式
@@ -58,8 +64,8 @@ export function maskUserIdentifier(emailOrId?: string | null): string {
 }
 
 /**
- * 檢查訂單是否已由物流系統確認送達或超商取件完成
- * 依據 /grill-me 決策：必須物流狀態為 delivered, picked_up, success 或 fulfillment_status 為 fulfilled
+ * 檢查訂單是否已出貨、可以留下評價（2026-12-23 起出貨即可，不必等送達）
+ * 條件：任一出貨紀錄為 delivered／picked_up／success，或 fulfillment_status 為 fulfilled／partial；已取消或退款除外
  *
  * @param order 包含 fulfillment_status 與 fulfillments 陣列之訂單物件
  * @returns 是否符合評價開啟條件
@@ -70,6 +76,9 @@ export function isOrderDelivered(order?: {
   fulfillments?: Array<{ status?: string | null }> | null;
 } | null): boolean {
   if (!order) return false;
+  // 與資料庫 private.review_order_eligible 一致：已取消或退款的訂單不開放評價
+  const orderStatus = order.status?.toLowerCase().trim();
+  if (orderStatus === 'cancelled' || orderStatus === 'refunded') return false;
 
   // 1. 若履約陣列中有任一筆狀態為 delivered, picked_up, success
   if (Array.isArray(order.fulfillments) && order.fulfillments.length > 0) {
@@ -82,7 +91,8 @@ export function isOrderDelivered(order?: {
   }
 
   // 2. 若訂單履約主狀態為 fulfilled 且未被判定為其他在途中狀態
-  if (order.fulfillment_status && order.fulfillment_status.toLowerCase().trim() === 'fulfilled') {
+  const fulfillmentStatus = order.fulfillment_status?.toLowerCase().trim();
+  if (fulfillmentStatus === 'fulfilled' || fulfillmentStatus === 'partial' || fulfillmentStatus === 'partially_fulfilled') {
     return true;
   }
 
@@ -149,7 +159,7 @@ export async function fetchPublishedReviews(shopifyProductId: string): Promise<P
     const reviews = (data || []) as ProductReview[];
     return reviews.map((rev) => ({
       ...rev,
-      display_name: maskUserIdentifier(rev.user_name || rev.user_email || rev.user_id),
+      display_name: rev.reviewer_name?.trim() || maskUserIdentifier(rev.user_name || rev.user_email || rev.user_id),
     }));
   } catch (err) {
     if (isTableMissingOrSchemaError(err)) {
@@ -261,10 +271,10 @@ export async function fetchMemberReviews(userId: string): Promise<ProductReview[
 }
 
 /**
- * 登入會員提交商品評價
+ * 登入會員提交商品評價（2026-12-23 起改走 /api/reviews，由伺服器檢查訂單屬於本人且已出貨後寫入）
  *
  * @param payload 評價資料內容
- * @returns 寫入結果或錯誤物件
+ * @returns 成功時 data 為待審核評價（本機暫存，供會員中心立即顯示）
  */
 export async function submitProductReview(
   payload: SubmitReviewPayload
@@ -273,7 +283,6 @@ export async function submitProductReview(
     return { data: null, error: new Error('會員服務尚未設定，無法提交評價') };
   }
 
-  // 前端商業規則基本驗證
   if (!payload.user_id || !payload.order_id || !payload.order_item_id || !payload.shopify_product_id) {
     return { data: null, error: new Error('缺少訂單或商品關聯資訊') };
   }
@@ -283,77 +292,68 @@ export async function submitProductReview(
     return { data: null, error: new Error('評分必須介於 1 到 5 顆星之間') };
   }
 
-  if (!payload.comment || !payload.comment.trim()) {
-    return { data: null, error: new Error('請填寫評價內容') };
+  const comment = (payload.comment || '').trim();
+  const problem = reviewCommentProblem(comment);
+  if (problem) {
+    return { data: null, error: new Error(REVIEW_COMMENT_PROBLEM_MESSAGES[problem]) };
   }
 
   try {
-    // 雙重防禦：查詢該訂單是否已由物流系統回報送達/取件
-    const { data: orderData, error: orderError } = await supabase
-      .from('orders')
-      .select('id, status, fulfillment_status, order_fulfillments(status)')
-      .eq('id', payload.order_id)
-      .single();
-
-    if (orderError || !orderData) {
-      return { data: null, error: new Error('無法查驗該筆訂單的物流履約狀態') };
+    const { data: sessionData } = await supabase.auth.getSession();
+    const accessToken = sessionData?.session?.access_token;
+    if (!accessToken) {
+      return { data: null, error: new Error(reviewErrorMessage('MEMBER_LOGIN_REQUIRED')) };
     }
 
-    const fulfillments = (orderData as any).order_fulfillments || [];
-    const isDelivered = isOrderDelivered({
-      status: orderData.status,
-      fulfillment_status: orderData.fulfillment_status,
-      fulfillments,
+    const response = await fetch('/api/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify({
+        action: 'submit_member',
+        orderId: payload.order_id,
+        orderItemId: payload.order_item_id,
+        rating,
+        comment,
+      }),
     });
-
-    if (!isDelivered) {
-      return {
-        data: null,
-        error: new Error('商品尚未確認送達，尚無法填寫評價'),
-      };
+    const result = await response.json().catch(() => null) as { code?: string } | null;
+    if (!response.ok) {
+      const code = result?.code;
+      trackReviewSubmit(code ?? 'REVIEW_UNAVAILABLE', rating, 'member');
+      if (!code || code === 'REVIEW_UNAVAILABLE') {
+        captureExceptionSafe(new Error(`submit review failed: ${response.status}`), {
+          source: 'submitProductReview',
+          orderItemId: payload.order_item_id,
+        });
+      }
+      return { data: null, error: new Error(reviewErrorMessage(code)) };
     }
 
-    const { data, error } = await supabase
-      .from('product_reviews')
-      .insert({
+    trackReviewSubmit('ok', rating, 'member');
+    // 伺服器不回傳整筆評價；先在會員中心顯示為審核中，下次載入時以資料庫為準
+    const now = new Date().toISOString();
+    return {
+      data: {
+        id: `pending-${payload.order_item_id}`,
         user_id: payload.user_id,
         order_id: payload.order_id,
         order_item_id: payload.order_item_id,
         shopify_product_id: payload.shopify_product_id,
         rating,
-        comment: payload.comment.trim(),
+        comment,
         status: 'pending',
-      })
-      .select()
-      .single();
-
-    if (error) {
-      if (isTableMissingOrSchemaError(error)) {
-        return {
-          data: null,
-          error: new Error('商品評價功能準備上線中，敬請期待！'),
-        };
-      }
-      captureExceptionSafe(error, {
-        source: 'submitProductReview',
-        orderItemId: payload.order_item_id,
-      });
-      return { data: null, error: new Error(error.message || '評價提交失敗') };
-    }
-
-    return { data: data as ProductReview, error: null };
+        source: 'member',
+        created_at: now,
+        updated_at: now,
+      },
+      error: null,
+    };
   } catch (err: any) {
-    if (isTableMissingOrSchemaError(err)) {
-      return {
-        data: null,
-        error: new Error('商品評價功能準備上線中，敬請期待！'),
-      };
-    }
     captureExceptionSafe(err, {
       source: 'submitProductReview.catch',
       orderItemId: payload.order_item_id,
     });
-    return { data: null, error: err instanceof Error ? err : new Error(String(err)) };
+    return { data: null, error: new Error(reviewErrorMessage('REVIEW_UNAVAILABLE')) };
   }
 }
 
@@ -435,7 +435,10 @@ export async function fetchAdminReviews(
   }
 
   try {
-    let query = supabase.from('product_reviews').select('*').order('created_at', { ascending: false });
+    let query = supabase
+      .from('product_reviews')
+      .select('*, orders(order_number), order_items(product_name)')
+      .order('created_at', { ascending: false });
 
     if (filterStatus && filterStatus !== 'all') {
       query = query.eq('status', filterStatus);
@@ -454,7 +457,14 @@ export async function fetchAdminReviews(
       return [];
     }
 
-    return (data || []) as ProductReview[];
+    return ((data || []) as Array<ProductReview & {
+      orders?: { order_number?: string | null } | null;
+      order_items?: { product_name?: string | null } | null;
+    }>).map(({ orders, order_items, ...review }) => ({
+      ...review,
+      order_number: orders?.order_number ?? null,
+      product_name: order_items?.product_name ?? null,
+    }));
   } catch (err) {
     if (isTableMissingOrSchemaError(err)) {
       return [];
