@@ -15,7 +15,12 @@
   - 乾淨的 Postgres 17 依序套用全部 migration 成功；新增 pgTAP `supabase/tests/database/buyer_reviews.test.sql` 26 項全過（權限、大小寫與 # 號、Email 不符、未出貨、已取消、會員訂單用帳號 Email、失敗鎖定、重複評價、別人的訂單、星數、訪客認領訂單後評價歸到會員）。
   - Vitest 1,131 項通過（新增 `tests/buyer-reviews.test.tsx` 23 項）；`npm run build` 通過；`tsc -p tsconfig.app.json` 仍是原有 20 個錯誤。
   - 本機瀏覽器：`/review` 桌機與手機版面、`?order=` 帶入；商品頁 0 則時的新文案與按鈕。本機沒有 Turnstile site key，無法實際查詢。
-- 未確認：正式 Supabase 尚未套用 migration（**必須在部署前或同時套用**，否則 `/api/reviews` 會失敗、會員中心送出評價也會失敗，因為前台直接新增權限已在 migration 收回，而 API 需要新函式）；正式站查詢與送出；Turnstile 對新 action 的實際驗證。正式站目前沒有已出貨訂單，完整流程要等第一筆真實訂單出貨。
+- Codex 審查：第一次提出 2 點（訪客認領訂單後評價沒歸到會員、網域很長時遮蔽 Email 超過 40 字），已修正並重審通過，無未解決項目。
+- 正式套用（2026-12-23，店主同意「都可以」）：
+  - 合併前在正式 Supabase（`tmqzkagkrzhioftvwbqo`）套用 migration `buyer_reviews`。讀回：`user_id` 可空、`reviewer_name`／`source` 已新增；`reviews_insert_authenticated` 已移除、authenticated 沒有 insert 權限；anon／authenticated 不能呼叫兩個函式、service_role 可以；認領 trigger 存在；`lookup_review_order('abc', …)` 回 `invalid`（不寫入嘗試紀錄）。套用前正式站評價 0 筆。
+  - PR #360 合併為 `b3f60de`。
+- 正式站驗證（部署後）：`POST /api/reviews` 對錯誤輸入回 400 `REVIEW_INVALID_INPUT`、外站 Origin 回 403；原本 `/api/shopify/discounts` GET 仍回 200；`/review` 標題「留下使用心得｜LUCISSI CARE」、`noindex,nofollow`；頁面無錯誤，`?order=1001` 帶入正常，Turnstile 區塊出現（自動化瀏覽器無法完成驗證，沒有實際查詢）。
+- 未確認：真人完成 Turnstile 後的查詢與送出、`review_lookup`／`review_submit` 事件。正式站目前沒有已出貨訂單，完整流程要等第一筆真實訂單出貨。
 
 ## 結帳失敗原因的分析事件（2026-12-23，店主說「好，加結帳失敗原因的分析事件」，分支 `claude/checkout-failure-event`）
 
