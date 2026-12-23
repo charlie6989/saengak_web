@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARTICLE_PRODUCTS, articleProductPlan, orderPlannedProducts, splitArticleBlocks, type ArticleBlock } from './articleProducts';
+import { ARTICLE_PRODUCTS, DEFAULT_INTRO_LABEL, articleIntroLabel, articleProductPlan, orderPlannedProducts, splitArticleBlocks, type ArticleBlock } from './articleProducts';
 
 const b = (tag: string, text = tag) => ({ tag, html: `<${tag.toLowerCase()}>${text}</${tag.toLowerCase()}>` }) as ArticleBlock;
 
@@ -68,5 +68,27 @@ describe('splitArticleBlocks', () => {
 
   it('lists at most three products per article', () => {
     for (const plan of Object.values(ARTICLE_PRODUCTS)) expect(plan.productIds.length).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('articleIntroLabel', () => {
+  it('says the safety shorts have a cotton gusset only when the link goes to them', () => {
+    const plan = articleProductPlan('safety-shorts-underwear');
+    expect(articleIntroLabel(plan, 'gid://shopify/Product/7811245015107')).toBe('有棉質底襠、可以單穿：');
+    // 安全褲缺貨、改連到下一個商品時，不能沿用安全褲的說明
+    expect(articleIntroLabel(plan, 'gid://shopify/Product/7811204743235')).toBe(DEFAULT_INTRO_LABEL);
+  });
+
+  it('keeps the default label for other articles', () => {
+    expect(articleIntroLabel(articleProductPlan('period-underwear-guide'), '7811057942595')).toBe(DEFAULT_INTRO_LABEL);
+    expect(articleIntroLabel(null, '7811245015107')).toBe(DEFAULT_INTRO_LABEL);
+  });
+
+  it('only labels products that are in the article plan, without the word 純棉', () => {
+    for (const plan of Object.values(ARTICLE_PRODUCTS)) {
+      if (!plan.introLabel) continue;
+      expect(plan.productIds).toContain(plan.introLabel.productId);
+      expect(plan.introLabel.text).not.toContain('純棉');
+    }
   });
 });
