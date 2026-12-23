@@ -14,7 +14,8 @@
   - 做法：草稿提交並推上 GitHub（`538299524f`）後，Chrome 進後台，HTML 模式（CodeMirror）從 GitHub raw 讀入內文整段替換（讀入的 sha256 前 16 碼與本機一致），儲存；再改「搜尋引擎產品資訊」的頁面標題與 Meta 描述，儲存。改前後台內文 3,162 字元，與 Storefront 一致。
   - 檔案：草稿與欄位對照 `docs/shopify/articles/2026-12-23-intimate-odor-reinforcement.html`（內文在 `SHOPIFY-BODY-START／END` 之間）；改前內文 `docs/shopify/articles/2026-12-23-intimate-odor-without-shame-before.html`。
 - 已執行驗證：Storefront API 讀回內文與草稿逐字一致（7,421 字元），SEO 標題、說明為新值，標題、摘要、標籤、發布日期不變。Googlebot 取得的正式站 HTML：新 `<title>` 與說明、robots `index,follow`、`dateModified` 2026-12-23，含對照表與常見問題。瀏覽器 375 寬：兩欄表格寬 291px、不需左右滑動、頁面沒有橫向溢出，主控台無錯誤；1024 寬右側欄商品卡正常。
-- 未做：沒有要求 Search Console 重新建立索引、沒有送出 IndexNow（需店主另外同意）。
+- 已合併（PR #364，merge `2153028`，CI、Vercel 通過、Codex 無意見）。
+- 索引（店主同意後，2026-12-23）：Search Console 網址檢查為「網址在 Google 服務中」（已建立索引、導覽標記 1 項有效），按「要求建立索引」後回覆已加入優先檢索佇列；`npm run submit:indexnow` 送出 sitemap 57 個網址（含本文），Bing 回 200。
 - 未確認：排名變化（約 2–4 週後看「私密部位異味」等字詞）。
 
 ## 安全褲文章的主布寫法改成「主布不是棉」（2026-12-23，店主說「好，照草稿改 Shopify 文章」）
