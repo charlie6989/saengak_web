@@ -59,6 +59,8 @@ describe('買過就能留評價：共用規則', () => {
   it('沒填暱稱時只顯示 Email 第一個字與網域', () => {
     expect(maskEmailForDisplay('charlie@gmail.com')).toBe('c***@gmail.com');
     expect(maskEmailForDisplay('broken')).toBe('已購買顧客');
+    const longDomain = `${'a'.repeat(40)}.example.com`;
+    expect(maskEmailForDisplay(`charlie@${longDomain}`)).toBe('c***');
   });
 
   it('暱稱去掉標籤與多餘空白，拒絕 Email 和網址，最多 20 字', () => {

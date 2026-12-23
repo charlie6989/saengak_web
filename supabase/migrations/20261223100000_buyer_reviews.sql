@@ -261,4 +261,31 @@ $$;
 revoke all on function public.submit_order_review(uuid, uuid, integer, text, text, text, uuid) from public, anon, authenticated;
 grant execute on function public.submit_order_review(uuid, uuid, integer, text, text, text, uuid) to service_role;
 
+-- 訪客先用訂單編號留評價、之後註冊認領訂單（claim_guest_orders 會寫入 orders.user_id）：
+-- 把這張訂單沒有會員的評價歸到該會員，會員中心才會顯示「已評價」而不是再讓他寫一次。
+create or replace function private.attach_order_reviews_to_member()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.product_reviews
+     set user_id = new.user_id,
+         updated_at = now()
+   where order_id = new.id
+     and user_id is null;
+  return new;
+end;
+$$;
+
+revoke all on function private.attach_order_reviews_to_member() from public, anon, authenticated;
+
+drop trigger if exists orders_attach_reviews_to_member on public.orders;
+create trigger orders_attach_reviews_to_member
+after update of user_id on public.orders
+for each row
+when (old.user_id is null and new.user_id is not null)
+execute function private.attach_order_reviews_to_member();
+
 commit;

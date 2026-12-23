@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(26);
 
 -- =============================================================================
 -- 權限：前台角色不能直接寫評價，也不能呼叫查詢與寫入函式
@@ -191,6 +191,25 @@ select throws_ok(
   '23514',
   null,
   'member reviews must name the member'
+);
+
+-- 訪客先留評價、之後註冊認領訂單：評價歸到會員
+update public.orders
+   set user_id = '00000000-0000-4000-8000-0000000000a2', guest_claimed_at = now()
+ where id = '00000000-0000-4000-8000-000000000101';
+select is(
+  (select count(*)::int from public.product_reviews
+    where order_id = '00000000-0000-4000-8000-000000000101' and user_id = '00000000-0000-4000-8000-0000000000a2'),
+  1,
+  'claiming a guest order attaches its earlier reviews to the member'
+);
+select is(
+  public.submit_order_review(
+    '00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000201',
+    5, '認領後再寫一次', null, 'member', '00000000-0000-4000-8000-0000000000a2'
+  ) ->> 'status',
+  'already_reviewed',
+  'the member cannot review the same product again after claiming'
 );
 
 select * from finish();

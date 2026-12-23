@@ -24,11 +24,15 @@ export function normalizeReviewEmail(value: unknown): string | null {
   return email;
 }
 
-/** 沒填暱稱時顯示的名稱：「c***@gmail.com」。 */
+/** 資料庫 reviewer_name 上限 40 字（migration 20261223100000）。 */
+const REVIEWER_NAME_DB_MAX_LENGTH = 40;
+
+/** 沒填暱稱時顯示的名稱：「c***@gmail.com」；網域太長時只留「c***」，不超過資料庫上限。 */
 export function maskEmailForDisplay(email: string): string {
   const [local = '', domain = ''] = email.trim().split('@');
   if (!local || !domain) return '已購買顧客';
-  return `${local[0]}***@${domain}`;
+  const masked = `${Array.from(local)[0]}***@${domain}`;
+  return Array.from(masked).length <= REVIEWER_NAME_DB_MAX_LENGTH ? masked : `${Array.from(local)[0]}***`;
 }
 
 /** 暱稱：去掉前後空白與控制字元、合併連續空白，不接受 Email 或網址，最多 20 字。 */
