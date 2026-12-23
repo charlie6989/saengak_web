@@ -10,6 +10,7 @@ const serviceLinks = [
   { to: '/customer-service', label: '客服中心' },
   { to: '/faq', label: '常見問題' },
   { to: '/order-status', label: '訂單查詢' },
+  { to: '/review', label: '留下使用心得' },
   { to: '/return-policy', label: '退換貨說明' },
 ];
 

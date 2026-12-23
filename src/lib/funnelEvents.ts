@@ -163,6 +163,20 @@ export function trackCheckoutBlocked(items: FunnelItem[], details: CheckoutBlock
   });
 }
 
+/**
+ * 「留下使用心得」頁（/review，2026-12-23 加入）：查詢訂單與送出評價的結果。
+ * result 為 ok 或錯誤代碼（例如 REVIEW_ORDER_NOT_FOUND）；不送訂單編號、Email 或心得內容。
+ */
+export function trackReviewLookup(result: string, itemCount = 0): void {
+  const props = { review_result: safeCode(result) ?? 'unknown', item_count: itemCount };
+  send('review_lookup', props, props);
+}
+
+export function trackReviewSubmit(result: string, rating: number, source: 'order_lookup' | 'member'): void {
+  const props = { review_result: safeCode(result) ?? 'unknown', rating, review_source: source };
+  send('review_submit', props, props);
+}
+
 export function trackAuthEvent(name: AuthEventName, method: AuthMethod): void {
   send(name, { method }, { method });
 }

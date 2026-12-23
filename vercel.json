@@ -60,6 +60,10 @@
             "destination": "/api/shopify/discounts?resource=pickup-points"
         },
         {
+            "source": "/api/reviews",
+            "destination": "/api/shopify/discounts?resource=reviews"
+        },
+        {
             "source": "/merchant-feed.xml",
             "destination": "/api/share/product?feed=merchant"
         },

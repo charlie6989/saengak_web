@@ -255,48 +255,13 @@ describe('商品詳情頁評價/問答與會員中心已購評價單元測試', 
       expect(existingReview?.rating).toBe(5);
     });
 
-    it('submitProductReview 提交成功後應回傳待審核評價實體', async () => {
-      const mockReviewResponse: ProductReview = {
-        id: 'rev-new-1',
-        user_id: 'user-001',
-        order_id: 'ord-001',
-        order_item_id: 'item-unreviewed-1',
-        shopify_product_id: 'gid://shopify/Product/1001',
-        rating: 5,
-        comment: '穿起來很挺而且透氣！',
-        status: 'pending',
-        created_at: '2026-08-30T12:30:00Z',
-        updated_at: '2026-08-30T12:30:00Z',
-      };
-
-      (supabase.from as any).mockImplementation((table: string) => {
-        if (table === 'orders') {
-          return {
-            select: vi.fn().mockReturnThis(),
-            eq: vi.fn().mockReturnThis(),
-            single: vi.fn().mockResolvedValue({
-              data: {
-                id: 'ord-001',
-                status: 'paid',
-                fulfillment_status: 'fulfilled',
-                order_fulfillments: [{ status: 'delivered' }],
-              },
-              error: null,
-            }),
-          };
-        }
-        if (table === 'product_reviews') {
-          return {
-            insert: vi.fn().mockReturnThis(),
-            select: vi.fn().mockReturnThis(),
-            single: vi.fn().mockResolvedValue({ data: mockReviewResponse, error: null }),
-          };
-        }
-        return {
-          select: vi.fn().mockReturnThis(),
-          eq: vi.fn().mockReturnThis(),
-        };
+    it('submitProductReview 經 /api/reviews 提交，成功後由會員中心顯示待審核', async () => {
+      (supabase.auth.getSession as any).mockResolvedValueOnce({
+        data: { session: { access_token: 'member-token' } },
+        error: null,
       });
+      const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: 'ok' }), { status: 200 }));
+      vi.stubGlobal('fetch', fetchMock);
 
       const res = await submitProductReview({
         user_id: 'user-001',
@@ -309,8 +274,10 @@ describe('商品詳情頁評價/問答與會員中心已購評價單元測試', 
 
       expect(res.error).toBeNull();
       expect(res.data?.status).toBe('pending');
-      expect(res.data?.rating).toBe(5);
-      expect(res.data?.comment).toBe('穿起來很挺而且透氣！');
+      expect(res.data?.order_item_id).toBe('item-unreviewed-1');
+      expect(fetchMock).toHaveBeenCalledWith('/api/reviews', expect.objectContaining({ method: 'POST' }));
+      expect(supabase.from).not.toHaveBeenCalledWith('product_reviews');
+      vi.unstubAllGlobals();
     });
   });
 

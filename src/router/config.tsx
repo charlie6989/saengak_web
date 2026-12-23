@@ -33,6 +33,7 @@ const AdminStaffPage = lazy(() => import('../pages/admin/AdminStaff'));
 const AdminModulesPage = lazy(() => import('../pages/admin/page'));
 const SiteSettingsPage = lazy(() => import('../pages/admin/SiteSettings'));
 const OrderStatusPage = lazy(() => import('../pages/order-status/page'));
+const ReviewPage = lazy(() => import('../pages/review/page'));
 const CustomerServicePage = lazy(() => import('../pages/customer-service/page'));
 const FAQPage = lazy(() => import('../pages/faq/page'));
 const ReturnPolicyPage = lazy(() => import('../pages/return-policy/page'));
@@ -159,6 +160,10 @@ const routes: RouteObject[] = [
   {
     path: '/order-status',
     element: <OrderStatusPage />,
+  },
+  {
+    path: '/review',
+    element: <ReviewPage />,
   },
   {
     path: '/customer-service',
