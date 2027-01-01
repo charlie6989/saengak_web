@@ -1,5 +1,9 @@
 # 項目記憶
 
+## Shopify 內建店面刻意開放（2027-01-01）
+
+- CARE Shopify 內建店面（`gh2xgs-zf.myshopify.com`，Online Store 通路）不設密碼保護是店主 2027-01-01 的決定，維持開放、不要上鎖。當日 Admin `onlineStore.passwordProtection.enabled=false`。舊文件若寫「線上商店有密碼保護」或以「店面上鎖」為前提，以本條為準。官網 lucissicare.com 仍從 Storefront API 讀商品，與內建店面是否上鎖無關。
+
 ## 物流與金流比照 LUCISSI 的長期規則（2026-11-17）
 
 - 店主決定 CARE 的物流與金流一律比照 LUCISSI website（`LUCISSI_website` `config/brands/lucissi.manifest.json` 的 `shippingDisplay`、`purchaseBlock`）。LUCISSI 改了運費、方式或付款，CARE 要跟著改。

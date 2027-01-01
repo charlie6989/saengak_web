@@ -8,9 +8,11 @@ const supabasePublicKey =
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublicKey);
 
-// Keep the public storefront quiet while the dedicated Shopify Online Store is
-// locked. These flags are intentionally opt-in: unlock Shopify first, verify
-// real products, then enable the matching Vercel production variable.
+// Opt-in flags from the early launch period, when the Shopify Online Store was
+// expected to stay locked. As of 2027-01-01 the built-in Online Store
+// (gh2xgs-zf.myshopify.com) has no password protection and the owner decided to
+// keep it open on purpose. Nothing imports these flags today; the site reads
+// products from the Storefront API regardless of them.
 export const isShopifyStorefrontEnabled =
     isSupabaseConfigured && import.meta.env.VITE_PUBLIC_SHOPIFY_STOREFRONT_ENABLED === 'true';
 export const isShopifyTagCatalogEnabled =
