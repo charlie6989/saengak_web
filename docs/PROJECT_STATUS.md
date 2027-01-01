@@ -1,5 +1,12 @@
 # 項目狀態
 
+## Shopify 內建店面不設密碼（2027-01-01，店主決定「刻意開放，維持現狀，不要上鎖」）
+
+- 已執行驗證（唯讀，2027-01-01 約 14:22 台北）：CARE 店 `gh2xgs-zf` Admin `onlineStore.passwordProtection.enabled=false`；GET `https://gh2xgs-zf.myshopify.com/` 回 200、`pageType: index` 首頁，不是密碼頁。27 件 ACTIVE 商品同時發布在 Online Store 與 My Store 7 Headless 通路。myshopify 商品頁（`/products/velvet-travel-pouch`）兩次回 429，沒有驗到能否公開打開。
+- 決定：店主 2027-01-01 決定內建店面刻意開放、不上鎖。文件中寫「Shopify 線上商店有密碼保護」的舊紀錄（本檔 Merchant Center 一節兩處）與 `src/lib/supabase.ts` 註解已更正。
+- 程式碼設定（沒有改）：`src/lib/supabase.ts` 的 `isShopifyStorefrontEnabled`／`isShopifyTagCatalogEnabled`（讀 `VITE_PUBLIC_SHOPIFY_STOREFRONT_ENABLED`／`_TAGS_ENABLED`）已匯出但沒有任何程式引用；`api/create-shopify-cart.ts` 與 `src/lib/shopifyCheckout.ts` 仍保留 Shopify 回「Online Store channel is locked」時的 `SHOPIFY_STOREFRONT_LOCKED` 錯誤處理（防禦用，店面開放時不會觸發）；`scripts/commerce-sandbox-lib.mjs` 的 `online_store` 驗收關卡要求 Online Store 已啟用，與現況一致。
+- 正式服務未確認：myshopify 網域是否被搜尋引擎收錄成重複內容、顧客是否直接在 myshopify 店面下單，沒有查。
+
 ## 補強「私密部位異味」文章（2026-12-23，店主說「好，先寫異味文章的補強草稿」→「好，照草稿寫入 Shopify，開 PR，通過後合併」）
 
 - 依據（只讀，2026-12-23）：
@@ -1029,7 +1036,7 @@
 - 網址檢查（同日，店主說「先要求建立索引」，店主 Chrome）：這 9 頁全部是「網址已在 Google／已建立索引」，Google 選擇的標準網址都是自己；收錄報表落後於網址檢查（12/3 記的「8 個已在 Google」是對的）。洗衣袋 `7811152674883` 12/3 17:03 重新檢索（PR #228 之後），已從「重複網頁」改為已收錄、標準網址為自己；參照網頁出現 `7811216998467`（同分類商品連結有被讀到）。最後檢索：`7811151855683` 12/3、`7811049881667` 12/2，其餘 12/1。
 - 要求建立索引：`7811931373635`、`7811151855683`、`7811020030019`、`15432470888515`、`7829163966531` 都回覆「已將網址加入優先檢索佇列」。第 6 個 `7811216998467` 回「已超過配額」（當天第 6 次就到上限），`7811021570115`、`7811049881667` 沒送。目的是讓 Google 抓到有商品詳情的新版頁面。
 - Search Console 商家資訊（Merchant listings）：有效 12、無效 0；警告「缺少 hasMerchantReturnPolicy」4 項（密封護理品刻意不標，`src/lib/structuredData.ts` `buildOffers`）、「缺少 deliveryTime」3 項（程式 11/23 `b4cf421` 已補，推測是舊檢索）。
-- Merchant Center：尚未開始。店主 Chrome 的 Google 帳號只有一個 Merchant Center 帳號「shopee.tw」（5354500679，設定 0/6，與本站無關，未改動）。Shopify 沒有安裝 Google & YouTube 管道；Shopify 線上商店有密碼保護，且 `lucissicare.com/products/<handle>` 回 404，所以那個 app 產生的商品網址不能直接用在本站。
+- Merchant Center：尚未開始。店主 Chrome 的 Google 帳號只有一個 Merchant Center 帳號「shopee.tw」（5354500679，設定 0/6，與本站無關，未改動）。Shopify 沒有安裝 Google & YouTube 管道；`lucissicare.com/products/<handle>` 回 404（本站商品頁是 `/product/<id>`），所以那個 app 產生的商品網址不能直接用在本站。（2027-01-01 更正：原本寫「Shopify 線上商店有密碼保護」；當日 Admin `onlineStore.passwordProtection.enabled=false`，myshopify 首頁可公開瀏覽，店主決定刻意開放、不上鎖，見檔首同日紀錄。）
 - Merchant Center 開戶（同日，店主說「開始建立」，指定用 `company@lucissi.com`）：該帳號已有母站 Merchant Center「Lucissi」（5922250660；lucissi.com 已驗證並聲明所有權；536 個商品已核准；近 28 天 34 次點擊）。一個 Google 帳號只能建立一個 Merchant Center，lucissicare.com 是另一個網域，不能放進 Lucissi。店主選擇官方做法「轉為進階帳戶」，再開 LUCISSI CARE 子帳戶。已送出申請：業務類型「商家」、業務範圍「多個品牌」，勾選確認後送出；頁面顯示「目前正在審核，申請審查完畢後，你會收到電子郵件通知」。轉換無法復原；依 Google 說明，核准後會產生新的多客戶帳戶，原 Lucissi 帳戶成為其子帳戶。
 - 核准後（同日，店主說「核准了」）：Lucissi 帳戶設定顯示「你的進階帳戶設定已完成」；進階帳戶 ID `5924311793`，底下子帳戶 Lucissi `5922250660` 仍是 536 個商品已核准、近 28 天 34 次點擊。新增子帳戶 **Lucissi Care `5923769575`**，網站 `https://lucissicare.com`，未勾成人內容。商家名稱用「Lucissi Care」：「LUCISSI CARE」被 Google 拒絕（大寫字母過多），比照母站「Lucissi」。設定流程填公司登記地址（長興街1段14號、汐止區、新北市、221；國家欄位顯示「—」，不能在此修改）。網站驗證選「寄驗證碼到商家電子郵件」，已寄到 service@lucissi.com（效期 24 小時），等店主輸入。設定流程預覽已出現本站商品（MEDION 凝膠 $99、Saengak 噴霧 $689），Google 已讀到網站商品資料。
 - 核准後待辦（原計畫）：在進階帳戶建立 LUCISSI CARE 子帳戶（名稱 LUCISSI CARE，網站 lucissicare.com，商家資料照網站公開資料：拜悠衣品有限公司、新北市汐止區長興街1段14號、service@lucissi.com，店主 2026-12-04 同意）；聲明 lucissicare.com 所有權（Search Console 網域資源在 charlie.liu6989 帳號，要把該帳號加為子帳戶使用者或在 Search Console 加 company@lucissi.com）；運費設定順豐宅配 NT$130、超商 NT$69、滿 NT$1,500 免運（`site_settings` 正式值），出貨 1 個工作天、運送 1–2 個工作天；退貨 7 天；商品來源先用網站自動擷取（Search Console 商家資訊有效 12 項）。
@@ -1038,7 +1045,7 @@
   - 目標國家：台灣，語言中文。
   - 運費：台灣；截單 14:00（台北時間）；處理 0–1 天、運送 1–2 天，都是週一到週五；滿 NT$1,500 免運，未滿一律 NT$130（順豐宅配價）。超商 NT$69 和一般宅配 NT$146 沒有分別設定。
   - 退貨：政策網址 `https://lucissicare.com/return-policy`；接受退貨（不論是否瑕疵）、不接受換貨；限全新品、7 天；郵寄退回；退貨單「客戶自行送回」；不收重新進貨費；退款處理 15 天。Merchant Center 這個流程沒有「退貨運費」欄位，所以「本店負擔退貨運費」沒有填進去。已勾選「資訊與網站相符」並儲存；Google 表示審查最多 10 天，**審查結果尚未確認**。
-  - 待完成第 6 項「新增產品」：選項有「用 AI 新增產品」（單次擷取，不會自動更新）、「連結至 Shopify」（不適用：Shopify 線上商店有密碼保護，商品網址 `/products/<handle>` 在本站回 404）、「透過檔案新增產品」（可設網址自動更新）。尚未選擇，等店主決定。
+  - 待完成第 6 項「新增產品」：選項有「用 AI 新增產品」（單次擷取，不會自動更新）、「連結至 Shopify」（不適用：那個 app 產生的商品網址 `/products/<handle>` 在本站回 404；原本另寫「線上商店有密碼保護」，2027-01-01 已更正為未設密碼、刻意開放）、「透過檔案新增產品」（可設網址自動更新）。尚未選擇，等店主決定。
 - 商品來源（同日，店主說「Do both」：先用 AI 擷取，同時做商品資料網址）：
   - AI 擷取：已在 Merchant Center 執行，預覽找到 7 項 Saengak 商品；畫面曾出現「我們目前無法完成你的要求」紅色提示，但之後進入「設定完成」頁。幾分鐘後總覽顯示「產品總數 7、審查中 7」，已核准 0；**審查結果尚未確認**。網站其他 20 項商品（內著、收納包等）AI 擷取沒有抓到。
   - 商品資料網址 `/merchant-feed.xml`（PR #230）：單元測試 922 項與型別檢查通過；預覽部署 `saengak-web-d2ux-8zyap6i2s` 回 200、XML 可解析、27 項商品（含售完的「舒適純棉透氣內褲」標 out_of_stock），價格為商品頁預設規格（例：慕斯 645、濕巾 20、凝膠 89）。Codex 審查兩項（超過分頁上限時回傳截斷清單、篩選後沒有商品仍回 200）已修正並加測試（924 項通過）。
