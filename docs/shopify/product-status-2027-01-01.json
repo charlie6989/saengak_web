@@ -1,0 +1,251 @@
+{
+  "date": "2027-01-01",
+  "shop": "gh2xgs-zf.myshopify.com",
+  "summary": "5 件商品只改 status：4 件草稿封存（ARCHIVED），1 件整件缺貨的上架品改草稿（DRAFT）。沒有刪除商品，也沒有改價格、庫存、標籤、其他欄位或發布通路設定。",
+  "approval": "店主 Charlie 2027-01-01 核准（品牌總管 item 46），依據 2027-01-01 營運盤點建議（CARE 草稿處置與缺貨處置）。",
+  "method": "Admin GraphQL 2026-07 productUpdate，只帶 id 與 status；使用 CARE 自己的 Admin App（SAENGAK Order Sync，client credentials，具 write_products）。執行前以 shop.myshopifyDomain 確認商店。",
+  "checksBeforeWrite": [
+    "5 件的 id、handle、標題、狀態、總庫存與 2027-01-01 盤點一致。",
+    "4 件封存對象的每個 inventoryItem id 都沒有出現在任何上架品（ACTIVE）的規格上。",
+    "改前狀態已另存備份（不在 repo）。"
+  ],
+  "readBack": {
+    "at": "2027-01-01T07:02:53Z",
+    "result": "5 件 status 都已是目標值；除 status、updatedAt 外，id、handle、標題、vendor、商品類型、標籤、總庫存、各規格 SKU、價格、庫存與 inventoryItem 都和改前相同。",
+    "storefront": "Storefront API 商品數 27 → 26，不再含 rouxu-7811155198019；lucissicare.com/merchant-feed.xml 也是 26 筆。",
+    "publicationNote": "rouxu-7811155198019 改草稿後 publishedOnPublication 三個通路都讀成 false，這是草稿商品的正常結果，不是另外取消發布；resourcePublicationsV2 仍保有 Online Store、Point of Sale、My Store 7 Headless 三筆發布紀錄（isPublished=false）。之後改回 ACTIVE 時要讀回確認三個通路是否恢復發布。"
+  },
+  "revert": "把 before.status 用 productUpdate（id、status）寫回即可；封存商品在 Shopify 後台「已封存」篩選可以找到。",
+  "products": [
+    {
+      "id": "gid://shopify/Product/7826877513795",
+      "handle": "女性私密美體修整除毛刀-溫和安全防刮傷親膚款-個人專用",
+      "title": "女性私密美體修整除毛刀 溫和安全防刮傷親膚款 個人專用",
+      "before": {
+        "status": "DRAFT",
+        "totalInventory": 31,
+        "publishedOn": {
+          "Online Store": false,
+          "Point of Sale": false,
+          "My Store 7 Headless": false
+        }
+      },
+      "after": {
+        "status": "ARCHIVED",
+        "totalInventory": 31,
+        "publishedOn": {
+          "Online Store": false,
+          "Point of Sale": false,
+          "My Store 7 Headless": false
+        }
+      },
+      "variants": [
+        {
+          "sku": null,
+          "inventoryItemId": "gid://shopify/InventoryItem/45887827836995",
+          "inventoryQuantity": 31
+        }
+      ],
+      "reason": "重複草稿：與上架品 rouxu-7811151855683（親膚安全私密除毛刀）同價 NT$61、同庫存 31；草稿規格沒有 SKU。inventoryItem 與上架品不同。",
+      "mutationAt": "2027-01-01T07:02:27.782Z",
+      "userErrors": []
+    },
+    {
+      "id": "gid://shopify/Product/7826878693443",
+      "handle": "精緻內著專用清洗護衣袋-立體防變形保護網-居家旅行適用",
+      "title": "精緻內著專用清洗護衣袋 立體防變形保護網 居家旅行適用",
+      "before": {
+        "status": "DRAFT",
+        "totalInventory": 17,
+        "publishedOn": {
+          "Online Store": false,
+          "Point of Sale": false,
+          "My Store 7 Headless": false
+        }
+      },
+      "after": {
+        "status": "ARCHIVED",
+        "totalInventory": 17,
+        "publishedOn": {
+          "Online Store": false,
+          "Point of Sale": false,
+          "My Store 7 Headless": false
+        }
+      },
+      "variants": [
+        {
+          "sku": null,
+          "inventoryItemId": "gid://shopify/InventoryItem/45887833210947",
+          "inventoryQuantity": 11
+        },
+        {
+          "sku": null,
+          "inventoryItemId": "gid://shopify/InventoryItem/45887833243715",
+          "inventoryQuantity": 6
+        }
+      ],
+      "reason": "重複草稿：與上架品 rouxu-7811152674883（精緻內著專用清洗護衣袋）同價 NT$33、同庫存 11／6；草稿規格沒有 SKU。inventoryItem 與上架品不同。",
+      "mutationAt": "2027-01-01T07:02:28.471Z",
+      "userErrors": []
+    },
+    {
+      "id": "gid://shopify/Product/7811158704195",
+      "handle": "rouxu-7811158704195",
+      "title": "涼感冰絲無痕內褲",
+      "before": {
+        "status": "DRAFT",
+        "totalInventory": 27,
+        "publishedOn": {
+          "Online Store": false,
+          "Point of Sale": false,
+          "My Store 7 Headless": false
+        }
+      },
+      "after": {
+        "status": "ARCHIVED",
+        "totalInventory": 27,
+        "publishedOn": {
+          "Online Store": false,
+          "Point of Sale": false,
+          "My Store 7 Headless": false
+        }
+      },
+      "variants": [
+        {
+          "sku": "F-HWP-5847-WHI-M-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836985303107",
+          "inventoryQuantity": 0
+        },
+        {
+          "sku": "F-HWP-5854-SKI-L-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836985368643",
+          "inventoryQuantity": 3
+        },
+        {
+          "sku": "F-HWP-5848-WHI-L-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836985401411",
+          "inventoryQuantity": 6
+        },
+        {
+          "sku": "F-HWP-5849-PIN-M-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836985434179",
+          "inventoryQuantity": 6
+        },
+        {
+          "sku": "F-HWP-5850-PIN-L-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836985466947",
+          "inventoryQuantity": 0
+        },
+        {
+          "sku": "F-HWP-5851-BLA-M-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836985499715",
+          "inventoryQuantity": 0
+        },
+        {
+          "sku": "F-HWP-5852-BLA-L-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836985532483",
+          "inventoryQuantity": 8
+        },
+        {
+          "sku": "F-HWP-5853-SKI-M-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836985565251",
+          "inventoryQuantity": 2
+        },
+        {
+          "sku": "F-HWP-5855-BLU-M-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836985598019",
+          "inventoryQuantity": 1
+        },
+        {
+          "sku": "F-HWP-5856-BLU-L-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836985630787",
+          "inventoryQuantity": 1
+        }
+      ],
+      "reason": "重複草稿：10 個規格的 SKU 全部與上架品「無痕冰絲網紗中腰女內著-輕透涼感包臀款-多色多尺寸可選」相同（inventoryItem 不同，庫存分開記）。",
+      "mutationAt": "2027-01-01T07:02:29.039Z",
+      "userErrors": []
+    },
+    {
+      "id": "gid://shopify/Product/7808428376131",
+      "handle": "金流驗收測試-請勿購買",
+      "title": "金流驗收測試－請勿購買",
+      "before": {
+        "status": "DRAFT",
+        "totalInventory": 0,
+        "publishedOn": {
+          "Online Store": false,
+          "Point of Sale": false,
+          "My Store 7 Headless": false
+        }
+      },
+      "after": {
+        "status": "ARCHIVED",
+        "totalInventory": 0,
+        "publishedOn": {
+          "Online Store": false,
+          "Point of Sale": false,
+          "My Store 7 Headless": false
+        }
+      },
+      "variants": [
+        {
+          "sku": "TEST-CHECKOUT-VERIFY-001",
+          "inventoryItemId": "gid://shopify/InventoryItem/45822564565059",
+          "inventoryQuantity": 0
+        }
+      ],
+      "reason": "金流驗收測試商品（NT$1），不對顧客販售。",
+      "mutationAt": "2027-01-01T07:02:29.602Z",
+      "userErrors": []
+    },
+    {
+      "id": "gid://shopify/Product/7811155198019",
+      "handle": "rouxu-7811155198019",
+      "title": "舒適透氣內褲",
+      "before": {
+        "status": "ACTIVE",
+        "totalInventory": 0,
+        "publishedOn": {
+          "Online Store": true,
+          "Point of Sale": true,
+          "My Store 7 Headless": true
+        }
+      },
+      "after": {
+        "status": "DRAFT",
+        "totalInventory": 0,
+        "publishedOn": {
+          "Online Store": false,
+          "Point of Sale": false,
+          "My Store 7 Headless": false
+        }
+      },
+      "variants": [
+        {
+          "sku": "F-U-910-MID-U-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836951617603",
+          "inventoryQuantity": 0
+        },
+        {
+          "sku": "F-U-911-LIG-U-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836951650371",
+          "inventoryQuantity": 0
+        },
+        {
+          "sku": "F-U-912-TAN-U-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836951683139",
+          "inventoryQuantity": 0
+        },
+        {
+          "sku": "F-U-913-GRE-U-NA-LO",
+          "inventoryItemId": "gid://shopify/InventoryItem/45836951715907",
+          "inventoryQuantity": 0
+        }
+      ],
+      "reason": "上架品整件缺貨：4 個規格庫存都是 0，2026-11-19 起就已售完，前台與 Merchant feed 仍列出（out_of_stock）。",
+      "mutationAt": "2027-01-01T07:02:30.459Z",
+      "userErrors": []
+    }
+  ]
+}
